@@ -14,6 +14,7 @@ const route = useRoute();
 const customerInfo = useCustomerInfoStore();
 const { width: viewportWidth } = useDisplay();
 const isMobileDrawer = computed(() => viewportWidth.value < 1280);
+const isRailMode = computed(() => !isMobileDrawer.value && customizer.mini_sidebar);
 const mobileDrawerWidth = computed(() => {
   if (viewportWidth.value < 600) return Math.max(280, Math.min(viewportWidth.value * 0.88, 360));
   return Math.max(320, Math.min(viewportWidth.value - 32, 400));
@@ -75,9 +76,15 @@ function hasActiveChild(children: menu[]): boolean {
     <PerfectScrollbar class="sidebar-menu-scroll">
       <v-list class="pa-4">
         <template v-for="item in rawMenu" :key="item.title">
-          <v-list-group v-if="item.children" :value="item.title">
-            <template #activator="{ props }"><v-list-item v-bind="props" :title="item.title" :prepend-icon="item.icon as any" /></template>
-            <v-list-item v-for="child in item.children" :key="child.title" :to="child.to" :title="child.title" :prepend-icon="child.icon as any" @click="closeMobileDrawer" />
+          <v-list-group v-if="item.children" :value="item.title" class="sidebar-menu-group">
+            <template #activator="{ props }">
+              <v-list-item v-bind="props" :prepend-icon="item.icon as any" rounded="lg" class="mb-1">
+                <template #title><span class="sidebar-group-title">{{ item.title }}</span></template>
+              </v-list-item>
+            </template>
+            <template v-if="!isRailMode">
+              <v-list-item v-for="child in item.children" :key="child.title" :to="child.to" :title="child.title" :prepend-icon="child.icon as any" class="sidebar-submenu-item" @click="closeMobileDrawer" />
+            </template>
           </v-list-group>
           <v-list-item v-else :to="item.to" :title="item.title" :prepend-icon="item.icon as any" rounded="lg" color="secondary" class="mb-1" @click="closeMobileDrawer" />
         </template>
@@ -101,6 +108,76 @@ function hasActiveChild(children: menu[]): boolean {
 .sidebar-menu-scroll .ps__rail-x { display: none !important; }
 .sidebar-menu-scroll .v-list { max-width: 100%; min-width: 0; overflow-x: hidden; }
 .sidebar-footer { flex: 0 0 auto; }
+.sidebar-group-title {
+  display: block;
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.rightSidebar .sidebar-menu-group > .v-list-item {
+  border-radius: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.rightSidebar .sidebar-menu-group.v-list-group--active > .v-list-item,
+.rightSidebar .sidebar-menu-group.v-list-group--open > .v-list-item,
+.rightSidebar .sidebar-menu-group > .v-list-item[aria-expanded='true'] {
+  color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.18) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--v-theme-primary), 0.22);
+}
+
+.rightSidebar .sidebar-menu-group > .v-list-group__items {
+  margin: 3px 0 8px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(var(--v-theme-primary), 0.045);
+  box-shadow: inset 0 0 0 1px rgba(var(--v-theme-primary), 0.08);
+}
+
+.rightSidebar .sidebar-submenu-item {
+  min-height: 38px;
+  margin: 2px 0;
+  border-radius: 8px;
+}
+
+.rightSidebar .sidebar-submenu-item .v-list-item-title {
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.rightSidebar .sidebar-submenu-item:hover,
+.rightSidebar .sidebar-submenu-item.v-list-item--active {
+  background: rgba(var(--v-theme-primary), 0.11);
+}
+
+@media (max-width: 600px) {
+  .rightSidebar {
+    border-radius: 18px 0 0 18px;
+    box-shadow: -12px 0 34px rgba(22, 28, 45, 0.18) !important;
+  }
+
+  .rightSidebar .sidebar-logo {
+    min-height: 64px;
+    padding: 10px 14px !important;
+    border-bottom: 1px solid rgba(var(--v-theme-primary), 0.1);
+  }
+
+  .rightSidebar .sidebar-menu-scroll .v-list { padding: 10px !important; }
+  .rightSidebar .v-list-item { min-height: 44px; margin-bottom: 4px; border-radius: 11px; }
+  .rightSidebar .v-list-group { margin-bottom: 5px; border-radius: 12px; }
+  .rightSidebar .sidebar-submenu-item {
+    min-height: 40px;
+    margin-inline-start: 8px;
+    padding-inline: 12px !important;
+    background: rgba(var(--v-theme-primary), 0.035);
+  }
+  .rightSidebar .sidebar-footer { padding: 10px !important; }
+}
+
 /* Completely hide text when sidebar is closed */
 .rightSidebar.sidebar-closed .v-list-item-title,
 .rightSidebar.sidebar-closed .v-list-item-subtitle,

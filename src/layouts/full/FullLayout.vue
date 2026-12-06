@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onMounted, watch } from 'vue';
 import { RouterView } from 'vue-router';
 import VerticalSidebarVue from './vertical-sidebar/VerticalSidebar.vue';
 import VerticalHeaderVue from './vertical-header/VerticalHeader.vue';
@@ -8,6 +9,19 @@ import { Loading } from '@amirjalili1374/ui-kit';
 
 const customizer = useCustomizerStore();
 
+async function syncPageScrollbarColor() {
+  await nextTick();
+  requestAnimationFrame(() => {
+    const application = document.querySelector<HTMLElement>('.v-application');
+    if (!application) return;
+
+    const primary = getComputedStyle(application).getPropertyValue('--v-theme-primary').trim();
+    if (primary) document.documentElement.style.setProperty('--app-theme-primary', primary);
+  });
+}
+
+onMounted(syncPageScrollbarColor);
+watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
 </script>
 
 <template>
@@ -82,5 +96,16 @@ const customizer = useCustomizerStore();
 
 .v-application.compact-header .app-header.topbar .v-toolbar__content {
   height: var(--app-header-height) !important;
+}
+
+.v-application.compact-header .app-header.topbar .profileBtn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+}
+
+.v-application.compact-header .app-header.topbar .profileBtn .v-avatar {
+  width: 30px !important;
+  height: 30px !important;
 }
 </style>

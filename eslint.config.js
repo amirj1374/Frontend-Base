@@ -38,5 +38,14 @@ export default [
       '@typescript-eslint/no-explicit-any': 'warn',
       'vue/multi-word-component-names': 'warn'
     }
+  },
+  {
+    // TypeScript already provides the semantic unused-variable rule. Keeping the
+    // core rule enabled here produces duplicate diagnostics and inconsistent
+    // handling of type-only imports.
+    files: ['**/*.{ts,vue}'],
+    rules: {
+      'no-unused-vars': 'off'
+    }
   }
 ];

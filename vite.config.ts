@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type ViteDevServer } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vuetify from 'vite-plugin-vuetify';
 import path from 'node:path';
@@ -19,24 +19,8 @@ export default defineConfig(({ mode }) => {
       }),
       vuetify({
         autoImport: true
-      }),
-      // Development-only echo endpoint for inspecting the UI Kit customizer
-      // payload before a consumer project connects its real backend API.
-      mode === 'dev' && {
-        name: 'dev-customizer-payload-preview',
-        configureServer(server: ViteDevServer) {
-          server.middlewares.use('/__dev/customizer-preview', (request, response, next) => {
-            if (request.method !== 'POST') return next();
-            let body = '';
-            request.on('data', (chunk: string | Buffer) => { body += chunk; });
-            request.on('end', () => {
-              response.setHeader('Content-Type', 'application/json');
-              response.end(JSON.stringify({ received: body, developmentOnly: true }));
-            });
-          });
-        }
-      }
-    ].filter(Boolean),
+      })
+    ],
     resolve: {
       // A locally linked UI Kit must share these runtime singletons with the
       // consumer; otherwise Pinia sees a different active instance at startup.

@@ -15,30 +15,32 @@
       icon-color="primary"
     />
 
-    <v-navigation-drawer v-model="drawer" location="right" temporary :width="drawerWidth" absolute rail-width="50">
-      <div class="drawer-layout">
-        <div class="drawer-sidebar">
-          <v-btn icon variant="tonal" @click="closeDrawer" color="secondary" class="close-btn">
-            <v-icon :icon="icons.arrowRight" color="secondary" size="large" />
-          </v-btn>
-        </div>
+    <Transition name="lookup-drawer">
+      <div v-if="drawer" class="lookup-drawer-shell">
+        <v-navigation-drawer v-model="drawer" location="right" temporary :width="drawerWidth" rail-width="50">
+          <div class="drawer-layout">
+            <div class="drawer-sidebar">
+              <v-btn icon variant="tonal" @click="closeDrawer" color="secondary" class="close-btn">
+                <v-icon :icon="icons.arrowRight" color="secondary" size="large" />
+              </v-btn>
+            </div>
 
-        <div class="drawer-main">
-          <div>
-            <CustomDataTable
+            <div class="drawer-main">
+              <div>
+                <CustomDataTable
               :title="props.title"
               ref="dataTableRef"
               :headers="props.header"
               :api-resource="props.apiUrl"
               :auto-fetch="false"
               :show-pagination="true"
-              :height="300"
+                  :height="tableHeight"
               :axiosInstance="localAxiosInstance"
               inlineFilter
               :uniqueKey="props.uniqueKey"
               selectable
               @selection-change="onSelectionChange"
-            >
+                >
               <template #inline-filter-actions="{ resetFilter, hasActiveFilters }">
                 <div class="d-flex ga-2">
                   <v-btn color="primary" variant="flat" @click="applyFilter">{{ t('common.search') }}</v-btn>
@@ -46,11 +48,13 @@
                   <v-btn v-if="hasActiveFilters" color="error" variant="text" @click="resetFilter">{{ t('common.clear') }}</v-btn>
                 </div>
               </template>
-            </CustomDataTable>
+                </CustomDataTable>
+              </div>
+            </div>
           </div>
-        </div>
+        </v-navigation-drawer>
       </div>
-    </v-navigation-drawer>
+    </Transition>
   </div>
 </template>
 
@@ -106,8 +110,9 @@ const emit = defineEmits<{
 }>();
 
 const drawer = ref(false);
-const { width: viewportWidth } = useDisplay();
+const { width: viewportWidth, height: viewportHeight } = useDisplay();
 const drawerWidth = computed(() => Math.min(viewportWidth.value, 1450));
+const tableHeight = computed(() => Math.max(320, viewportHeight.value - 190));
 const dataTableRef = ref();
 const selectedValue = ref(props.modelValue);
 const pendingSelection = ref<any[]>([]);
@@ -181,6 +186,20 @@ defineExpose({ openDrawer, closeDrawer });
   width: 100%;
 }
 
+.lookup-drawer-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2400;
+  pointer-events: none;
+}
+
+:deep(.lookup-drawer-shell .v-navigation-drawer) {
+  height: 100% !important;
+  pointer-events: auto;
+}
+
 .v-navigation-drawer--temporary {
   right: 0 !important;
   height: 100% !important;
@@ -204,6 +223,7 @@ defineExpose({ openDrawer, closeDrawer });
 
 .drawer-main {
   width: 100%;
+  height: 100%;
   padding: 10px 14px;
   overflow-y: auto;
   display: flex;
@@ -211,13 +231,82 @@ defineExpose({ openDrawer, closeDrawer });
 }
 
 @media (max-width: 600px) {
+  :deep(.lookup-drawer-shell .v-navigation-drawer) {
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+
+  .drawer-layout {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
   .drawer-main {
-    padding: 12px;
+    width: 100%;
+    padding: 10px 8px;
+    overflow-x: hidden;
   }
 
   .drawer-sidebar {
-    min-width: 44px;
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-start: 8px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    margin: 0;
+    z-index: 5;
   }
+
+  .close-btn {
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0;
+  }
+
+  .drawer-main > div,
+  :deep(.data-table-container) {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  :deep(.lookup-inline-filter .v-row) {
+    display: flex;
+    flex-direction: column;
+    margin: 0 !important;
+  }
+
+  :deep(.lookup-inline-filter .v-col) {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 3px 0 !important;
+  }
+
+  :deep(.lookup-inline-filter .d-flex) {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px !important;
+  }
+
+  :deep(.lookup-inline-filter .v-field),
+  :deep(.lookup-inline-filter .v-input) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.lookup-drawer-enter-active,
+.lookup-drawer-leave-active {
+  transition: opacity 0.2s ease, transform 0.3s ease;
+}
+
+.lookup-drawer-enter-from,
+.lookup-drawer-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
 }
 
 .close-btn {

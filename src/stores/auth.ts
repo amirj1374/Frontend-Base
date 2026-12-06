@@ -6,6 +6,8 @@ import { useAccessStore } from '@/stores/access';
 import { fetchWrapper } from '@/utils/helpers/fetch-wrapper';
 import { clearReferenceCache } from '@/services/referenceCache';
 import { defineStore } from 'pinia';
+import { decodeJwt } from '@/utils/jwt';
+import type { UserInfoResponse } from '@/types/models/userInfo';
 
 const baseUrl = `${runtimeConfig.apiBaseUrl}/users`;
 
@@ -21,30 +23,15 @@ export interface UserClaims {
   iat?: number;
 }
 
-function decodeJwt(token: string): UserClaims | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length < 2) return null;
-
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    const json = decodeURIComponent(
-      atob(padded)
-        .split('')
-        .map((c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
-        .join('')
-    );
-
-    return JSON.parse(json);
-  } catch (error) {
-    console.error('JWT decode failed:', error);
-    return null;
-  }
-}
+export type AuthenticatedUser = Partial<UserInfoResponse> & {
+  id?: string | number;
+  name?: string;
+  token?: string;
+};
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: JSON.parse(localStorage.getItem('user') || 'null'),
+    user: JSON.parse(localStorage.getItem('user') || 'null') as AuthenticatedUser | null,
     claims: JSON.parse(localStorage.getItem('claims') || 'null') as UserClaims | null,
     returnUrl: null as string | null
   }),
@@ -62,13 +49,13 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    setUser(user: any) {
+    setUser(user: AuthenticatedUser) {
       this.user = user;
       localStorage.setItem('user', JSON.stringify(user));
 
       const token = user?.token;
       if (token) {
-        const decoded = decodeJwt(token);
+        const decoded = decodeJwt<UserClaims>(token);
         this.claims = decoded;
         localStorage.setItem('claims', JSON.stringify(decoded));
       }
@@ -82,7 +69,7 @@ export const useAuthStore = defineStore('auth', {
       this.user.token = token;
       localStorage.setItem('user', JSON.stringify(this.user));
 
-      const decoded = decodeJwt(token);
+      const decoded = decodeJwt<UserClaims>(token);
       this.claims = decoded;
       localStorage.setItem('claims', JSON.stringify(decoded));
     },
@@ -112,8 +99,6 @@ export const useAuthStore = defineStore('auth', {
 
     logout() {
       this.clearAuth();
-      localStorage.clear();
-      sessionStorage.clear();
 
       void getAuthenticationService(runtimeConfig.authMode).logout();
     }
