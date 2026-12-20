@@ -22,8 +22,6 @@ import { MulberryLimeTheme } from '@/theme/lightThemes/MulberryLimeTheme';
 import { DarkMulberryLimeTheme } from '@/theme/darkThemes/DarkMulberryLimeTheme';
 import { GoldenLuxuryTheme } from '@/theme/lightThemes/GoldenLuxuryTheme';
 
-
-
 // Dark Themes
 import { DarkModernTheme } from '@/theme/darkThemes/DarkModernTheme';
 import { DarkOrangeTheme } from '@/theme/darkThemes/DarkOrangeTheme';
@@ -41,8 +39,6 @@ import { DarkTerracottaMossTheme } from '@/theme/darkThemes/DarkTerracottaMossTh
 import { CottonCandyMagentaTheme } from '@/theme/lightThemes/CottonCandyMagentaTheme';
 import { DarkCottonCandyMagentaTheme } from '@/theme/darkThemes/DarkCottonCandyMagentaTheme';
 import { DarkGoldenLuxuryTheme } from '@/theme/darkThemes/DarkGoldenLuxuryTheme';
-
-
 
 export default createVuetify({
   components,
@@ -97,6 +93,12 @@ export default createVuetify({
     }
   },
   defaults: {
+    // Application-wide validation timing (see docs/development/FORMS.md): a field
+    // is validated when it loses focus, then live while it is invalid, and every
+    // field is validated on submit. Inputs inherit this from their <v-form>.
+    VForm: {
+      validateOn: 'invalid-input'
+    },
     VBtn: {},
     VCard: {
       rounded: 'md'

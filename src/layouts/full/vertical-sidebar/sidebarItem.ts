@@ -1,19 +1,7 @@
-import {
-  IconHome,
-  IconShieldCheck,
-  IconLoadBalancer,
-  IconShieldDollar,
-  IconFileCertificate,
-  IconFileInvoice,
-  IconArrowsRightLeft,
-  IconFileAlert,
-  IconSettings,
-  IconMessage,
-  IconMessageCode
-} from '@tabler/icons-vue';
+import { IconHome } from '@tabler/icons-vue';
 import { useAccessStore } from '@/stores/access';
 import { requiredPermissionFor } from '@/config/pageAccess';
-import { i18n } from '@/i18n';
+import { messages } from '@/messages';
 
 export interface menu {
   header?: string;
@@ -29,16 +17,15 @@ export interface menu {
   disabled?: boolean;
   type?: string;
   subCaption?: string;
-  titleKey?: string;
   permissionKey?: string; // Add permission key for role-based access
 }
 
 const sidebarItem: menu[] = [
   {
-    titleKey: 'navigation.dashboard',
+    title: messages.navigation.dashboard,
     icon: IconHome,
     to: '/'
-  },
+  }
 ];
 
 // Filter menu items by API access derived from the JWT token.
@@ -47,10 +34,8 @@ const sidebarItem: menu[] = [
 // (or whose API the user holds) are kept; filtering is recursive and does not
 // mutate the source array.
 export function getFilteredSidebarItems(): menu[] {
-  // Establish a reactive dependency so labels refresh immediately on language change.
-  const locale = i18n.global.locale.value;
+  // Permissions are loaded during bootstrap; this computed only reads state.
   const access = useAccessStore();
-  access.ensureLoaded();
 
   // Item visible if the user has its required permission. Multi-tab pages map to an
   // array → visible if the user has ANY of them (canAny). Public items have none.
@@ -62,7 +47,6 @@ export function getFilteredSidebarItems(): menu[] {
   const filter = (items: menu[]): menu[] =>
     items.filter(isAllowed).map((item) => ({
       ...item,
-      title: item.titleKey ? i18n.global.t(item.titleKey) : item.title,
       children: item.children?.length ? filter(item.children) : undefined
     }));
 

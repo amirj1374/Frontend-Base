@@ -1,7 +1,19 @@
 import axios from 'axios';
+import { RuntimeConfigurationError } from '@/config/schema';
+import { describeConfigurationError } from '@/config/diagnostics';
 
-export type AppErrorKind = 'network' | 'timeout' | 'unauthenticated' | 'forbidden' | 'not-found' |
-  'validation' | 'conflict' | 'server' | 'configuration' | 'initialization' | 'unknown';
+export type AppErrorKind =
+  | 'network'
+  | 'timeout'
+  | 'unauthenticated'
+  | 'forbidden'
+  | 'not-found'
+  | 'validation'
+  | 'conflict'
+  | 'server'
+  | 'configuration'
+  | 'initialization'
+  | 'unknown';
 
 export interface AppError {
   kind: AppErrorKind;
@@ -39,6 +51,12 @@ export function normalizeAppError(error: unknown, fallbackKind: AppErrorKind = '
       cause: error,
       retryable: timeout || network || kind === 'server'
     };
+  }
+  if (error instanceof RuntimeConfigurationError) {
+    // A reload cannot fix invalid configuration, so it is never retryable.
+    // Persian diagnostic: names the key in development, generic in production; never the value.
+    const message = describeConfigurationError(error, { dev: Boolean(import.meta.env.DEV), mode: String(import.meta.env.MODE) });
+    return { kind: 'configuration', message, cause: error, retryable: false };
   }
   return {
     kind: fallbackKind,

@@ -1,8 +1,10 @@
 {
   "extends": "@tsconfig/node20/tsconfig.json",
-  "include": ["vite.config.*"],
+  "include": ["vite.config.*", "build/**/*.ts", "src/config/schema.ts"],
   "compilerOptions": {
-    "composite": true,
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "allowJs": false,
     "types": ["node"]
   }

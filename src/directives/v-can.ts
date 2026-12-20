@@ -2,14 +2,14 @@ import type { DirectiveBinding } from 'vue';
 import { useAccessStore } from '@/stores/access';
 
 /**
- * v-can — show an element only if the user may call the given API(s).
+ * v-can — render an element only if the user holds the given permission(s).
  *
- *   <v-btn v-can="'/api/excel/all-facilities'">خروجی اکسل</v-btn>
- *   <div v-can="['/api/fbti/gt/find', '/api/fbti/lc/find']">...</div>
+ *   <v-btn v-can="'<permission>'">…</v-btn>
+ *   <div v-can="['<permission-a>', '<permission-b>']">…</div>
  *
- * A single string requires that exact API; an array passes if ANY is allowed.
- * When not allowed the element is removed from the DOM. Public APIs (undefined)
- * are always allowed (see stores/access.ts fail-open policy).
+ * A single string requires that permission; an array passes if ANY is held.
+ * When not allowed the element is removed from the DOM. Undefined requirements
+ * are public. Decisions use UI_VISIBILITY_POLICY (docs/architecture/PERMISSIONS.md).
  */
 function allowed(value: string | string[] | undefined): boolean {
   const access = useAccessStore();

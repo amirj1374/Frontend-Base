@@ -1,19 +1,18 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { messages } from '@/messages';
 import { BaseBreadcrumb, CustomDataTable } from '@amirjalili1374/ui-kit';
 import Settings from '@/components/sections/settings/settings.vue';
 import axiosInstance from '@/services/axiosInstance';
 // Use dynamic imports for heavy components
 const localAxiosInstance = axiosInstance;
 
-const { t } = useI18n();
-const page = computed(() => ({ title: t('settings.title') }));
+const page = computed(() => ({ title: messages.settings.title }));
 const error = ref<string | null>(null);
 const showError = ref(false);
 const breadcrumbs = computed(() => [
   {
-    title: t('settings.title'),
+    title: messages.settings.title,
     disabled: false,
     href: '#'
   }
@@ -21,19 +20,19 @@ const breadcrumbs = computed(() => [
 
 const headers = computed(() => [
   {
-    title: t('settings.name'),
+    title: messages.settings.name,
     key: 'name',
     sortable: true,
     width: 150
   },
   {
-    title: t('settings.description'),
+    title: messages.settings.description,
     key: 'description',
     sortable: true,
     width: 150
   },
   {
-    title: t('settings.value'),
+    title: messages.settings.value,
     key: 'value',
     sortable: true,
     width: 300

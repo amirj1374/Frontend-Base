@@ -5,29 +5,30 @@
         <v-col class="d-flex align-center justify-center">
       <div class="text-center">
         <div class="CardMediaWrapper">
-          <img src="@/assets/images/maintenance/img-error-bg.svg" alt="grid" class="w-100" />
-          <img src="@/assets/images/maintenance/img-error-blue.svg" alt="grid" class="CardMediaParts" />
-          <img src="@/assets/images/maintenance/img-error-purple.svg" alt="build" class="CardMediaBuild" />
+          <img src="@/assets/images/maintenance/img-error-bg.svg" alt="" class="w-100" />
+          <img src="@/assets/images/maintenance/img-error-blue.svg" alt="" class="CardMediaParts" />
+          <img src="@/assets/images/maintenance/img-error-purple.svg" alt="" class="CardMediaBuild" />
           <div class="AuthErrorIcon">
             <IconAlertCircle size="120" color="#f44336"/>
           </div>
         </div>
-        <h1 class="text-h1 mb-4">{{ t('errors.auth') }}</h1>
+        <h1 class="text-h1 mb-4">{{ content.title }}</h1>
         <p class="text-h6 mb-4 text-medium-emphasis">
-          {{ t('errors.authUnavailable') }}
+          {{ content.description }}
         </p>
         <p class="text-body-2 mb-6 text-medium-emphasis">
-          {{ t('errors.authHelp') }}
+          {{ content.help }}
         </p>
-        <v-btn 
-          variant="flat" 
+        <v-btn
+          v-if="content.retryable"
+          variant="flat"
           color="primary" 
           size="large"
           @click="handleRetry" 
           prepend-icon="$refresh"
           class="me-2"
         > 
-          {{ t('errors.retry') }}
+          {{ messages.errors.retry }}
         </v-btn>
         <v-btn 
           variant="outlined" 
@@ -36,7 +37,7 @@
           @click="handleGoHome" 
           prepend-icon="$home"
         > 
-          {{ t('errors.backHome') }}
+          {{ messages.errors.backHome }}
         </v-btn>
         <div class="mt-6">
           <v-alert 
@@ -46,8 +47,8 @@
             max-width="600"
             style="margin: 0 auto;"
           >
-            <div class="text-caption font-weight-bold mb-1">{{ t('errors.details') }}</div>
-            <div class="text-body-2">{{ errorMessage || t('errors.unknownAuth') }}</div>
+            <div class="text-caption font-weight-bold mb-1">{{ messages.errors.details }}</div>
+            <div class="text-body-2">{{ errorMessage || content.fallbackDetail }}</div>
           </v-alert>
         </div>
       </div>
@@ -60,37 +61,31 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { IconAlertCircle } from '@tabler/icons-vue';
-import { useI18n } from 'vue-i18n';
+import { messages } from '@/messages';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { describeFatalError } from '@/errors/fatalErrorContent';
+import type { AppErrorKind } from '@/errors/appError';
 
-const { t } = useI18n();
 const customizer = useCustomizerStore();
 
 interface Props {
   error?: string | Error | unknown;
+  /** Error kind from normalizeAppError; selects the content. Omitted = authentication content. */
+  kind?: AppErrorKind;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  error: undefined
+  error: undefined,
+  kind: undefined
 });
 
+const content = computed(() => describeFatalError(props.kind));
+
 const errorMessage = computed(() => {
-  console.log('🔍 Error401Page received error prop:', props.error);
-  if (!props.error) {
-    console.log('⚠️ No error prop provided');
-    return '';
-  }
-  if (typeof props.error === 'string') {
-    console.log('✅ Error is a string:', props.error);
-    return props.error;
-  }
-  if (props.error instanceof Error) {
-    console.log('✅ Error is an Error object:', props.error.message);
-    return props.error.message;
-  }
-  const strError = String(props.error);
-  console.log('✅ Error converted to string:', strError);
-  return strError;
+  if (!props.error) return '';
+  if (typeof props.error === 'string') return props.error;
+  if (props.error instanceof Error) return props.error.message;
+  return String(props.error);
 });
 
 const handleRetry = () => {

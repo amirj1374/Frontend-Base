@@ -2,65 +2,65 @@ import { createApp, type App as VueApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from '@/App.vue';
 import runtimeConfig from '@/config/runtime';
-import { configureAuthentication, type AuthenticationService } from '@/auth/service';
+import { getAuthenticationService } from '@/auth/service';
+import { createApplicationPermissionSource } from '@/access/sources';
 import { registerApplicationPlugins, registerStatePlugin } from './plugins';
 import { runApplicationInitialization } from './initialization';
 import { useAccessStore } from '@/stores/access';
 import { useAuthStore } from '@/stores/auth';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
-import { api } from '@/services/api';
-import { parseCustomizerPreferences } from '@amirjalili1374/ui-kit';
 
 export interface BootstrapDependencies {
   createVueApp: () => VueApp;
-  configureAuth: typeof configureAuthentication;
+  /** Authenticates and prepares authorization before any navigation happens. */
+  initializeSession: (app: VueApp) => Promise<void>;
   initialize: () => Promise<void>;
   registerPlugins: (app: VueApp) => void;
   mount: (app: VueApp) => void;
 }
 
-async function initializeAuthenticationMode(app: VueApp): Promise<AuthenticationService> {
-  const service = await configureAuthentication(app, runtimeConfig.authMode);
-  const customizer = useCustomizerStore();
-  customizer.SET_LOADING(true);
-  try {
-    switch (runtimeConfig.authMode) {
-      case 'keycloak':
-        useAccessStore().setFromToken(service.getAccessToken());
-        break;
-      case 'jwt': {
-        const response = await api.user.getUserInfo();
-        if (response?.data) {
-          useAuthStore().setUser(response.data);
-          // The API stores all visual preferences in one versioned JSON string.
-          // Absence of the field deliberately keeps local/default preferences intact.
-          if (response.data.customizer != null) {
-            useCustomizerStore().APPLY_PREFERENCES(parseCustomizerPreferences(response.data.customizer));
-          }
-        }
-        break;
-      }
-      case 'initializer':
-      case 'dev':
-        break;
-      case 'demo':
-        if (!useAuthStore().user) {
-          useAuthStore().setUser({ id: 'demo-user', name: 'Demo User', username: 'demo' });
-        }
-        break;
-    }
-  } finally {
-    customizer.SET_LOADING(false);
-  }
-  return service;
+/**
+ * Keys written by earlier versions that persisted tokens/claims in localStorage.
+ * Tokens now live only in memory; leftovers are removed on every start.
+ */
+const LEGACY_AUTH_STORAGE_KEYS = ['authToken', 'user', 'claims'] as const;
+
+export function purgeLegacyAuthStorage(storage: Pick<Storage, 'removeItem'> = localStorage): void {
+  for (const key of LEGACY_AUTH_STORAGE_KEYS) storage.removeItem(key);
+}
+
+/**
+ * Session initialization order:
+ *   1. authenticate (Keycloak redirects to login when there is no session),
+ *   2. mirror the session into Pinia and subscribe to its lifecycle,
+ *   3. load the authorization snapshot from the configured permission source.
+ * Only then are the router and the rest of the application installed.
+ */
+export async function initializeSession(app: VueApp): Promise<void> {
+  purgeLegacyAuthStorage();
+  const auth = getAuthenticationService();
+  const authStore = useAuthStore();
+  const access = useAccessStore();
+
+  await auth.initialize(app, {
+    onSessionChanged: (claims) => authStore.setSession(claims),
+    onSessionEnded: () => authStore.clearSession()
+  });
+  access.configure(createApplicationPermissionSource(runtimeConfig.authMode, import.meta.env.VITE_DEMO_PERMISSIONS), {
+    getAccessToken: () => auth.getAccessToken(),
+    getTokenClaims: () => auth.getTokenClaims()
+  });
+  // Never rejects: a failing source leaves the store in `error`, which denies.
+  await access.ensureLoaded();
 }
 
 const defaultDependencies: BootstrapDependencies = {
   createVueApp: () => createApp(App),
-  configureAuth: configureAuthentication,
+  initializeSession,
   initialize: async () => undefined,
   registerPlugins: registerApplicationPlugins,
-  mount: (app) => { app.mount('#app'); }
+  mount: (app) => {
+    app.mount('#app');
+  }
 };
 
 export async function bootstrapApplication(overrides: Partial<BootstrapDependencies> = {}): Promise<VueApp> {
@@ -70,11 +70,7 @@ export async function bootstrapApplication(overrides: Partial<BootstrapDependenc
   registerStatePlugin(app, pinia);
 
   await runApplicationInitialization(async () => {
-    if (dependencies.configureAuth === configureAuthentication) {
-      await initializeAuthenticationMode(app);
-    } else {
-      await dependencies.configureAuth(app, runtimeConfig.authMode);
-    }
+    await dependencies.initializeSession(app);
     await dependencies.initialize();
   });
 

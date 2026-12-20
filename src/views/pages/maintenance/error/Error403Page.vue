@@ -3,19 +3,19 @@
     <v-col class="d-flex align-center justify-center">
       <div class="text-center">
         <div class="CardMediaWrapper">
-          <img src="@/assets/images/maintenance/img-error-bg.svg" alt="grid" class="w-100" />
-          <img src="@/assets/images/maintenance/img-error-blue.svg" alt="grid" class="CardMediaParts" />
-          <img src="@/assets/images/maintenance/img-error-purple.svg" alt="build" class="CardMediaBuild" />
+          <img src="@/assets/images/maintenance/img-error-bg.svg" alt="" class="w-100" />
+          <img src="@/assets/images/maintenance/img-error-blue.svg" alt="" class="CardMediaParts" />
+          <img src="@/assets/images/maintenance/img-error-purple.svg" alt="" class="CardMediaBuild" />
           <div class="AccessDeniedIcon">
             <IconShieldCancel size="120" color="#f44336"/>
           </div>
         </div>
-        <h1 class="text-h1 mb-4">{{ t('errors.forbidden') }}</h1>
+        <h1 class="text-h1 mb-4">{{ messages.errors.forbidden }}</h1>
         <p class="text-h6 mb-4 text-medium-emphasis">
-          {{ t('errors.forbiddenDescription') }}
+          {{ messages.errors.forbiddenDescription }}
         </p>
         <p class="text-body-2 mb-6 text-medium-emphasis">
-          {{ t('errors.forbiddenHelp') }}
+          {{ messages.errors.forbiddenHelp }}
         </p>
         <v-btn 
           variant="flat" 
@@ -24,7 +24,7 @@
           @click="$router.push('/')" 
           prepend-icon="$home"
         > 
-          {{ t('errors.backHome') }}
+          {{ messages.errors.backHome }}
         </v-btn>
       </div>
     </v-col>
@@ -33,8 +33,7 @@
 
 <script setup>
 import { IconShieldCancel } from '@tabler/icons-vue';
-import { useI18n } from 'vue-i18n';
-const { t } = useI18n();
+import { messages } from '@/messages';
 </script>
 
 <style lang="scss">

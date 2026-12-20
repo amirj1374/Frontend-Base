@@ -5,7 +5,6 @@ import VerticalSidebarVue from './vertical-sidebar/VerticalSidebar.vue';
 import VerticalHeaderVue from './vertical-header/VerticalHeader.vue';
 import Customizer from './customizer/CustomizerPanel.vue';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit';
-import { Loading } from '@amirjalili1374/ui-kit';
 
 const customizer = useCustomizerStore();
 
@@ -35,7 +34,6 @@ watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
       <VerticalSidebarVue v-if="customizer.menuOrientation === 'vertical'" />
       <VerticalHeaderVue />
       <v-main>
-        <Loading />
         <v-container fluid class="page-wrapper">
           <div>
             <RouterView />

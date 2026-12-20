@@ -3,14 +3,16 @@ import { ref, computed, watch, onMounted } from 'vue';
 import vuetify from '@/plugins/vuetify';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit';
 import { api } from '@/services/api';
-import { useI18n } from 'vue-i18n';
+import { messages } from '@/messages';
 
 const customizerStore = ref(useCustomizerStore());
-const { t, locale } = useI18n();
 const currentTheme = ref(vuetify.theme.themes.value[customizerStore.value.getActTheme]);
-const requestTypeLabels = computed<Record<string, string>>(() => locale.value === 'fa'
-  ? { LetterOfCredit: 'اعتبار اسنادی', ContractCode: 'تسهیلات', GuaranteeTypeRial: 'ضمانت‌نامه ریالی', GuaranteeType: 'ضمانت‌نامه ارزی' }
-  : { LetterOfCredit: 'Letter of credit', ContractCode: 'Facilities', GuaranteeTypeRial: 'Rial guarantee', GuaranteeType: 'Foreign-currency guarantee' });
+const requestTypeLabels: Record<string, string> = {
+  LetterOfCredit: 'اعتبار اسنادی',
+  ContractCode: 'تسهیلات',
+  GuaranteeTypeRial: 'ضمانت‌نامه ریالی',
+  GuaranteeType: 'ضمانت‌نامه ارزی'
+};
 const groupName = ref<string[]>([]);
 const seriesData = ref<Array<{ name: string; data: number[] }>>([]);
 const isLoading = ref<boolean>(true);
@@ -31,15 +33,15 @@ type ConsignmentInfoDTO = {
 const select = ref({ state: '', abbr: 'ONE_DAY' });
 
 const items = computed(() => [
-  { state: t('dashboard.daily'), abbr: 'ONE_DAY' }, { state: t('dashboard.previousMonth'), abbr: 'ONE_MONTH' },
-  { state: t('dashboard.previousTwoMonths'), abbr: 'TWO_MONTH' }, { state: t('dashboard.previousThreeMonths'), abbr: 'THREE_MONTH' }
+  { state: messages.dashboard.daily, abbr: 'ONE_DAY' }, { state: messages.dashboard.previousMonth, abbr: 'ONE_MONTH' },
+  { state: messages.dashboard.previousTwoMonths, abbr: 'TWO_MONTH' }, { state: messages.dashboard.previousThreeMonths, abbr: 'THREE_MONTH' }
 ]);
 
 const seriesLabels = computed<Record<string, string>>(() => ({
-  '1': t('dashboard.requestReceived'), '2': t('dashboard.postalAssigned'), '3': t('dashboard.successfulVisit'), '4': t('dashboard.unsuccessfulVisit'),
-  '200': t('dashboard.registered'), '201': t('dashboard.invalidSerial'), '202': t('dashboard.duplicateSerial'), '204': t('dashboard.invalidDestination'),
-  '205': t('dashboard.invalidRecipientAddress'), '206': t('dashboard.duplicateTracking'), '207': t('dashboard.invalidRecipient'), '208': t('dashboard.unknownCommitment'),
-  '209': t('dashboard.unknownError'), Ready: t('dashboard.readyToSend'), NonAuthoritativeInformation: t('dashboard.invalidUserCode'), NotAcceptable: t('dashboard.invalidData')
+  '1': messages.dashboard.requestReceived, '2': messages.dashboard.postalAssigned, '3': messages.dashboard.successfulVisit, '4': messages.dashboard.unsuccessfulVisit,
+  '200': messages.dashboard.registered, '201': messages.dashboard.invalidSerial, '202': messages.dashboard.duplicateSerial, '204': messages.dashboard.invalidDestination,
+  '205': messages.dashboard.invalidRecipientAddress, '206': messages.dashboard.duplicateTracking, '207': messages.dashboard.invalidRecipient, '208': messages.dashboard.unknownCommitment,
+  '209': messages.dashboard.unknownError, Ready: messages.dashboard.readyToSend, NonAuthoritativeInformation: messages.dashboard.invalidUserCode, NotAcceptable: messages.dashboard.invalidData
 }));
 
 watch(
@@ -61,7 +63,7 @@ const fetchConsignmentInfo = async () => {
       const data = res.data as ConsignmentInfoDTO;
 
       groupName.value = data.requestType.map((item) => {
-        return requestTypeLabels.value[item] ?? item;
+        return requestTypeLabels[item] ?? item;
       });
 
       const categoriesCount = groupName.value.length || 1;
@@ -76,17 +78,17 @@ const fetchConsignmentInfo = async () => {
       });
 
       if (!seriesData.value.length) {
-        seriesData.value = [{ name: t('dashboard.noData'), data: [0] }];
+        seriesData.value = [{ name: messages.dashboard.noData, data: [0] }];
       }
     } else {
       groupName.value = ['—'];
-      seriesData.value = [{ name: t('dashboard.noData'), data: [0] }];
-      loadError.value = t('dashboard.dataLoadIssue');
+      seriesData.value = [{ name: messages.dashboard.noData, data: [0] }];
+      loadError.value = messages.dashboard.dataLoadIssue;
     }
-  } catch (err) {
+  } catch {
     groupName.value = ['—'];
-    seriesData.value = [{ name: t('dashboard.noData'), data: [0] }];
-    loadError.value = t('dashboard.dataLoadError');
+    seriesData.value = [{ name: messages.dashboard.noData, data: [0] }];
+    loadError.value = messages.dashboard.dataLoadError;
   } finally {
     chartRenderKey.value++;
     isLoading.value = false;
@@ -105,7 +107,6 @@ watch(
     }
   }
 );
-watch(locale, () => { select.value = { state: items.value.find(item => item.abbr === select.value.abbr)?.state ?? '', abbr: select.value.abbr }; fetchConsignmentInfo(); });
 
 const chartOptions1 = computed(() => {
   return {
@@ -206,7 +207,7 @@ const lineChart1 = computed(() => ({
       <v-card-text>
         <v-row>
           <v-col cols="12" sm="9">
-            <h3 class="text-h3 mt-1">{{ t('dashboard.chart') }}</h3>
+            <h3 class="text-h3 mt-1">{{ messages.dashboard.chart }}</h3>
           </v-col>
           <v-col cols="12" sm="3">
             <v-select
@@ -217,7 +218,7 @@ const lineChart1 = computed(() => ({
               :items="items"
               item-title="state"
               item-value="abbr"
-              :label="t('dashboard.period')"
+              :label="messages.dashboard.period"
               persistent-hint
               return-object
               single-line

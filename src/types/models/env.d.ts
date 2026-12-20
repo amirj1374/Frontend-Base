@@ -1,4 +1,4 @@
-export type AuthMode = 'keycloak' | 'initializer' | 'dev' | 'jwt' | 'demo';
+export type AuthMode = 'keycloak' | 'demo';
 
 export interface EnvConfig {
   PORT: number;

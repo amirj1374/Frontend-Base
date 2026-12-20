@@ -1,80 +1,133 @@
 import { defineStore } from 'pinia';
-import { decodeJwt } from '@/utils/jwt';
-import { evaluateAccess, type AccessEvaluationOptions, type AccessRequirement } from '@/access/policy';
+import { markRaw } from 'vue';
+import {
+  evaluateAccess,
+  UI_VISIBILITY_POLICY,
+  type AccessEvaluationOptions,
+  type AccessRequirement,
+  type AccessStatus
+} from '@/access/policy';
+import type { PermissionSource, PermissionSourceContext } from '@/access/permissionSource';
+import { normalizeAppError, type AppError } from '@/errors/appError';
+
+/** In-flight loads per store instance (promises are kept out of reactive state). */
+const pendingLoads = new WeakMap<object, Promise<void>>();
 
 /**
- * API-level access control derived from the JWT access token.
+ * Authorization state for the current session.
  *
- * The Keycloak token carries the list of APIs the user may call under
- * `resource_access.VOSOOL.roles` (e.g. "/api/all-facilities"). We use that list
- * to gate routes, menu items and individual UI elements.
+ * The store is source-agnostic: `configure()` receives a PermissionSource
+ * (token claims today, possibly a backend endpoint later) and a context
+ * provider. Status is explicit (`idle → loading → ready | error`) and every
+ * evaluation goes through the pure `evaluateAccess` policy.
  *
- * Fail-open policy: when the list cannot be determined (token missing, not yet
- * loaded, or empty — e.g. demo/jwt auth modes) access is granted, so users are
- * never locked out by a misconfiguration. A real VOSOOL token always carries a
- * populated list, so genuine restriction still applies.
+ * Default decisions (`canAccessApi`, `canAccessAny`) use UI_VISIBILITY_POLICY,
+ * which preserves the pre-existing menu/element behaviour. Protected routes use
+ * ROUTE_ACCESS_POLICY via `evaluate()`. A failed source always denies.
  */
-interface VosoolTokenPayload {
-  resource_access?: {
-    VOSOOL?: { roles?: string[] };
-  };
-}
-
 export const useAccessStore = defineStore('access', {
   state: () => ({
-    /** Allowed API paths from the token (e.g. "/api/fbti/gt/find"). */
-    allowedApis: [] as string[],
-    /** True once a token has been processed (regardless of outcome). */
-    loaded: false
+    status: 'idle' as AccessStatus,
+    /** Permissions granted for this session (meaning defined by the active source). */
+    permissions: [] as string[],
+    error: null as AppError | null,
+    /** Identifier of the source that produced `permissions`. */
+    sourceId: null as string | null,
+    /** DEVELOPMENT ONLY: demo source granted everything (always false in production builds). */
+    grantAll: false,
+    /** Non-reactive configuration; never serialized. */
+    source: null as PermissionSource | null,
+    context: null as PermissionSourceContext | null,
+    /** Incremented per load so a stale response can never overwrite a newer one. */
+    generation: 0
   }),
 
   getters: {
-    /** Whether the user may access a single API. Public/unknown -> allowed. */
+    /** Backwards-compatible flag: true once permissions are authoritative. */
+    loaded: (state) => state.status === 'ready',
+
+    /** Whether the user holds a single permission (UI visibility policy). */
     canAccessApi:
       (state) =>
-      (api?: string | null): boolean => {
-        return evaluateAccess(
-          { loaded: state.loaded, permissions: state.allowedApis },
-          api
-        );
-      },
+      (permission?: string | null): boolean =>
+        evaluateAccess(
+          { status: state.status, permissions: state.permissions, grantAll: state.grantAll },
+          permission,
+          UI_VISIBILITY_POLICY
+        ),
 
-    /** Whether the user may access at least one of the given APIs. */
-    canAccessAny() {
-      return (apis?: string[] | null): boolean => {
-        if (!apis || apis.length === 0) return true;
-        return apis.some((api) => this.canAccessApi(api));
+    /** Whether the user holds at least one of the permissions (UI visibility policy). */
+    canAccessAny(): (permissions?: string[] | null) => boolean {
+      return (permissions?: string[] | null): boolean => {
+        if (!permissions || permissions.length === 0) return true;
+        return permissions.some((permission) => this.canAccessApi(permission));
       };
     }
   },
 
   actions: {
-    /** Evaluate access with an explicit unresolved/empty policy (used by protected routes). */
-    evaluate(requirement: AccessRequirement, options?: AccessEvaluationOptions) {
-      return evaluateAccess(
-        { loaded: this.loaded, permissions: this.allowedApis },
-        requirement,
-        options
-      );
-    },
-    /** Populate the allowed-API list from a raw JWT string. */
-    setFromToken(token?: string | null) {
-      const payload = token ? decodeJwt<VosoolTokenPayload>(token) : null;
-      const roles = payload?.resource_access?.VOSOOL?.roles;
-      this.allowedApis = Array.isArray(roles) ? roles : [];
-      this.loaded = true;
+    /** Connects the permission source for this session and resets any previous snapshot. */
+    configure(source: PermissionSource, context: PermissionSourceContext) {
+      this.source = markRaw(source);
+      this.context = markRaw(context);
+      this.reset();
     },
 
-    /** Ensure the list is populated, reading the current Keycloak token if needed. */
-    ensureLoaded() {
-      if (this.loaded) return;
-      const token = (window as any)?.$keycloak?.token as string | undefined;
-      this.setFromToken(token);
+    /** Reads the configured source. Never rejects: failures are recorded as `error`. */
+    async load(): Promise<void> {
+      const generation = ++this.generation;
+      const { source, context } = this;
+      if (!source || !context) {
+        this.status = 'error';
+        this.error = normalizeAppError(new Error('No permission source is configured'), 'configuration');
+        return;
+      }
+      this.status = 'loading';
+      this.error = null;
+      try {
+        const permissions = await source.load(context);
+        if (generation !== this.generation) return;
+        this.permissions = [...permissions];
+        this.sourceId = source.id;
+        this.grantAll = !import.meta.env.PROD && source.grantsAll === true;
+        this.status = 'ready';
+      } catch (error) {
+        if (generation !== this.generation) return;
+        this.permissions = [];
+        this.sourceId = source.id;
+        this.error = normalizeAppError(error, 'configuration');
+        this.status = 'error';
+      }
     },
 
+    /** Loads once when idle, joins an in-flight load, and resolves immediately when ready or failed. */
+    ensureLoaded(): Promise<void> {
+      if (this.status === 'loading') return pendingLoads.get(this) ?? Promise.resolve();
+      if (this.status !== 'idle') return Promise.resolve();
+      const pending = this.load().finally(() => {
+        if (pendingLoads.get(this) === pending) pendingLoads.delete(this);
+      });
+      pendingLoads.set(this, pending);
+      return pending;
+    },
+
+    /** Evaluates a requirement with an explicit policy (e.g. ROUTE_ACCESS_POLICY). */
+    evaluate(requirement: AccessRequirement, options: AccessEvaluationOptions = UI_VISIBILITY_POLICY) {
+      return evaluateAccess({ status: this.status, permissions: this.permissions, grantAll: this.grantAll }, requirement, options);
+    },
+
+    /** Drops the session snapshot (logout / session end). Source configuration is kept. */
     clear() {
-      this.allowedApis = [];
-      this.loaded = false;
+      this.reset();
+    },
+
+    reset() {
+      this.generation++;
+      this.status = 'idle';
+      this.permissions = [];
+      this.error = null;
+      this.sourceId = null;
+      this.grantAll = false;
     }
   }
 });

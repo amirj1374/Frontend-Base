@@ -1,77 +1,169 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
+import { ROUTE_ACCESS_POLICY } from '@/access/policy';
+import { createAsyncPermissionSource, createStaticPermissionSource, type PermissionSourceContext } from '@/access/permissionSource';
+import { DEMO_GRANT_ALL_SOURCE, createDemoPermissionSource } from '@/access/sources';
 import { useAccessStore } from './access';
 
-// Build a JWT-like token (base64url payload, fake signature).
-const makeToken = (payload: Record<string, unknown>): string => {
-  const b64url = (obj: unknown) =>
-    btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
-  return `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url(payload)}.sig`;
-};
+describe('useAccessStore demo authorization (development only)', () => {
+  beforeEach(() => setActivePinia(createPinia()));
+  const noContext: PermissionSourceContext = { getAccessToken: () => null, getTokenClaims: () => null };
 
-const tokenWith = (roles: string[]) => makeToken({ resource_access: { VOSOOL: { roles } } });
+  it('grant-all demo source allows every protected route and element', async () => {
+    const s = useAccessStore();
+    s.configure(DEMO_GRANT_ALL_SOURCE, noContext);
+    await s.ensureLoaded();
+    expect(s.grantAll).toBe(true);
+    expect(s.evaluate('perm:anything', ROUTE_ACCESS_POLICY)).toBe(true);
+    expect(s.canAccessApi('perm:anything')).toBe(true);
+  });
+
+  it('a synthetic demo list exercises denied states', async () => {
+    const s = useAccessStore();
+    s.configure(createDemoPermissionSource('demo:allowed'), noContext);
+    await s.ensureLoaded();
+    expect(s.grantAll).toBe(false);
+    expect(s.evaluate('demo:allowed', ROUTE_ACCESS_POLICY)).toBe(true);
+    expect(s.evaluate('demo:other', ROUTE_ACCESS_POLICY)).toBe(false);
+  });
+
+  it('grant-all is never derived from a source that does not declare it, and is cleared on reset', async () => {
+    const s = useAccessStore();
+    s.configure(createStaticPermissionSource('normal', ['*']), noContext);
+    await s.ensureLoaded();
+    expect(s.grantAll).toBe(false);
+    expect(s.evaluate('perm:x', ROUTE_ACCESS_POLICY)).toBe(false);
+    s.configure(DEMO_GRANT_ALL_SOURCE, noContext);
+    await s.ensureLoaded();
+    s.clear();
+    expect(s.grantAll).toBe(false);
+  });
+});
+
+// Synthetic permissions only — these are infrastructure fixtures, not production contracts.
+const context: PermissionSourceContext = { getAccessToken: () => null, getTokenClaims: () => null };
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
 
 describe('useAccessStore', () => {
   beforeEach(() => setActivePinia(createPinia()));
 
-  it('extracts allowed APIs from resource_access.VOSOOL.roles', () => {
+  it('moves idle → loading → ready and exposes the permissions', async () => {
+    const pending = deferred<string[]>();
     const s = useAccessStore();
-    s.setFromToken(tokenWith(['/api/all-facilities', '/api/fbti/gt/find']));
+    s.configure(
+      createAsyncPermissionSource('synthetic', () => pending.promise),
+      context
+    );
+    expect(s.status).toBe('idle');
+    const loading = s.ensureLoaded();
+    expect(s.status).toBe('loading');
+    pending.resolve(['perm:alpha', 'perm:beta']);
+    await loading;
+    expect(s.status).toBe('ready');
     expect(s.loaded).toBe(true);
-    expect(s.allowedApis).toEqual(['/api/all-facilities', '/api/fbti/gt/find']);
+    expect(s.permissions).toEqual(['perm:alpha', 'perm:beta']);
+    expect(s.sourceId).toBe('synthetic');
   });
 
-  it('grants access only to listed APIs', () => {
+  it('grants only listed permissions once ready', async () => {
     const s = useAccessStore();
-    s.setFromToken(tokenWith(['/api/all-facilities']));
-    expect(s.canAccessApi('/api/all-facilities')).toBe(true);
-    expect(s.canAccessApi('/api/fbti/lc/find')).toBe(false);
+    s.configure(createStaticPermissionSource('synthetic', ['perm:alpha']), context);
+    await s.ensureLoaded();
+    expect(s.canAccessApi('perm:alpha')).toBe(true);
+    expect(s.canAccessApi('perm:gamma')).toBe(false);
+    expect(s.evaluate('perm:alpha', ROUTE_ACCESS_POLICY)).toBe(true);
+    expect(s.evaluate('perm:gamma', ROUTE_ACCESS_POLICY)).toBe(false);
   });
 
   it('treats public (undefined/null) requirements as accessible', () => {
     const s = useAccessStore();
-    s.setFromToken(tokenWith(['/api/x']));
     expect(s.canAccessApi(undefined)).toBe(true);
     expect(s.canAccessApi(null)).toBe(true);
   });
 
-  it('fails open before any token is loaded', () => {
+  it('denies protected UI and routes alike while unresolved or empty (A6)', async () => {
     const s = useAccessStore();
-    expect(s.loaded).toBe(false);
-    expect(s.canAccessApi('/api/anything')).toBe(true);
+    expect(s.canAccessApi('perm:anything')).toBe(false);
+    expect(s.evaluate('perm:anything', ROUTE_ACCESS_POLICY)).toBe(false);
+
+    s.configure(createStaticPermissionSource('synthetic', []), context);
+    await s.ensureLoaded();
+    expect(s.canAccessApi('perm:anything')).toBe(false);
+    expect(s.evaluate('perm:anything', ROUTE_ACCESS_POLICY)).toBe(false);
+    expect(s.canAccessApi(undefined)).toBe(true); // elements without a requirement stay visible
   });
 
-  it('fails open when the token carries no VOSOOL roles', () => {
+  it('records a failing source as error and denies everything protected', async () => {
     const s = useAccessStore();
-    s.setFromToken(makeToken({ sub: '1' }));
-    expect(s.loaded).toBe(true);
-    expect(s.allowedApis).toEqual([]);
-    expect(s.canAccessApi('/api/anything')).toBe(true);
+    s.configure(
+      createAsyncPermissionSource('failing', async () => {
+        throw new Error('upstream down');
+      }),
+      context
+    );
+    await expect(s.ensureLoaded()).resolves.toBeUndefined();
+    expect(s.status).toBe('error');
+    expect(s.error?.message).toBe('upstream down');
+    expect(s.canAccessApi('perm:alpha')).toBe(false);
+    expect(s.canAccessAny(['perm:alpha'])).toBe(false);
+    expect(s.evaluate('perm:alpha', ROUTE_ACCESS_POLICY)).toBe(false);
   });
 
-  it('can fail closed explicitly for protected routes', () => {
+  it('reports a missing source configuration as an error instead of granting access', async () => {
     const s = useAccessStore();
-    expect(s.evaluate('fac:view', { unresolved: 'deny' })).toBe(false);
-    s.setFromToken(makeToken({ sub: '1' }));
-    expect(s.evaluate('fac:view', { empty: 'deny' })).toBe(false);
+    await s.load();
+    expect(s.status).toBe('error');
+    expect(s.error?.kind).toBe('configuration');
+    expect(s.canAccessApi('perm:alpha')).toBe(false);
   });
 
-  it('canAccessAny passes when at least one API is allowed', () => {
+  it('joins an in-flight load instead of reading the source twice', async () => {
+    const load = vi.fn(async () => ['perm:alpha']);
     const s = useAccessStore();
-    s.setFromToken(tokenWith(['/api/a']));
-    expect(s.canAccessAny(['/api/a', '/api/b'])).toBe(true);
-    expect(s.canAccessAny(['/api/x', '/api/y'])).toBe(false);
+    s.configure({ id: 'counting', load }, context);
+    await Promise.all([s.ensureLoaded(), s.ensureLoaded(), s.ensureLoaded()]);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('never lets a stale response overwrite a cleared session', async () => {
+    const pending = deferred<string[]>();
+    const s = useAccessStore();
+    s.configure(
+      createAsyncPermissionSource('slow', () => pending.promise),
+      context
+    );
+    const loading = s.ensureLoaded();
+    s.clear();
+    pending.resolve(['perm:previous-session']);
+    await loading;
+    expect(s.status).toBe('idle');
+    expect(s.permissions).toEqual([]);
+  });
+
+  it('canAccessAny passes when at least one permission is granted', async () => {
+    const s = useAccessStore();
+    s.configure(createStaticPermissionSource('synthetic', ['perm:alpha']), context);
+    await s.ensureLoaded();
+    expect(s.canAccessAny(['perm:alpha', 'perm:beta'])).toBe(true);
+    expect(s.canAccessAny(['perm:gamma', 'perm:delta'])).toBe(false);
     expect(s.canAccessAny([])).toBe(true);
   });
 
-  it('clear() resets state', () => {
+  it('clear() resets the snapshot but keeps the source configured', async () => {
     const s = useAccessStore();
-    s.setFromToken(tokenWith(['/api/a']));
+    s.configure(createStaticPermissionSource('synthetic', ['perm:alpha']), context);
+    await s.ensureLoaded();
     s.clear();
-    expect(s.loaded).toBe(false);
-    expect(s.allowedApis).toEqual([]);
+    expect(s.status).toBe('idle');
+    expect(s.permissions).toEqual([]);
+    await s.ensureLoaded();
+    expect(s.permissions).toEqual(['perm:alpha']);
   });
 });

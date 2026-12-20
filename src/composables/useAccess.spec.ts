@@ -1,43 +1,45 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
+import { createStaticPermissionSource } from '@/access/permissionSource';
 import { useAccessStore } from '@/stores/access';
 import { useAccess } from './useAccess';
 
-const makeToken = (roles: string[]): string => {
-  const b64url = (obj: unknown) =>
-    btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
-  return `${b64url({ alg: 'HS256' })}.${b64url({ resource_access: { VOSOOL: { roles } } })}.sig`;
-};
+// Synthetic permissions only.
+async function grant(permissions: string[]) {
+  const store = useAccessStore();
+  store.configure(createStaticPermissionSource('synthetic', permissions), {
+    getAccessToken: () => null,
+    getTokenClaims: () => null
+  });
+  await store.ensureLoaded();
+}
 
 describe('useAccess', () => {
   beforeEach(() => setActivePinia(createPinia()));
 
-  it('can() reflects the permissions in the token', () => {
-    useAccessStore().setFromToken(makeToken(['gt:paid:view', 'gt:paid:export']));
+  it('can() reflects the granted permissions', async () => {
+    await grant(['perm:view', 'perm:export']);
     const { can } = useAccess();
-    expect(can('gt:paid:view')).toBe(true);
-    expect(can('gt:unpaid:view')).toBe(false);
+    expect(can('perm:view')).toBe(true);
+    expect(can('perm:delete')).toBe(false);
     expect(can(undefined)).toBe(true); // public
   });
 
-  it('allowedActions keeps only granted action keys', () => {
-    useAccessStore().setFromToken(makeToken(['gt:edit', 'gt:paid:export']));
+  it('allowedActions keeps only granted action keys', async () => {
+    await grant(['perm:edit', 'perm:export']);
     const { allowedActions } = useAccess();
     const actions = allowedActions({
-      edit: 'gt:edit',
-      create: 'gt:create', // not granted
-      delete: 'gt:delete' // not granted
+      edit: 'perm:edit',
+      create: 'perm:create', // not granted
+      delete: 'perm:delete' // not granted
     });
     expect(actions).toEqual(['edit']);
   });
 
-  it('canAny passes when at least one permission is granted', () => {
-    useAccessStore().setFromToken(makeToken(['fac:due:view']));
+  it('canAny passes when at least one permission is granted', async () => {
+    await grant(['perm:alpha']);
     const { canAny } = useAccess();
-    expect(canAny(['fac:due:view', 'fac:overdue:view'])).toBe(true);
-    expect(canAny(['fac:overdue:view'])).toBe(false);
+    expect(canAny(['perm:alpha', 'perm:beta'])).toBe(true);
+    expect(canAny(['perm:beta'])).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit';
 import { useCustomerInfoStore } from '@/stores/customerInfo';
 import { getFilteredSidebarItems } from '../vertical-sidebar/sidebarItem';
@@ -13,11 +13,6 @@ import ProfileDD from './ProfileDD.vue';
 
 const customizer = useCustomizerStore();
 const customerInfo = useCustomerInfoStore();
-const showSearch = ref(false);
-
-function searchbox() {
-  showSearch.value = !showSearch.value;
-}
 
 // Use filtered menu items based on user permissions
 // Only show menu items in header when menu orientation is horizontal

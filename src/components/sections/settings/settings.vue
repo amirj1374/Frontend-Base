@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
-const { t } = useI18n();
+import { messages } from '@/messages';
 </script>
-<template><div class="text-medium-emphasis pa-4">{{ t('settings.general') }}</div></template>
+<template><div class="text-medium-emphasis pa-4">{{ messages.settings.general }}</div></template>

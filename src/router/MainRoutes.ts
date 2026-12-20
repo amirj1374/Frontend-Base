@@ -1,4 +1,4 @@
-import { ROUTE_NAMES, ROUTE_PATHS } from './names';
+import { ROUTE_NAMES } from './names';
 
 const MainRoutes = {
   path: '/main',

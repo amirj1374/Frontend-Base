@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
-const { t } = useI18n();
+import { messages } from '@/messages';
 </script>
 
 <template>
@@ -8,16 +7,16 @@ const { t } = useI18n();
     <v-col class="d-flex align-center justify-center">
       <div class="text-center">
         <div class="CardMediaWrapper">
-          <img src="@/assets/images/maintenance/img-error-bg.svg" alt="grid" class="w-100" />
-          <img src="@/assets/images/maintenance/img-error-blue.svg" alt="grid" class="CardMediaParts" />
-          <img src="@/assets/images/maintenance/img-error-text.svg" alt="build" class="CardMediaBuild" />
-          <img src="@/assets/images/maintenance/img-error-purple.svg" alt="build" class="CardMediaBuild" />
+          <img src="@/assets/images/maintenance/img-error-bg.svg" alt="" class="w-100" />
+          <img src="@/assets/images/maintenance/img-error-blue.svg" alt="" class="CardMediaParts" />
+          <img src="@/assets/images/maintenance/img-error-text.svg" alt="" class="CardMediaBuild" />
+          <img src="@/assets/images/maintenance/img-error-purple.svg" alt="" class="CardMediaBuild" />
         </div>
-        <h1 class="text-h1">{{ t('errors.notFound') }}</h1>
+        <h1 class="text-h1">{{ messages.errors.notFound }}</h1>
         <p>
-          <small>{{ t('errors.backHome') }}</small>
+          <small>{{ messages.errors.backHome }}</small>
         </p>
-        <v-btn variant="flat" color="primary" class="mt-4" to="/" prepend-icon="$home">{{ t('errors.home') }}</v-btn>
+        <v-btn variant="flat" color="primary" class="mt-4" to="/" prepend-icon="$home">{{ messages.errors.home }}</v-btn>
       </div>
     </v-col>
   </v-row>

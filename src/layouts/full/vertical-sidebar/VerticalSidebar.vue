@@ -2,16 +2,12 @@
 import { computed } from 'vue';
 import { useDisplay } from 'vuetify';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit';
-import { useCustomerInfoStore } from '@/stores/customerInfo';
-import sidebarItems, { getFilteredSidebarItems, type menu } from './sidebarItem';
+import { getFilteredSidebarItems, type menu } from './sidebarItem';
 
 import LogoDark from '../logo/LogoDark.vue';
-import { useRoute } from 'vue-router';
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar';
 
 const customizer = useCustomizerStore();
-const route = useRoute();
-const customerInfo = useCustomerInfoStore();
 const { width: viewportWidth } = useDisplay();
 const isMobileDrawer = computed(() => viewportWidth.value < 1280);
 const isRailMode = computed(() => !isMobileDrawer.value && customizer.mini_sidebar);
@@ -24,40 +20,9 @@ function closeMobileDrawer() {
   if (isMobileDrawer.value) customizer.SET_SIDEBAR_DRAWER(false);
 }
 
-interface CustomMenuItem {
-  title: string;
-  to?: string;
-  icon?: any;
-  disabled?: boolean;
-  items?: CustomMenuItem[];
-  chipContent?: string;
-  chipColor?: string;
-}
-
-function toMenuItems(items: menu[]): CustomMenuItem[] {
-  return items.map((it) => ({
-    title: it.title || '',
-    to: it.to,
-    icon: it.icon as unknown as any,
-    disabled: it.disabled,
-    items: it.children ? toMenuItems(it.children) : undefined,
-    chipContent: it.chip,
-    chipColor: it.chipColor || 'primary',
-  }));
-}
-
 // Menu is filtered by API access (token-derived). getFilteredSidebarItems reads
 // the access store, so this recomputes once the token is processed.
 const rawMenu = computed<menu[]>(() => getFilteredSidebarItems());
-
-const sidebarMenu = computed<CustomMenuItem[]>(() => toMenuItems(rawMenu.value));
-
-function hasActiveChild(children: menu[]): boolean {
-  return children.some((child) => {
-    if (!child.to) return false;
-    return route.path === child.to || route.path.startsWith(child.to + '/');
-  });
-}
 </script>
 
 <template>

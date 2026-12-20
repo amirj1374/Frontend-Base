@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { IconBuildingStore, IconSend, IconMailbox, IconPhoto } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { formatMessage, messages } from '@/messages';
 
-const { t } = useI18n();
-const notificationDD = computed(() => [t('notifications.all'), t('notifications.new'), t('notifications.unread'), t('notifications.other')]);
+const notificationDD = computed(() => [messages.notifications.all, messages.notifications.new, messages.notifications.unread, messages.notifications.other]);
 const selectNotify = ref<string>('');
 </script>
 
@@ -15,10 +13,10 @@ const selectNotify = ref<string>('');
   <div class="pa-4">
     <div class="d-flex align-center justify-space-between mb-3">
       <h6 class="text-subtitle-1">
-        {{ t('notifications.all') }}
+        {{ messages.notifications.all }}
         <v-chip color="warning" variant="flat" size="small" class="ml-2 text-white">01</v-chip>
       </h6>
-      <a href="#" class="text-decoration-underline text-primary text-subtitle-2">{{ t('notifications.markAllRead') }}
+      <a href="#" class="text-decoration-underline text-primary text-subtitle-2">{{ messages.notifications.markAllRead }}
       </a>
     </div>
     <v-select :items="notificationDD" v-model="selectNotify" color="primary" variant="outlined" density="default" hide-details></v-select>
@@ -29,18 +27,18 @@ const selectNotify = ref<string>('');
       <v-list-item value="" color="secondary" class="no-spacer">
         <template v-slot:prepend>
           <v-avatar size="40" class="ml-3 py-2">
-            <img src="@/assets/images/favicon.svg" width="25" alt="Julia" />
+            <img src="@/assets/images/favicon.svg" width="25" alt="" />
           </v-avatar>
         </template>
         <div class="d-inline-flex align-center justify-space-between w-100">
-          <h6 class="text-subtitle-1 font-weight-regular">{{ t('notifications.system') }}</h6>
-          <span class="text-subtitle-2 text-medium-emphasis">{{ t('notifications.minutesAgo', { count: 2 }) }}</span>
+          <h6 class="text-subtitle-1 font-weight-regular">{{ messages.notifications.system }}</h6>
+          <span class="text-subtitle-2 text-medium-emphasis">{{ formatMessage(messages.notifications.minutesAgo, { count: 2 }) }}</span>
         </div>
 
-        <p class="text-subtitle-2 text-medium-emphasis mt-1">{{ t('notifications.description') }}</p>
+        <p class="text-subtitle-2 text-medium-emphasis mt-1">{{ messages.notifications.description }}</p>
         <div class="mt-3">
 <!--          <v-chip size="small" text="خوانده نشده" color="error" variant="tonal" class="ml-2" />-->
-          <v-chip size="small" :text="t('notifications.new')" color="warning" variant="tonal" />
+          <v-chip size="small" :text="messages.notifications.new" color="warning" variant="tonal" />
         </div>
       </v-list-item>
 <!--      <v-divider></v-divider>-->
@@ -86,7 +84,7 @@ const selectNotify = ref<string>('');
 <!--      <v-list-item value="" color="secondary" class="no-spacer">-->
 <!--        <template v-slot:prepend>-->
 <!--          <v-avatar size="40" class="ml-3 py-2">-->
-<!--            <img src="@/assets/images/profile/user-round.svg" width="40" alt="Julia" />-->
+<!--            <img src="@/assets/images/profile/user-round.svg" width="40" alt="" />-->
 <!--          </v-avatar>-->
 <!--        </template>-->
 <!--        <div class="d-inline-flex align-center justify-space-between w-100">-->
@@ -107,7 +105,7 @@ const selectNotify = ref<string>('');
 <!--      <v-list-item value="" color="secondary" class="no-spacer">-->
 <!--        <template v-slot:prepend>-->
 <!--          <v-avatar size="40" class="ml-3 py-2">-->
-<!--            <img src="@/assets/images/profile/user-round.svg" width="40" alt="Julia" />-->
+<!--            <img src="@/assets/images/profile/user-round.svg" width="40" alt="" />-->
 <!--          </v-avatar>-->
 <!--        </template>-->
 <!--        <div class="d-inline-flex align-center justify-space-between w-100">-->
@@ -122,6 +120,6 @@ const selectNotify = ref<string>('');
   </perfect-scrollbar>
   <v-divider></v-divider>
   <div class="pa-2 text-center">
-    <v-btn color="primary" variant="text">{{ t('notifications.viewAll') }}</v-btn>
+    <v-btn color="primary" variant="text">{{ messages.notifications.viewAll }}</v-btn>
   </div>
 </template>

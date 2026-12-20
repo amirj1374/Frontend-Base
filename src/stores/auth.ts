@@ -1,18 +1,15 @@
-import runtimeConfig from '@/config/runtime';
-import { router } from '@/router';
-import { ROUTE_NAMES } from '@/router/names';
-import { getAuthenticationService } from '@/auth/service';
-import { useAccessStore } from '@/stores/access';
-import { fetchWrapper } from '@/utils/helpers/fetch-wrapper';
-import { clearReferenceCache } from '@/services/referenceCache';
 import { defineStore } from 'pinia';
-import { decodeJwt } from '@/utils/jwt';
-import type { UserInfoResponse } from '@/types/models/userInfo';
+import { getAuthenticationService } from '@/auth/service';
+import type { TokenClaims } from '@/auth/contracts';
+import { useAccessStore } from '@/stores/access';
+import { clearReferenceCache } from '@/services/referenceCache';
 
-const baseUrl = `${runtimeConfig.apiBaseUrl}/users`;
-
+/**
+ * Identity claims read by the UI. The identity provider owns the claim set;
+ * every field is optional and nothing here grants access.
+ */
 export interface UserClaims {
-  sub: string;
+  sub?: string;
   preferred_username?: string;
   name?: string;
   branchCode?: string;
@@ -23,22 +20,21 @@ export interface UserClaims {
   iat?: number;
 }
 
-export type AuthenticatedUser = Partial<UserInfoResponse> & {
-  id?: string | number;
-  name?: string;
-  token?: string;
-};
-
+/**
+ * Session state mirrored from the authentication service.
+ *
+ * Tokens are never stored here or in browser storage: the authentication
+ * service owns them in memory. The bootstrap wires the service's session events
+ * to `setSession` / `clearSession`, so router, HTTP client and UI read one state.
+ */
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: JSON.parse(localStorage.getItem('user') || 'null') as AuthenticatedUser | null,
-    claims: JSON.parse(localStorage.getItem('claims') || 'null') as UserClaims | null,
-    returnUrl: null as string | null
+    claims: null as UserClaims | null,
+    authenticated: false
   }),
 
   getters: {
-    isAuthenticated: (state) => !!state.user,
-    token: (state) => state.user?.token || null,
+    isAuthenticated: (state) => state.authenticated,
     displayName: (state) => state.claims?.name || '',
     username: (state) => state.claims?.preferred_username || '',
     branchCode: (state) => state.claims?.branchCode || '',
@@ -49,58 +45,25 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    setUser(user: AuthenticatedUser) {
-      this.user = user;
-      localStorage.setItem('user', JSON.stringify(user));
-
-      const token = user?.token;
-      if (token) {
-        const decoded = decodeJwt<UserClaims>(token);
-        this.claims = decoded;
-        localStorage.setItem('claims', JSON.stringify(decoded));
-      }
+    /** Session started or renewed. */
+    setSession(claims: TokenClaims | null) {
+      this.claims = claims ? ({ ...claims } as UserClaims) : null;
+      this.authenticated = true;
     },
 
-    setToken(token: string) {
-      if (!this.user) {
-        this.user = {};
-      }
-
-      this.user.token = token;
-      localStorage.setItem('user', JSON.stringify(this.user));
-
-      const decoded = decodeJwt<UserClaims>(token);
-      this.claims = decoded;
-      localStorage.setItem('claims', JSON.stringify(decoded));
-    },
-
-    clearAuth() {
-      this.user = null;
+    /** Session ended: drop identity, authorization snapshot and session-scoped caches. */
+    clearSession() {
       this.claims = null;
-      localStorage.removeItem('user');
-      localStorage.removeItem('claims');
+      this.authenticated = false;
       useAccessStore().clear();
       // Drop cached reference data so a different session never sees stale lookups.
       clearReferenceCache();
     },
 
-    async login(username: string, password: string) {
-      const user = await fetchWrapper.post(`${baseUrl}/authenticate`, { username, password });
-
-      this.setUser(user);
-
-      if (runtimeConfig.authMode === 'initializer' || runtimeConfig.authMode === 'dev') {
-        // Initialization is owned by the application bootstrap. Login keeps the
-        // compatibility branch without starting a competing initialization.
-      }
-
-      await router.push(this.returnUrl || { name: ROUTE_NAMES.dashboard });
-    },
-
+    /** User-initiated logout. */
     logout() {
-      this.clearAuth();
-
-      void getAuthenticationService(runtimeConfig.authMode).logout();
+      this.clearSession();
+      void getAuthenticationService().logout();
     }
   }
 });

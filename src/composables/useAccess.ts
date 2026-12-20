@@ -3,8 +3,9 @@ import { useAccessStore } from '@/stores/access';
 /**
  * Ergonomic permission helpers for components (built on the access store).
  *
- * Permissions are `res:sub:act` codes from the JWT (`resource_access.VOSOOL.roles`),
- * e.g. `gt:paid:view`, `fac:detail`, `wrn:export`. See docs/ACCESS_CONTROL.md.
+ * Permission strings come from the configured permission source (see
+ * src/access/sources.ts and docs/architecture/PERMISSIONS.md); this helper does
+ * not interpret them. Decisions use UI_VISIBILITY_POLICY.
  *
  * The data table is permission-agnostic: it renders whatever actions/buttons/export
  * it is given. So we gate those *inputs* here, based on the user's permissions.

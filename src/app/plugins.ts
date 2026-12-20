@@ -1,16 +1,21 @@
-import type { App, Plugin } from 'vue';
+import { defineAsyncComponent, type App, type Plugin } from 'vue';
 import type { Pinia } from 'pinia';
-import BaseApexChart from '@/components/common/BaseApexChart.vue';
-import DigitLimit from '@/directives/v-digit-limit';
-import { vPermission } from '@/directives/v-permission';
 import VCan from '@/directives/v-can';
 import vuetify from '@/plugins/vuetify';
 import { router } from '@/router';
 import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
 import Vue3PersianDatetimePicker from 'vue3-persian-datetime-picker';
 import print from 'vue3-print-nb';
-import { i18n } from '@/i18n';
 import { UiKitPlugin } from '@amirjalili1374/ui-kit';
+import { UI_VISIBILITY_POLICY } from '@/access/policy';
+import { useAccessStore } from '@/stores/access';
+import { installGlobalErrorHandlers } from '@/errors/globalHandlers';
+
+/**
+ * Charts are heavy (~1.9 MB raw). Loading the global `<apexchart>` wrapper on
+ * demand keeps ApexCharts out of the startup bundle for pages without charts.
+ */
+const AsyncApexChart = defineAsyncComponent(() => import('@/components/common/BaseApexChart.vue'));
 
 export function registerStatePlugin(app: App, pinia: Pinia): void {
   // Pinia is a Vue plugin at runtime. The cast keeps local `npm link` builds
@@ -21,15 +26,25 @@ export function registerStatePlugin(app: App, pinia: Pinia): void {
 export function registerApplicationPlugins(app: App): void {
   // A single app-level UI Kit context is required so the Customizer and every
   // UI Kit component observe the same reactive locale and direction.
-  app.use(UiKitPlugin, { locale: 'fa-IR', direction: 'rtl' });
-  app.use(i18n);
+  // UI Kit stays generic: it receives a plain evaluator and never sees the
+  // application's permission source, tokens or policy objects.
+  app.use(UiKitPlugin, {
+    locale: 'fa-IR',
+    direction: 'rtl',
+    permissions: {
+      evaluator: (permission: string) => useAccessStore().evaluate(permission, UI_VISIBILITY_POLICY),
+      missingEvaluator: 'deny'
+    }
+  });
   app.use(router);
+  // Runtime (post-startup) errors: Vue, unhandled rejections, router/stale chunks.
+  installGlobalErrorHandlers(app, { router });
   app.use(PerfectScrollbarPlugin);
   app.use(print);
   app.use(vuetify);
-  app.component('apexchart', BaseApexChart);
+  app.component('apexchart', AsyncApexChart);
   app.component('Vue3PersianDatetimePicker', Vue3PersianDatetimePicker);
-  app.directive('digit-limit', DigitLimit);
-  app.directive('permission', vPermission);
+  // `v-digit-limit` is registered by UiKitPlugin (identical implementation);
+  // registering it again here only produced a duplicate-directive warning.
   app.directive('can', VCan);
 }
