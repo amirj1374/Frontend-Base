@@ -55,7 +55,6 @@ There are no deployment, publication, tagging, or release jobs in this foundatio
 
 ## Known limitations
 
-- `envConfig.ts` remains a compatibility wrapper around the typed runtime boundary for existing imports.
 - Authentication, Router, HTTP errors, permissions, and bootstrap are implemented and described in their focused architecture documents.
 - The currently consumed UI Kit version retains known DataTable request-race and remote-sorting limitations.
 - Real-browser and deployment validation are not part of the current unit-test pipeline.

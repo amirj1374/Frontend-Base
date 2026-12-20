@@ -1,0 +1,63 @@
+# Loading Conventions
+
+Frontend-Base has exactly **one** global loading mechanism: the blocking loader. It shows the custom Persian Lottie animation centred in the visible viewport over a blurred overlay and blocks all interaction. Everything else uses local loading states.
+
+## When to block the whole screen
+
+| Situation | Use |
+| --- | --- |
+| An operation the user must not interact around (submitting a transaction, irreversible actions, multi-step server work) | **Blocking loader** |
+| Table refresh, pagination, filtering | Table's own loading state (`CustomDataTable` handles it) |
+| A button's action | `:loading` on the button |
+| A card or section fetching data | Skeleton / `UiAsyncState` / local spinner |
+| Form submit | `useFormValidation().isSubmitting` on the submit button; add the blocking loader only if the operation must lock the screen |
+
+## Usage
+
+```ts
+import { useBlockingLoader } from '@/loading/blockingLoader';
+
+const { run } = useBlockingLoader();
+
+async function confirmTransfer() {
+  const result = await run(() => api.transfers.confirm(id)); // overlay shown while pending
+  // ...
+}
+```
+
+`run()` always releases the loader in `finally` (success, error, cancellation) and returns or re-throws the operation's result. For manual control use `const release = begin()` and call `release()` in a `finally` block; extra calls are ignored.
+
+Never toggle `customizer.SET_LOADING` (UI Kit) in this application, and never add another overlay.
+
+## Behaviour guarantees
+
+- **Concurrent operations** share one overlay; it hides after the last one finishes (reference counted).
+- **No flash**: operations shorter than 150 ms never show it. **No flicker**: once shown it stays at least 400 ms (`BLOCKING_LOADER_TIMING`).
+- **Interaction blocked**: the overlay covers the viewport (`100dvh`, above Vuetify dialogs: `--app-z-blocking-loader`, default 3000) and `#app` is made `inert` + `aria-busy` while visible, so keyboard focus cannot reach the page.
+- **Accessibility**: `role="status"` with the Persian label `messages.common.loading`; reduced-motion users see a static frame of the animation.
+- **Fallback**: if the animation chunk cannot be downloaded, a minimal CSS indicator and the label are shown.
+- `reset()` exists for emergencies (e.g. session end); normal code never needs it.
+
+## Performance design
+
+| Measure (prelive build, gzip) | Before | After |
+| --- | --- | --- |
+| Startup payload (entry + preloads + CSS) | 1,384 KB | 878 KB |
+| Lottie runtime in startup bundle | full `lottie-web` (≈117 KB, includes `eval`) | none |
+| Loader chunk (lazy) | — | `lottie_light` 47 KB + animation 5.5 KB |
+| `charts` chunk preloaded on every page | yes (558 KB) | no (loaded only with charts) |
+
+- The animation (`src/assets/animations/persian.json`: 1 layer, no images, no expressions) is rendered by lottie-web's official **`lottie_light`** build (SVG only, no expression engine, no `eval`) with identical output.
+- Runtime + animation form one lazy chunk, **prefetched during browser idle time** after the app mounts, so the first blocking operation shows the animation immediately.
+- One animation instance is created on first use and paused while hidden; it is destroyed on unmount.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `src/loading/blockingLoader.ts` | Store + `useBlockingLoader()` |
+| `src/loading/loaderAnimation.ts` | Lazy `lottie_light` + animation loading, idle prefetch |
+| `src/components/loading/AppBlockingLoader.vue` | The overlay (mounted once in `App.vue`) |
+| `src/assets/animations/persian.json` | The custom animation (unchanged copy of `public/persian.json`) |
+
+`public/persian.json` remains because the UI Kit `Loading` component defaults to that URL.

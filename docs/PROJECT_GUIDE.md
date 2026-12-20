@@ -28,8 +28,8 @@ npm run dev
 | --- | --- | --- |
 | پیکربندی | `src/config/` | خواندن و اعتبارسنجی runtime config |
 | شروع برنامه | `src/app/` و `src/main.ts` | bootstrap قطعی، pluginها و خطای اولیه |
-| authentication | `src/auth/` | Keycloak/JWT و lifecycle نشست |
-| مجوز | `src/access/` و `src/stores/permissions.ts` | سیاست یکپارچهٔ route، menu و action |
+| authentication | `src/auth/` | Keycloak (و حالت Demo فقط برای توسعه) و lifecycle نشست |
+| مجوز | `src/access/` و `src/stores/access.ts` | سیاست یکپارچهٔ route، menu و action |
 | Router | `src/router/` | نام مسیرها، guard و redirectهای سازگار |
 | HTTP | `src/services/axiosInstance.ts` | Axios canonical، token و normalisation خطا |
 | state | `src/stores/` | Pinia state عمومی برنامه |

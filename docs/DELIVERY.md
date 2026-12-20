@@ -89,12 +89,11 @@ Before promoting the branch, verify in a representative non-production environme
 | Route/scenario | Expected result | Automated test | Manual smoke required |
 | --- | --- | ---: | ---: |
 | `/` authenticated | Dashboard renders | Partial | Yes |
-| `/` unauthenticated | Login route, return URL remembered | Yes, guard | Yes |
+| `/` unauthenticated | Keycloak login starts for the target URL; navigation cancelled | Yes, guard | Yes |
 | `/main` | Redirect by name to `/facilities` | Yes | Yes |
 | `/facilities` authorized | Facilities shell renders | Yes, route/guard | Yes |
 | `/main/facilities` | Compatibility redirect to `/facilities` | Route declaration | Yes |
 | `/approval` | Compatibility redirect to dashboard | Route declaration | Yes |
-| `/auth/login` | Login page allowed without access initialization | Yes, guard | Yes |
 | `/error/403` | Unauthorized page, no guard loop | Yes, guard | Yes |
 | Unknown URL | Deterministic 404 page | Route declaration | Yes |
 | Protected route while access loads | Await access loading before evaluation | Yes, guard | Yes |
@@ -124,7 +123,6 @@ The hosting environment must return `index.html` for application routes. This re
 | Menu visibility | Compatibility fail open | Item is hidden only after a resolved denial | Yes |
 | Non-destructive action visibility | Compatibility fail open | Action hidden after resolved denial | Yes |
 | Destructive action | Must explicitly request fail closed before migration | Action disabled/hidden | Yes |
-| Legacy `v-permission` path | Legacy store semantics retained | Existing directive behavior | Yes |
 
 Logout/reset must clear the access snapshot. Permission strings and backend role meanings remain business contracts and must not be renamed during infrastructure work.
 

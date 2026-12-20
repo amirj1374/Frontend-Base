@@ -79,4 +79,4 @@ npm run build
 git diff --check
 ```
 
-نمونه‌های کد کوچک‌تر در `src/examples/` نگهداری می‌شوند؛ این فایل‌ها به runtime برنامه وارد نشده‌اند و فقط مرجع تیم هستند.
+نمونهٔ زندهٔ کامپوننت‌ها (جدول داده، فرم، دیالوگ، لودینگ) در مسیر `/components` (`src/views/ComponentShowcase.vue`) قرار دارد.

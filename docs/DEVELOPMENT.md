@@ -33,6 +33,6 @@ Copy `.env.example` to the mode-specific Vite file needed locally and replace pl
 
 GitLab CI runs clean install, lint, typecheck, tests, coverage, and live/prelive builds. A merge is not ready if any required gate fails. Review generated dependency changes separately, never run forced audit fixes, and do not combine unrelated user work with infrastructure commits.
 
-See [Infrastructure](architecture/INFRASTRUCTURE.md), [Bootstrap](architecture/BOOTSTRAP.md), [Authentication](architecture/AUTHENTICATION.md), [HTTP and errors](architecture/HTTP_AND_ERRORS.md), and [Permissions](architecture/PERMISSIONS.md).
+See [Infrastructure](architecture/INFRASTRUCTURE.md), [Bootstrap](architecture/BOOTSTRAP.md), [Authentication](architecture/AUTHENTICATION.md), [HTTP and errors](architecture/HTTP_AND_ERRORS.md), and [Permissions](architecture/PERMISSIONS.md). Forms follow the [Forms and Validation Standard](development/FORMS.md); loading states follow the [Loading Conventions](development/LOADING.md); environments, Demo mode and releases follow [Environments, Builds and Releases](development/ENVIRONMENTS.md).
 
 For clean-checkout setup, promotion gates, environment smoke checks, known risks, and ownership after handoff, follow the [Team Delivery Runbook](DELIVERY.md).
