@@ -1,20 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useDisplay } from 'vuetify';
 import { AppNavPanel, useCustomizerStore } from '@amirjalili1374/ui-kit';
 import { useAppNavigation } from '@/navigation/useAppNavigation';
+import { adaptiveSidebarWidth, DESKTOP_SIDEBAR_BREAKPOINT } from '@/navigation/sidebarWidth';
 
 import LogoDark from '../logo/LogoDark.vue';
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar';
 
 const customizer = useCustomizerStore();
 const { width: viewportWidth } = useDisplay();
-const isMobileDrawer = computed(() => viewportWidth.value < 1280);
+const isMobileDrawer = computed(() => viewportWidth.value < DESKTOP_SIDEBAR_BREAKPOINT);
 const isRailMode = computed(() => !isMobileDrawer.value && customizer.mini_sidebar);
-const mobileDrawerWidth = computed(() => {
-  if (viewportWidth.value < 600) return Math.max(280, Math.min(viewportWidth.value * 0.88, 360));
-  return Math.max(320, Math.min(viewportWidth.value - 32, 400));
-});
+// Adaptive width: follows the deepest expanded level (AppNavPanel depth-change), capped by the viewport.
+// Vuetify animates the drawer width and v-main padding (and disables both for prefers-reduced-motion).
+const navDepth = ref(0);
+const drawerWidth = computed(() => adaptiveSidebarWidth(navDepth.value, viewportWidth.value));
 
 function closeMobileDrawer() {
   if (isMobileDrawer.value) customizer.SET_SIDEBAR_DRAWER(false);
@@ -33,7 +34,7 @@ const navigation = useAppNavigation();
     rail-width="78"
     mobile-breakpoint="lg"
     app
-    :width="isMobileDrawer ? mobileDrawerWidth : undefined"
+    :width="drawerWidth"
     :temporary="isMobileDrawer"
     :scrim="isMobileDrawer"
     :rail="!isMobileDrawer && customizer.mini_sidebar"
@@ -47,6 +48,7 @@ const navigation = useAppNavigation();
         :rail="isRailMode"
         @navigate="closeMobileDrawer"
         @expand="customizer.SET_MINI_SIDEBAR(false)"
+        @depth-change="navDepth = $event"
       />
     </PerfectScrollbar>
     <div v-if="customizer.Sidebar_drawer" class="sidebar-footer pa-4 text-center">

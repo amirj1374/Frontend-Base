@@ -7,7 +7,7 @@ import type { NavNode } from '@amirjalili1374/ui-kit';
  *   builds never import it.
  * - Synthetic sample menus: NOT the real banking menu, NO permissions, every route opens the
  *   generic fixture page under /dev/navigation/.
- * - ~12 modules, ~60 groups, ~460 pages, up to 4 levels.
+ * - 13 modules (one with very long labels), ~65 groups, ~480 pages, five levels including the root.
  */
 const MODULES: Array<[string, string, string[]]> = [
   ['deposit', 'سپرده', ['افتتاح حساب', 'برداشت', 'واریز', 'انسداد', 'رفع انسداد', 'صورت‌حساب']],
@@ -21,7 +21,18 @@ const MODULES: Array<[string, string, string[]]> = [
   ['accounting', 'حسابداری', ['سند دستی', 'تراز', 'دفتر کل', 'بستن روزانه', 'مغایرت', 'اصلاح سند']],
   ['reports', 'گزارش‌ها', ['گزارش روزانه', 'گزارش ماهانه', 'گزارش مدیریتی', 'شاخص‌ها', 'معوقات', 'آمار شعب']],
   ['branches', 'مدیریت شعب', ['شعب', 'کاربران', 'نقش‌ها', 'ساعت کاری', 'صندوق', 'تحویل و تحول']],
-  ['settings', 'تنظیمات سیستم', ['پارامترها', 'نرخ‌ها', 'کارمزدها', 'تقویم کاری', 'پیام‌ها', 'لاگ‌ها']]
+  ['settings', 'تنظیمات سیستم', ['پارامترها', 'نرخ‌ها', 'کارمزدها', 'تقویم کاری', 'پیام‌ها', 'لاگ‌ها']],
+  // Very long labels (layout stress: wrapping, adaptive sidebar width, flyouts, breadcrumbs).
+  [
+    'longtitles',
+    'مدیریت جامع فرایندهای اعتباری، تعهدات و پیگیری مطالبات شعب سراسر کشور',
+    [
+      'ثبت و بررسی درخواست تسهیلات خرد و کلان مشتریان حقیقی و حقوقی',
+      'استعلام یکپارچه سوابق اعتباری و چک‌های برگشتی از سامانه‌های بانک مرکزی',
+      'تخصیص سقف اعتباری و تأیید چندمرحله‌ای کمیته اعتباری شعبه و منطقه',
+      'گزارش تحلیلی سررسید اقساط معوق و مطالبات مشکوک‌الوصول به تفکیک شعبه'
+    ]
+  ]
 ];
 
 const GROUPS = ['عملیات اصلی', 'استعلام‌ها', 'گزارش‌ها', 'تنظیمات', 'بایگانی'];
@@ -35,32 +46,35 @@ export const devNavigationFixture: NavNode[] = [
     title: 'نمونه منوهای توسعه',
     aliases: ['fixture', 'dev', 'نمونه'],
     order: 100,
-    children: MODULES.map(([moduleKey, moduleTitle, actions], moduleIndex) => ({
-      id: `dev.${moduleKey}`,
-      title: moduleTitle,
-      order: moduleIndex,
-      children: GROUPS.map((group, groupIndex) => ({
-        id: `dev.${moduleKey}.g${groupIndex}`,
-        title: `${group} ${moduleTitle}`,
-        children: actions.map((action, actionIndex) => {
-          const id = `dev.${moduleKey}.g${groupIndex}.p${actionIndex}`;
-          const to = `/dev/navigation/${moduleKey}/${groupIndex}/${actionIndex}`;
-          // Every third module/group gets a fourth level to exercise deep drill-down.
-          if ((moduleIndex + groupIndex) % 3 === 0 && actionIndex === 0) {
-            return {
-              id,
-              title: `${action} ${moduleTitle}`,
-              children: DEEP_PAGES.map((page, pageIndex) => ({
-                id: `${id}.d${pageIndex}`,
-                title: `${page} ${action}`,
-                to: `${to}/${pageIndex}`,
-                aliases: [`WPF-${code(moduleIndex)}${groupIndex}${actionIndex}${pageIndex}`]
-              }))
-            };
-          }
-          return { id, title: `${action} ${moduleTitle}`, to, aliases: [`WPF-${code(moduleIndex)}${groupIndex}${actionIndex}`] };
-        })
+    children: [
+      { id: 'dev.adaptive-form', title: 'نمایش فرم تطبیقی', aliases: ['adaptive form', 'فرم تطبیقی'], to: '/dev/adaptive-form', order: -1 },
+      ...MODULES.map(([moduleKey, moduleTitle, actions], moduleIndex) => ({
+        id: `dev.${moduleKey}`,
+        title: moduleTitle,
+        order: moduleIndex,
+        children: GROUPS.map((group, groupIndex) => ({
+          id: `dev.${moduleKey}.g${groupIndex}`,
+          title: `${group} ${moduleTitle}`,
+          children: actions.map((action, actionIndex) => {
+            const id = `dev.${moduleKey}.g${groupIndex}.p${actionIndex}`;
+            const to = `/dev/navigation/${moduleKey}/${groupIndex}/${actionIndex}`;
+            // Every third module/group gets a fourth level to exercise deep drill-down.
+            if ((moduleIndex + groupIndex) % 3 === 0 && actionIndex === 0) {
+              return {
+                id,
+                title: `${action} ${moduleTitle}`,
+                children: DEEP_PAGES.map((page, pageIndex) => ({
+                  id: `${id}.d${pageIndex}`,
+                  title: `${page} ${action}`,
+                  to: `${to}/${pageIndex}`,
+                  aliases: [`WPF-${code(moduleIndex)}${groupIndex}${actionIndex}${pageIndex}`]
+                }))
+              };
+            }
+            return { id, title: `${action} ${moduleTitle}`, to, aliases: [`WPF-${code(moduleIndex)}${groupIndex}${actionIndex}`] };
+          })
+        }))
       }))
-    }))
+    ]
   }
 ];

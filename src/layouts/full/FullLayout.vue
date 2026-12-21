@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import { useDisplay } from 'vuetify';
 import { AppNavBreadcrumbs } from '@amirjalili1374/ui-kit';
 import { provideAppNavigation } from '@/navigation/useAppNavigation';
 import VerticalSidebarVue from './vertical-sidebar/VerticalSidebar.vue';
@@ -10,6 +11,7 @@ import { useCustomizerStore } from '@amirjalili1374/ui-kit';
 
 const customizer = useCustomizerStore();
 const route = useRoute();
+const display = useDisplay();
 // One navigation context for sidebar, header search and breadcrumbs.
 const navigation = provideAppNavigation();
 // Deep routes below a menu entry (e.g. a detail page) may name themselves via route.meta.title.
@@ -49,7 +51,8 @@ watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
     >
       <Customizer />
       <!-- Show sidebar when menu orientation is vertical -->
-      <VerticalSidebarVue v-if="customizer.menuOrientation === 'vertical'" />
+      <!-- Horizontal orientation keeps the drawer below lg, where the header menubar is hidden. -->
+      <VerticalSidebarVue v-if="customizer.menuOrientation === 'vertical' || !display.lgAndUp.value" />
       <VerticalHeaderVue />
       <v-main>
         <v-container fluid class="page-wrapper">

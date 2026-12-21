@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildNavIndex, searchNav, type NavNode } from '@amirjalili1374/ui-kit';
 import { devNavigationFixture } from './devNavigationFixture';
 import { productionNavigation, withPagePermissions } from './menu';
-import { navIndexToMenu, navigationScope, scopeTag, shouldLoadDevFixture } from './useAppNavigation';
+import { navigationScope, scopeTag, shouldLoadDevFixture } from './useAppNavigation';
 
 const countRoutes = (nodes: NavNode[]): number =>
   nodes.reduce((total, node) => total + (node.to ? 1 : 0) + countRoutes(node.children ?? []), 0);
@@ -28,11 +28,6 @@ describe('production navigation', () => {
     expect(denied.get('dashboard')).toBeDefined();
     expect(buildNavIndex(tree, (permission) => permission === 'ocp:view').get('ocp')).toBeDefined();
   });
-
-  it('feeds the horizontal header menu from the same index', () => {
-    const index = buildNavIndex(withPagePermissions(productionNavigation));
-    expect(navIndexToMenu(index)).toEqual([expect.objectContaining({ title: 'داشبورد', to: '/' })]);
-  });
 });
 
 describe('development navigation fixture', () => {
@@ -46,7 +41,8 @@ describe('development navigation fixture', () => {
     expect(countRoutes(devNavigationFixture)).toBeGreaterThanOrEqual(400);
     expect(maxDepth(devNavigationFixture)).toBeGreaterThanOrEqual(5);
     expect(JSON.stringify(devNavigationFixture)).not.toContain('"permission"');
-    expect(index.routable.every((entry) => entry.to?.startsWith('/dev/navigation/'))).toBe(true);
+    expect(index.routable.every((entry) => entry.to?.startsWith('/dev/'))).toBe(true);
+    expect(index.get('dev.adaptive-form')?.to).toBe('/dev/adaptive-form');
   });
 
   it('is searchable with Arabic letters and Persian digits', () => {

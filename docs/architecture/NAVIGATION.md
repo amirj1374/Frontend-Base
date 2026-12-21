@@ -1,4 +1,4 @@
-# Navigation (sidebar, menu search, favorites/recents, breadcrumbs)
+# Navigation (sidebar, header menubar, menu search, favorites/recents, breadcrumbs)
 
 One navigation tree feeds every navigation surface. Banking menu definitions and authorization stay
 here; the reusable behavior and UI come from UI Kit (`@amirjalili1374/ui-kit` navigation exports).
@@ -10,11 +10,13 @@ here; the reusable behavior and UI come from UI Kit (`@amirjalili1374/ui-kit` na
 | Production menu definitions | `src/navigation/menu.ts` (`productionNavigation`) |
 | Page permissions (single source, also used by the route guard) | `src/config/pageAccess.ts` |
 | Navigation context (index, active page, breadcrumb trail, history) | `src/navigation/useAppNavigation.ts` (provided by `FullLayout.vue`) |
-| Sidebar | `layouts/full/vertical-sidebar/VerticalSidebar.vue` → UI Kit `AppNavPanel` |
-| Menu search (Ctrl+K / Cmd+K) | `layouts/full/vertical-header/VerticalHeader.vue` → UI Kit `AppCommandPalette` |
+| Sidebar (expandable tree) | `layouts/full/vertical-sidebar/VerticalSidebar.vue` → UI Kit `AppNavPanel` |
+| Adaptive sidebar width | `src/navigation/sidebarWidth.ts` (`adaptiveSidebarWidth`) |
+| Horizontal header menu (cascading flyouts) | `VerticalHeader.vue` → UI Kit `AppNavMenuBar` in AppHeader's `#navigation` slot |
+| Menu search (Ctrl+K / Cmd+K) | `VerticalHeader.vue` → UI Kit `AppNavSearch` (inline, md and up) and `AppCommandPalette` (below md) |
 | Breadcrumbs | `FullLayout.vue` → UI Kit `AppNavBreadcrumbs` |
-| Horizontal header menu | `navIndexToMenu()` (same index) |
 | DEV-only stress fixture | `src/navigation/devNavigationFixture.ts` + `/dev/navigation/*` → `views/dev/NavigationFixturePage.vue` |
+| DEV-only Adaptive Form showcase | `/dev/adaptive-form` → `views/dev/AdaptiveFormShowcase.vue` (fixture entry «نمایش فرم تطبیقی») |
 
 ## Adding migrated WPF menus
 
@@ -29,21 +31,51 @@ Add explicit `NavNode` entries to `productionNavigation`:
 
 ## Behavior
 
-- **Sidebar:** one level at a time (modules → groups → pages) with a back header; opens the level of the
-  current page; rail mode shows module icons; mobile uses the existing temporary drawer and closes on navigation.
-- **Search:** titles, aliases and full paths; Persian/Arabic letters, Persian/Arabic/Latin digits and ZWNJ are
-  normalized; arrows, Enter, Escape; results show the full path; only permitted pages appear.
+All surfaces read the same permission-filtered `NavIndex` (`useAppNavigation()`): there is no second menu
+registry, and the route guard, menu, search, favorites and breadcrumbs follow the same `pageAccess.ts` rule.
+
+- **Sidebar (vertical orientation):** an expandable tree. Modules and groups expand in place
+  (`aria-expanded`); the current page's ancestors are always expanded and highlighted, and the active
+  page is scrolled into view. Parents show a child count and one chevron: collapsed points to the reading
+  end (left in RTL, right in LTR), expanded points down; leaves have no chevron. Indent is 16px per level
+  (capped at four), with guide lines tinted along the active path. Long labels wrap. Rail mode shows module
+  icons; choosing one widens the drawer. Below 1280px the drawer is a temporary overlay that closes on
+  navigation.
+- **Adaptive sidebar width:** the drawer follows the deepest *visible* level (`AppNavPanel` emits
+  `depth-change`): 280 / 320 / 360 / 400 / 440px for levels 1–5. The width is capped at 30% of the viewport
+  on desktop (≥1280px, where the drawer pushes the content), 60% on tablets and 90% on phones (overlay
+  drawers). It shrinks again when groups collapse. Vuetify animates the drawer width and `v-main` padding
+  and turns both off for `prefers-reduced-motion`.
+- **Header menubar (horizontal orientation, ≥1280px):** WAI-ARIA menubar with cascading flyouts to any depth.
+  Modules open a dropdown below the header; parents open an adjacent flyout (toward the left in RTL, the
+  right in LTR), flipped or clamped to the viewport; panels scroll internally (max 70vh). Click or
+  Enter/Space opens and closes; hover switches between open menus; arrows follow the reading direction;
+  Escape or the back arrow returns to the parent; Tab or an outside click closes everything. The active
+  page's module and ancestors are highlighted. More than six top-level modules go to a «بیشتر» menu.
+  Below 1280px the menubar is hidden and the header's menu button opens the sidebar drawer (the
+  same tree). Switching orientation keeps the active page and its expanded path.
+- **Search:** always-visible header field from md up; Ctrl+K / Cmd+K focuses it, and below md it opens the
+  compact palette. The shortcut matches the physical K key (`event.code === 'KeyK'`), so it also works
+  with the Persian layout (`event.key` is «ن»). It is registered once, in the capture phase, and calls
+  `preventDefault()` synchronously, so the browser's own Ctrl+K (address-bar search) never runs.
+  Shift/Alt combinations, IME composition and plain typing are not intercepted. The matcher is UI Kit
+  `isNavSearchShortcut`. Search covers titles, aliases and full paths; Persian/Arabic letters,
+  Persian/Arabic/Latin digits and ZWNJ are normalized; arrows, Enter and Escape work; only permitted pages appear.
 - **Favorites/recents:** pin from search results; shown when the search is empty. Stored in `localStorage`
   under `ui-kit:nav-history:v1:<authMode>:<hashed user id>` — ids and timestamps only, no titles, routes or
   business data; users and DEMO sessions are isolated; entries the user can no longer see are hidden.
 - **Breadcrumbs:** built from the menu hierarchy of the current route (deep routes such as `/x/123/edit`
-  match their menu entry); routable ancestors are links; a deep route can add its own title with
-  `meta.title`. Hidden on the dashboard root.
+  match their menu entry). Routable ancestors are links; route-less groups are plain text; the current
+  page is a highlighted, non-interactive segment with `aria-current="page"`. Paths longer than four
+  segments collapse the middle into a «…» button whose menu lists every hidden ancestor. Long labels
+  truncate with the full text in `title`; chevron separators follow the reading direction. A deep route can
+  add its own title with `meta.title`. Hidden on the dashboard root.
 
 ## DEV fixture
 
-Loaded only when `import.meta.env.DEV` and the auth mode is `demo` (`bun run dev`). ~460 synthetic pages,
-up to 5 levels, no permissions, labelled «نمونه منوهای توسعه». The fixture route exists only in
+Loaded only when `import.meta.env.DEV` and the auth mode is `demo` (`bun run dev`). ~480 synthetic pages,
+five levels (including the «نمونه منوهای توسعه» root), one module with very long Persian labels, and no
+permissions. It also links the Adaptive Form showcase. The fixture and showcase routes exist only in
 development builds.
 
 ## Release dependency

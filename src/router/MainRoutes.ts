@@ -20,7 +20,8 @@ const MainRoutes = {
       meta: { requiresAuth: true, permission: '' },
       component: () => import('@/views/ComponentShowcase.vue')
     },
-    // DEVELOPMENT ONLY: target of the navigation stress fixture (src/navigation/devNavigationFixture.ts).
+    // DEVELOPMENT ONLY: navigation stress fixture target (src/navigation/devNavigationFixture.ts) and the
+    // Adaptive Form showcase.
     // Compiled out of production builds.
     ...(import.meta.env.DEV
       ? [
@@ -29,6 +30,13 @@ const MainRoutes = {
             name: 'DevNavigationFixture',
             meta: { requiresAuth: true, permission: '' },
             component: () => import('@/views/dev/NavigationFixturePage.vue')
+          },
+          {
+            // Adaptive Form showcase (AppForm/FormSection); layout follows Customizer › چیدمان فرم‌ها.
+            path: '/dev/adaptive-form',
+            name: 'DevAdaptiveFormShowcase',
+            meta: { requiresAuth: true, permission: '' },
+            component: () => import('@/views/dev/AdaptiveFormShowcase.vue')
           }
         ]
       : [])

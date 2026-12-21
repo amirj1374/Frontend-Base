@@ -89,6 +89,16 @@ Persian (۰-۹) and Arabic-Indic (٠-٩) digits are accepted wherever digits are
 | UI Kit `ShamsiDatePicker` | `rules` / `errorMessages` props (UI Kit release after 1.10.42); rules receive the ISO model value. |
 | Any other custom control | Wrap it in `<v-input :model-value="value" :rules="[…]" :error-messages="…">`; `v-input` registers with the form and renders messages. For non-Vuetify markup, UI Kit `UiField` provides label/`aria-describedby` wiring. |
 
+## Adaptive Form layouts (UI Kit AppForm/FormSection)
+
+Long forms can use UI Kit `AppForm` with one `FormSection` per section. The Theme Customizer
+(«چیدمان فرم‌ها») switches between continuous, accordion, tabs and steps; values and validation state are
+kept across switches. Fields remain explicit Vue templates with field-level rules (no schema-driven
+rendering). The DEV-only reference is `/dev/adaptive-form` (`src/views/dev/AdaptiveFormShowcase.vue`),
+which shows conditional and dependent fields, money and date inputs, reset and submit without a backend call.
+In that example `MoneyInput` uses a small typed bridge for `null` because its declared prop type is
+`number | undefined` under this project's strict template checking.
+
 ## Backend validation errors
 
 `extractServerValidationErrors` (`src/forms/serverErrors.ts`) recognises the common payload shapes (`fieldErrors`, `errors`, `violations`, field maps, `message`/`detail`/`title`). The backend contract is not formally specified yet; when it is, adjust that single function. Forms do not change.

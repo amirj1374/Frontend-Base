@@ -1,14 +1,6 @@
 import { computed, inject, provide, shallowRef, watch, type ComputedRef, type InjectionKey, type ShallowRef } from 'vue';
 import { useRoute } from 'vue-router';
-import {
-  buildNavIndex,
-  createNavHistory,
-  type MenuItem,
-  type NavEntry,
-  type NavHistory,
-  type NavIndex,
-  type NavNode
-} from '@amirjalili1374/ui-kit';
+import { buildNavIndex, createNavHistory, type NavEntry, type NavHistory, type NavIndex, type NavNode } from '@amirjalili1374/ui-kit';
 import { runtimeConfig } from '@/config/runtime';
 import { useAccessStore } from '@/stores/access';
 import { useAuthStore } from '@/stores/auth';
@@ -78,19 +70,6 @@ export function provideAppNavigation(): AppNavigation {
   const navigation: AppNavigation = { index, activeEntry, trail, history, tree };
   provide(navigationKey, navigation);
   return navigation;
-}
-
-/** Same visible tree in the `MenuItem` shape used by the horizontal header menu. */
-export function navIndexToMenu(index: NavIndex, ids: string[] = index.rootIds): MenuItem[] {
-  return ids
-    .map((id) => index.get(id))
-    .filter((entry): entry is NavEntry => !!entry)
-    .map((entry) => ({
-      title: entry.title,
-      icon: entry.icon as MenuItem['icon'],
-      to: entry.to,
-      children: entry.childIds.length ? navIndexToMenu(index, entry.childIds) : undefined
-    }));
 }
 
 export function useAppNavigation(): AppNavigation {
