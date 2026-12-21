@@ -1,12 +1,24 @@
 <script setup lang="ts">
-import { nextTick, onMounted, watch } from 'vue';
-import { RouterView } from 'vue-router';
+import { computed, nextTick, onMounted, watch } from 'vue';
+import { RouterView, useRoute } from 'vue-router';
+import { AppNavBreadcrumbs } from '@amirjalili1374/ui-kit';
+import { provideAppNavigation } from '@/navigation/useAppNavigation';
 import VerticalSidebarVue from './vertical-sidebar/VerticalSidebar.vue';
 import VerticalHeaderVue from './vertical-header/VerticalHeader.vue';
 import Customizer from './customizer/CustomizerPanel.vue';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit';
 
 const customizer = useCustomizerStore();
+const route = useRoute();
+// One navigation context for sidebar, header search and breadcrumbs.
+const navigation = provideAppNavigation();
+// Deep routes below a menu entry (e.g. a detail page) may name themselves via route.meta.title.
+const deepTitle = computed(() =>
+  navigation.activeEntry.value && route.path !== navigation.activeEntry.value.to && typeof route.meta.title === 'string'
+    ? route.meta.title
+    : undefined
+);
+const showBreadcrumbs = computed(() => navigation.trail.value.length > 1 || !!deepTitle.value);
 
 async function syncPageScrollbarColor() {
   await nextTick();
@@ -42,6 +54,7 @@ watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
       <v-main>
         <v-container fluid class="page-wrapper">
           <div>
+            <AppNavBreadcrumbs v-if="showBreadcrumbs" :trail="navigation.trail.value" :current-title="deepTitle" />
             <RouterView />
             <!-- <v-btn
               class="customizer-btn"

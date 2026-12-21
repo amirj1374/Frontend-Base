@@ -20,6 +20,7 @@ development-only Demo mode. Canonical knowledge base: `docs/` (index: `docs/READ
 | Configuration, env modes, release guard | `docs/development/ENVIRONMENTS.md` | `src/config/*`, `build/release.ts`, `scripts/verify-release-artifact.mjs` | `src/config/*.spec.ts` |
 | Authentication (Keycloak/Demo) | `docs/architecture/AUTHENTICATION.md` | `src/auth/*`, `src/plugins/key-clock.ts`, `src/stores/auth.ts` | `src/auth/*.spec.ts`, `src/stores/auth.spec.ts` |
 | Authorization, routes, menu | `docs/architecture/PERMISSIONS.md` | `src/access/*`, `src/stores/access.ts`, `src/router/*`, `src/config/pageAccess.ts`, `src/directives/v-can.ts`, `src/layouts/full/vertical-sidebar/sidebarItem.ts` | `src/access/*.spec.ts`, `src/router/*.spec.ts`, `src/stores/access.spec.ts` |
+| Navigation (sidebar, Ctrl+K search, favorites/recents, breadcrumbs) | `docs/architecture/NAVIGATION.md` | `src/navigation/*`, `src/layouts/full/*` | `src/navigation/*.spec.ts` |
 | HTTP client, errors | `docs/architecture/HTTP_AND_ERRORS.md` | `src/services/axiosInstance.ts`, `src/errors/*`, `src/app/fatalError.ts` | `src/services/*.spec.ts`, `src/errors/*.spec.ts` |
 | Forms, validation | `docs/development/FORMS.md` | `src/forms/*` | `src/forms/*.spec.ts` |
 | Loading overlay | `docs/development/LOADING.md` | `src/loading/*`, `src/components/loading/*` | same folders |

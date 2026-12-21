@@ -19,7 +19,19 @@ const MainRoutes = {
       name: ROUTE_NAMES.componentShowcase,
       meta: { requiresAuth: true, permission: '' },
       component: () => import('@/views/ComponentShowcase.vue')
-    }
+    },
+    // DEVELOPMENT ONLY: target of the navigation stress fixture (src/navigation/devNavigationFixture.ts).
+    // Compiled out of production builds.
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: '/dev/navigation/:segments(.*)*',
+            name: 'DevNavigationFixture',
+            meta: { requiresAuth: true, permission: '' },
+            component: () => import('@/views/dev/NavigationFixturePage.vue')
+          }
+        ]
+      : [])
   ]
 };
 

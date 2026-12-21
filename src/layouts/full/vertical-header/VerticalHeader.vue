@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { computed, ref } from 'vue';
+import { AppCommandPalette, AppHeader, useCommandPaletteShortcut, useCustomizerStore } from '@amirjalili1374/ui-kit';
 import { useCustomerInfoStore } from '@/stores/customerInfo';
-import { getFilteredSidebarItems } from '../vertical-sidebar/sidebarItem';
-import { AppHeader } from '@amirjalili1374/ui-kit';
+import { navIndexToMenu, useAppNavigation } from '@/navigation/useAppNavigation';
+import { messages } from '@/messages';
 // Icon Imports
-import { IconBell, IconSettings } from '@tabler/icons-vue';
+import { IconBell, IconSearch, IconSettings } from '@tabler/icons-vue';
 
 // dropdown imports
 import NotificationDD from './NotificationDD.vue';
@@ -13,18 +13,12 @@ import ProfileDD from './ProfileDD.vue';
 
 const customizer = useCustomizerStore();
 const customerInfo = useCustomerInfoStore();
+const navigation = useAppNavigation();
+const paletteOpen = ref(false);
+useCommandPaletteShortcut(paletteOpen);
 
-// Use filtered menu items based on user permissions
-// Only show menu items in header when menu orientation is horizontal
-const headerMenu = computed(() => {
-  // Only show menu items in header when orientation is horizontal
-  if (customizer.menuOrientation !== 'horizontal') {
-    return [];
-  }
-  // Use the same token-derived filter as the sidebar. Returning the raw menu
-  // during profile loading exposed protected entries only in horizontal mode.
-  return getFilteredSidebarItems();
-});
+// Horizontal orientation shows the same permission-filtered tree as the sidebar.
+const headerMenu = computed(() => (customizer.menuOrientation === 'horizontal' ? navIndexToMenu(navigation.index.value) : []));
 </script>
 
 <template>
@@ -39,6 +33,20 @@ const headerMenu = computed(() => {
     :onToggleSidebarDrawer="() => customizer.SET_SIDEBAR_DRAWER()"
   >
     <template #notifications>
+      <v-btn
+        icon
+        class="text-secondary ms-3"
+        color="lightsecondary"
+        rounded="sm"
+        size="small"
+        variant="flat"
+        :aria-label="messages.navigation.searchMenus"
+        :title="messages.navigation.searchMenus"
+        data-test="open-command-palette"
+        @click="paletteOpen = true"
+      >
+        <IconSearch stroke-width="1.5" size="20" />
+      </v-btn>
       <v-menu :close-on-content-click="false">
         <template v-slot:activator="{ props }">
           <v-btn icon class="text-secondary mx-3" color="lightsecondary" rounded="sm" size="small" variant="flat" v-bind="props">
@@ -64,4 +72,5 @@ const headerMenu = computed(() => {
       </v-menu>
     </template>
   </AppHeader>
+  <AppCommandPalette v-model="paletteOpen" :index="navigation.index.value" :history="navigation.history.value" />
 </template>

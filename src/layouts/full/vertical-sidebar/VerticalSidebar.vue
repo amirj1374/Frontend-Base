@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useDisplay } from 'vuetify';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
-import { getFilteredSidebarItems, type menu } from './sidebarItem';
+import { AppNavPanel, useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { useAppNavigation } from '@/navigation/useAppNavigation';
 
 import LogoDark from '../logo/LogoDark.vue';
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar';
@@ -20,9 +20,8 @@ function closeMobileDrawer() {
   if (isMobileDrawer.value) customizer.SET_SIDEBAR_DRAWER(false);
 }
 
-// Menu is filtered by API access (token-derived). getFilteredSidebarItems reads
-// the access store, so this recomputes once the token is processed.
-const rawMenu = computed<menu[]>(() => getFilteredSidebarItems());
+// Shared, permission-filtered navigation (src/navigation): same source as search and breadcrumbs.
+const navigation = useAppNavigation();
 </script>
 
 <template>
@@ -42,40 +41,13 @@ const rawMenu = computed<menu[]>(() => getFilteredSidebarItems());
   >
     <div class="sidebar-logo pa-5"><LogoDark /></div>
     <PerfectScrollbar class="sidebar-menu-scroll">
-      <v-list class="pa-4">
-        <template v-for="item in rawMenu" :key="item.title">
-          <v-list-group v-if="item.children" :value="item.title" class="sidebar-menu-group">
-            <template #activator="{ props }">
-              <v-list-item v-bind="props" :prepend-icon="item.icon as any" rounded="lg" class="mb-1">
-                <template #title
-                  ><span class="sidebar-group-title">{{ item.title }}</span></template
-                >
-              </v-list-item>
-            </template>
-            <template v-if="!isRailMode">
-              <v-list-item
-                v-for="child in item.children"
-                :key="child.title"
-                :to="child.to"
-                :title="child.title"
-                :prepend-icon="child.icon as any"
-                class="sidebar-submenu-item"
-                @click="closeMobileDrawer"
-              />
-            </template>
-          </v-list-group>
-          <v-list-item
-            v-else
-            :to="item.to"
-            :title="item.title"
-            :prepend-icon="item.icon as any"
-            rounded="lg"
-            color="secondary"
-            class="mb-1"
-            @click="closeMobileDrawer"
-          />
-        </template>
-      </v-list>
+      <AppNavPanel
+        :index="navigation.index.value"
+        :active-id="navigation.activeEntry.value?.id ?? null"
+        :rail="isRailMode"
+        @navigate="closeMobileDrawer"
+        @expand="customizer.SET_MINI_SIDEBAR(false)"
+      />
     </PerfectScrollbar>
     <div v-if="customizer.Sidebar_drawer" class="sidebar-footer pa-4 text-center">
       <v-chip color="inputBorder" size="small">1.0.0</v-chip>

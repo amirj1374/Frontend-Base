@@ -24,7 +24,12 @@ const persianMessages = {
     sentPayload: 'رشتهٔ ارسال‌شده: {payload}'
   },
   profile: { search: 'جستجو', notifications: 'فعال‌سازی اعلان‌ها', settings: 'تنظیمات کاربری', account: 'پروفایل', logout: 'خروج' },
-  navigation: { dashboard: 'داشبورد' },
+  navigation: {
+    dashboard: 'داشبورد',
+    searchMenus: 'جستجوی منو (Ctrl+K)',
+    fixturePageTitle: 'صفحه نمونه منو',
+    fixturePageNote: 'این صفحه فقط برای آزمون ناوبری در حالت توسعه (DEMO) است و داده واقعی ندارد.'
+  },
   notifications: {
     all: 'همه اعلان‌ها',
     new: 'جدید',
