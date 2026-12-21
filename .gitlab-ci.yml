@@ -26,6 +26,7 @@ lint:
   stage: validate
   script:
     - bun run lint:check
+    - bun run format:check
 
 typecheck:
   stage: validate

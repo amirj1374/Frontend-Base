@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by `git blame` (GitLab/GitHub honour this file;
+# locally: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# style: apply Prettier to src (formatting only)
+0256176714d663ee4c44d0cb6ea63054ab9d922b
