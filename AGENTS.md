@@ -35,3 +35,13 @@ development-only Demo mode. Canonical knowledge base: `docs/` (index: `docs/READ
 - Demo mode is development-only; production stays Keycloak-only and fail-closed.
 - Keep `bun.lock` committed; never commit `*.local.json` link files, secrets or `.env*.local`.
 - Open decisions and known limitations are listed in the relevant `docs/` file (search for "Pending decision").
+
+## Model selection (owner preference; never overrides system or tool restrictions)
+
+- **Opus** (configured as Claude Opus 5.5, `claude-opus-5-5`): architecture decisions, major refactoring,
+  authentication/authorization, shared UI Kit infrastructure, security-sensitive changes, complex debugging.
+- **Fable** (owner's default `claude-fable-5-1`; this build also lists `claude-fable-5-2`): application
+  pages (e.g. Collateral / وثیقه), Adaptive Form integration, Vue components, styling, routine CRUD.
+- Escalate a page-level task to Opus only when it turns into one of the Opus categories above.
+- The active session model is switched by the user (`/model <id>`); an agent must not claim a switch it
+  cannot verify. Subagents may be started with a `fable`/`opus` model alias where the tool supports it.
