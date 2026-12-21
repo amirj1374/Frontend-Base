@@ -6,12 +6,12 @@
 |---|---|---|
 | Install (reproducible) | `bun install --frozen-lockfile` | all jobs |
 | Lint | `bun run lint` | `lint:check` |
-| Format | `bun run format:check` | — (see CODE_QUALITY.md) |
+| Format | `bun run format:check` | `lint` job |
 | Typecheck (app + Vite config) | `bun run typecheck` | yes |
 | Unit/component tests | `bun run test` | `test:run` |
 | Coverage | `bun run test:coverage` | yes |
 | Release build + artifact check | `bun run build:prelive && bun run verify:release prelive` (same for `live`) | yes |
-| Everything above | `bun run validate` | — |
+| Everything above (prelive) | `bun run validate` | — |
 | Against the local UI Kit | `bun run uikit:verify` (see UI_KIT_LOCAL_LINK.md) | — |
 
 Tests live next to the code (`src/**/*.spec.ts`, Vitest + happy-dom). Key suites:

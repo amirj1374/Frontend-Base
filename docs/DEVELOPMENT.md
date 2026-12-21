@@ -2,7 +2,9 @@
 
 ## Toolchain
 
-Use Node `22.12.0` (the `.nvmrc` baseline) and npm 11. The supported engine range also permits Node `^20.19.0` or newer compatible Node releases. Use `npm ci` from the committed lockfile for reproducible validation.
+Package manager: **Bun 1.4.0** (`packageManager` in `package.json`) with the committed `bun.lock`; install
+with `bun install --frozen-lockfile`. Node `22.12.0` (`.nvmrc`; engines `^20.19.0 || >=22.12.0`) runs
+Vite/Vitest/vue-tsc. Do not use npm/yarn/pnpm or regenerate the lockfile during ordinary setup.
 
 Copy `.env.example` to the mode-specific Vite file needed locally and replace placeholders. Never commit credentials or client secrets. Vite browser variables are public.
 
@@ -10,16 +12,18 @@ Copy `.env.example` to the mode-specific Vite file needed locally and replace pl
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start development mode |
-| `npm run lint:check` | Non-mutating lint gate |
-| `npm run lint:fix` | Apply lint fixes locally |
-| `npm run typecheck` | Check Vue and TypeScript |
-| `npm run test:run` | Run unit tests once |
-| `npm run test:coverage` | Run tests with coverage |
-| `npm run build` | Typecheck and build development mode |
-| `npm run build:prelive` | Typecheck and build prelive mode |
-| `npm run build:live` | Typecheck and build live mode |
-| `npm run validate` | Run lint, types, tests, and the default build |
+| `bun run dev` | Development server, Demo authentication (no Keycloak) |
+| `bun run dev:demo` | Development server with the demo deployment's Keycloak settings |
+| `bun run lint:check` / `bun run lint:fix` | Lint gate / apply lint fixes |
+| `bun run format:check` / `bun run format` | Prettier gate / apply formatting (`src/`) |
+| `bun run typecheck` | Check Vue, TypeScript and the Vite config |
+| `bun run test` / `bun run test:coverage` | Unit tests / with coverage |
+| `bun run build` | Typecheck and build `prelive` (same as `build:prelive`) |
+| `bun run build:live` | Typecheck and build `live` |
+| `bun run verify:release <mode>` | Check a built artifact (no demo identity, no maps/eval, `release.json`) |
+| `bun run validate` | lint, format check, typecheck, coverage, prelive build, release check |
+
+Details: [Testing](development/TESTING.md), [Code quality](development/CODE_QUALITY.md).
 
 ## Change boundaries
 
@@ -31,7 +35,7 @@ Copy `.env.example` to the mode-specific Vite file needed locally and replace pl
 
 ## CI and review
 
-GitLab CI runs clean install, lint, typecheck, tests, coverage, and live/prelive builds. A merge is not ready if any required gate fails. Review generated dependency changes separately, never run forced audit fixes, and do not combine unrelated user work with infrastructure commits.
+GitLab CI runs a frozen Bun install, lint + format check, typecheck, tests, coverage, and live/prelive builds with release verification. A merge is not ready if any required gate fails. Review generated dependency changes separately, never run forced audit fixes (`bun audit fix --latest` crosses majors), and do not combine unrelated user work with infrastructure commits.
 
 See [Infrastructure](architecture/INFRASTRUCTURE.md), [Bootstrap](architecture/BOOTSTRAP.md), [Authentication](architecture/AUTHENTICATION.md), [HTTP and errors](architecture/HTTP_AND_ERRORS.md), and [Permissions](architecture/PERMISSIONS.md). Forms follow the [Forms and Validation Standard](development/FORMS.md); loading states follow the [Loading Conventions](development/LOADING.md); environments, Demo mode and releases follow [Environments, Builds and Releases](development/ENVIRONMENTS.md).
 

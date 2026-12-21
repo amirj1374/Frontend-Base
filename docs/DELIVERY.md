@@ -4,12 +4,12 @@ This branch is the infrastructure foundation for `vosool-frontend`. It does not 
 
 ## Prepare a workstation
 
-1. Install Node 22.12.0 and npm 11. The supported Node range is `^20.19.0 || >=22.12.0`.
-2. Run `npm ci` from the repository root. Do not use another package manager or regenerate the lockfile during ordinary setup.
+1. Install Node 22.12.0 (`.nvmrc`; supported range `^20.19.0 || >=22.12.0`) and Bun 1.4.0.
+2. Run `bun install --frozen-lockfile` from the repository root. Do not use another package manager or regenerate `bun.lock` during ordinary setup.
 3. Copy `.env.example` to the appropriate local Vite environment file.
 4. Supply public environment values for the selected authentication mode. Never place a client secret or credential in a `VITE_*` variable.
-5. Run `npm run validate` before starting feature work.
-6. Start the application with `npm run dev`.
+5. Run `bun run validate` before starting feature work.
+6. Start the application with `bun run dev` (Demo authentication, no Keycloak needed).
 
 ## Required configuration
 
@@ -37,15 +37,14 @@ Missing API or Keycloak-required values stop startup with `RuntimeConfigurationE
 A candidate is ready for team review only when these commands pass from a clean checkout:
 
 ```bash
-npm ci
-npm run validate
-npm run build:prelive
-npm run build:live
+bun install --frozen-lockfile
+bun run validate
+bun run build:live && bun run verify:release live
 git diff --check
 git status --short
 ```
 
-GitLab CI repeats clean installation, lint, type checking, unit coverage, and environment builds. Do not merge when a required job is allowed to fail, skipped without explanation, or red.
+GitLab CI repeats clean installation, lint, format check, type checking, unit coverage, and environment builds with release verification. Do not merge when a required job is allowed to fail, skipped without explanation, or red.
 
 ## Environment smoke check
 
@@ -63,11 +62,11 @@ Before promoting the branch, verify in a representative non-production environme
 
 | Mode | Classification | Required verification |
 | --- | --- | --- |
-| `keycloak` | Production-supported and configured by current environment files | Complete the full non-production checklist below |
-| `jwt` | Present but unverified | Verify backend current-user response, stored token contract, refresh/expiry behavior, and logout before production use |
-| `initializer` | Deprecated compatibility, present but unverified | Verify legacy identity injection and awaited base-data initialization before use |
-| `dev` | Development-only | Local use only; production configuration rejects it |
-| `demo` | Demo-only code path | Production rejects it; current checked-in demo mode still selects Keycloak, so synthetic demo auth is not an active shipped configuration |
+| `keycloak` | Production-supported; used by `.env.prelive`, `.env.live` and `.env.demo` | Complete the full non-production checklist below |
+| `demo` | Development-only (`.env.dev`, `bun run dev`) | Synthetic identity; compiled out of production builds; release builds reject it (`verify:release`) |
+
+The former `jwt`, `initializer` and `dev` modes were removed during the infrastructure remediation; the
+accepted values are defined by `AUTH_MODES` in `src/config/schema.ts`.
 
 ### Authentication smoke test
 
@@ -90,9 +89,9 @@ Before promoting the branch, verify in a representative non-production environme
 | --- | --- | ---: | ---: |
 | `/` authenticated | Dashboard renders | Partial | Yes |
 | `/` unauthenticated | Keycloak login starts for the target URL; navigation cancelled | Yes, guard | Yes |
-| `/main` | Redirect by name to `/facilities` | Yes | Yes |
-| `/facilities` authorized | Facilities shell renders | Yes, route/guard | Yes |
-| `/main/facilities` | Compatibility redirect to `/facilities` | Route declaration | Yes |
+| `/main` | Redirect by name to the dashboard (`/`) | Yes | Yes |
+| `/components` authenticated | Component showcase renders | Route declaration | Yes |
+| `/main/facilities` | Compatibility redirect to the dashboard | Route declaration | Yes |
 | `/approval` | Compatibility redirect to dashboard | Route declaration | Yes |
 | `/error/403` | Unauthorized page, no guard loop | Yes, guard | Yes |
 | Unknown URL | Deterministic 404 page | Route declaration | Yes |
@@ -128,13 +127,12 @@ Logout/reset must clear the access snapshot. Permission strings and backend role
 
 ## Known delivery risks
 
-- The repository currently reports legacy lint warnings even though lint exits with no errors.
-- `xlsx@0.18.5` is a direct dependency and is also used by `@amirjalili1374/ui-kit@1.9.2`; it has two high-severity advisories with no compatible registry fix. The offered force-fix downgrades UI Kit to `1.5.85` and is rejected.
-- `happy-dom@15.11.7` is a development-only test dependency (also selected by Vitest) with critical advisories. The offered `20.11.1` update is a breaking major change and requires a separate test-environment migration.
-- Patched `brace-expansion` resolutions are `1.1.18` and `2.1.4`; its prior advisory is resolved.
-- Never run `npm audit fix --force`.
-- The consumed UI Kit DataTable does not provide latest-request-wins behavior or remote sorting.
-- Real-browser automation and deployment automation are not included in this phase.
+- Lint exits with 0 errors and 29 warnings (`docs/development/CODE_QUALITY.md`).
+- `xlsx@0.18.5` arrives through UI Kit (optional dependency, lazy-loaded, write-only export); its two high advisories are parser-only and unreachable. Decision and alternatives: UI Kit `docs/security/EXCEL.md`.
+- Remaining dev-tooling advisories: `glob`/`minimatch` (moderate; through rimraf, js-beautify, eslint, moment-jalaali); fixes need upstream majors. `happy-dom` was upgraded to 21.0.4 (advisories cleared).
+- Never run `bun audit fix --latest` (crosses majors) without a compatibility review.
+- The UI Kit library strips all `console.*` calls; a failed server-side Excel export (`exportUrl`) is not shown to the user (pending UI Kit change).
+- Browser verification is a scripted/manual checklist (`docs/development/TESTING.md`); deployment automation is not included.
 - No SSR support is claimed.
 
 Record smoke-check evidence and environment names in the merge request. Do not include tokens, cookies, credentials, or private endpoint payloads.
