@@ -12,10 +12,7 @@ interface BootstrapModule {
  * static import, an invalid `.env` would abort the whole module graph before
  * any error handler exists, leaving a blank page.
  */
-export async function startApplication(
-  loadBootstrap: () => Promise<BootstrapModule>,
-  onFatal: (error: unknown) => unknown
-): Promise<void> {
+export async function startApplication(loadBootstrap: () => Promise<BootstrapModule>, onFatal: (error: unknown) => unknown): Promise<void> {
   try {
     const { bootstrapApplication } = await loadBootstrap();
     await bootstrapApplication();

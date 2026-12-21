@@ -7,7 +7,7 @@
           <img src="@/assets/images/maintenance/img-error-blue.svg" alt="" class="CardMediaParts" />
           <img src="@/assets/images/maintenance/img-error-purple.svg" alt="" class="CardMediaBuild" />
           <div class="AccessDeniedIcon">
-            <IconShieldCancel size="120" color="#f44336"/>
+            <IconShieldCancel size="120" color="#f44336" />
           </div>
         </div>
         <h1 class="text-h1 mb-4">{{ messages.errors.forbidden }}</h1>
@@ -17,13 +17,7 @@
         <p class="text-body-2 mb-6 text-medium-emphasis">
           {{ messages.errors.forbiddenHelp }}
         </p>
-        <v-btn 
-          variant="flat" 
-          color="primary" 
-          size="large"
-          @click="$router.push('/')" 
-          prepend-icon="$home"
-        > 
+        <v-btn variant="flat" color="primary" size="large" @click="$router.push('/')" prepend-icon="$home">
           {{ messages.errors.backHome }}
         </v-btn>
       </div>
@@ -69,7 +63,8 @@ import { messages } from '@/messages';
 }
 
 @keyframes bounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -78,7 +73,8 @@ import { messages } from '@/messages';
 }
 
 @keyframes blink {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -87,7 +83,8 @@ import { messages } from '@/messages';
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(-50%, -50%) scale(1);
     opacity: 1;
   }

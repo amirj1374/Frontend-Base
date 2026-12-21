@@ -28,26 +28,28 @@
             <div class="drawer-main">
               <div>
                 <CustomDataTable
-              :title="props.title"
-              ref="dataTableRef"
-              :headers="props.header"
-              :api-resource="props.apiUrl"
-              :auto-fetch="false"
-              :show-pagination="true"
+                  :title="props.title"
+                  ref="dataTableRef"
+                  :headers="props.header"
+                  :api-resource="props.apiUrl"
+                  :auto-fetch="false"
+                  :show-pagination="true"
                   :height="tableHeight"
-              :axiosInstance="localAxiosInstance"
-              inlineFilter
-              :uniqueKey="props.uniqueKey"
-              selectable
-              @selection-change="onSelectionChange"
+                  :axiosInstance="localAxiosInstance"
+                  inlineFilter
+                  :uniqueKey="props.uniqueKey"
+                  selectable
+                  @selection-change="onSelectionChange"
                 >
-              <template #inline-filter-actions="{ resetFilter, hasActiveFilters }">
-                <div class="d-flex ga-2">
-                  <v-btn color="primary" variant="flat" @click="applyFilter">{{ messages.common.search }}</v-btn>
-                  <v-btn :disabled="pendingSelection.length === 0" color="success" variant="flat" @click="confirmSelection">{{ messages.common.select }}</v-btn>
-                  <v-btn v-if="hasActiveFilters" color="error" variant="text" @click="resetFilter">{{ messages.common.clear }}</v-btn>
-                </div>
-              </template>
+                  <template #inline-filter-actions="{ resetFilter, hasActiveFilters }">
+                    <div class="d-flex ga-2">
+                      <v-btn color="primary" variant="flat" @click="applyFilter">{{ messages.common.search }}</v-btn>
+                      <v-btn :disabled="pendingSelection.length === 0" color="success" variant="flat" @click="confirmSelection">{{
+                        messages.common.select
+                      }}</v-btn>
+                      <v-btn v-if="hasActiveFilters" color="error" variant="text" @click="resetFilter">{{ messages.common.clear }}</v-btn>
+                    </div>
+                  </template>
                 </CustomDataTable>
               </div>
             </div>
@@ -298,7 +300,9 @@ defineExpose({ openDrawer, closeDrawer });
 
 .lookup-drawer-enter-active,
 .lookup-drawer-leave-active {
-  transition: opacity 0.2s ease, transform 0.3s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s ease;
 }
 
 .lookup-drawer-enter-from,

@@ -33,15 +33,29 @@ type ConsignmentInfoDTO = {
 const select = ref({ state: '', abbr: 'ONE_DAY' });
 
 const items = computed(() => [
-  { state: messages.dashboard.daily, abbr: 'ONE_DAY' }, { state: messages.dashboard.previousMonth, abbr: 'ONE_MONTH' },
-  { state: messages.dashboard.previousTwoMonths, abbr: 'TWO_MONTH' }, { state: messages.dashboard.previousThreeMonths, abbr: 'THREE_MONTH' }
+  { state: messages.dashboard.daily, abbr: 'ONE_DAY' },
+  { state: messages.dashboard.previousMonth, abbr: 'ONE_MONTH' },
+  { state: messages.dashboard.previousTwoMonths, abbr: 'TWO_MONTH' },
+  { state: messages.dashboard.previousThreeMonths, abbr: 'THREE_MONTH' }
 ]);
 
 const seriesLabels = computed<Record<string, string>>(() => ({
-  '1': messages.dashboard.requestReceived, '2': messages.dashboard.postalAssigned, '3': messages.dashboard.successfulVisit, '4': messages.dashboard.unsuccessfulVisit,
-  '200': messages.dashboard.registered, '201': messages.dashboard.invalidSerial, '202': messages.dashboard.duplicateSerial, '204': messages.dashboard.invalidDestination,
-  '205': messages.dashboard.invalidRecipientAddress, '206': messages.dashboard.duplicateTracking, '207': messages.dashboard.invalidRecipient, '208': messages.dashboard.unknownCommitment,
-  '209': messages.dashboard.unknownError, Ready: messages.dashboard.readyToSend, NonAuthoritativeInformation: messages.dashboard.invalidUserCode, NotAcceptable: messages.dashboard.invalidData
+  '1': messages.dashboard.requestReceived,
+  '2': messages.dashboard.postalAssigned,
+  '3': messages.dashboard.successfulVisit,
+  '4': messages.dashboard.unsuccessfulVisit,
+  '200': messages.dashboard.registered,
+  '201': messages.dashboard.invalidSerial,
+  '202': messages.dashboard.duplicateSerial,
+  '204': messages.dashboard.invalidDestination,
+  '205': messages.dashboard.invalidRecipientAddress,
+  '206': messages.dashboard.duplicateTracking,
+  '207': messages.dashboard.invalidRecipient,
+  '208': messages.dashboard.unknownCommitment,
+  '209': messages.dashboard.unknownError,
+  Ready: messages.dashboard.readyToSend,
+  NonAuthoritativeInformation: messages.dashboard.invalidUserCode,
+  NotAcceptable: messages.dashboard.invalidData
 }));
 
 watch(
@@ -119,7 +133,6 @@ const chartOptions1 = computed(() => {
       toolbar: {
         show: false
       }
-
     },
     colors: [
       currentTheme.value.colors.chartColor1,

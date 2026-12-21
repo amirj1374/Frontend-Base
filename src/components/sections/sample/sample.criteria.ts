@@ -1,5 +1,3 @@
 import { type CriteriaConfig } from '@/composables/useCriteriaBuilder';
 
-export const sampleCriteria: CriteriaConfig = {
-
-};
+export const sampleCriteria: CriteriaConfig = {};

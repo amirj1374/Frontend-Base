@@ -15,7 +15,7 @@ import {
   mdiMagnify,
   mdiArrowDown,
   mdiChevronLeft,
-mdiInformationOutline
+  mdiInformationOutline
 } from '@mdi/js';
 
 export const icons = {

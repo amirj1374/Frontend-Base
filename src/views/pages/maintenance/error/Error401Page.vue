@@ -3,57 +3,45 @@
     <v-app>
       <v-row no-gutters class="h-screen">
         <v-col class="d-flex align-center justify-center">
-      <div class="text-center">
-        <div class="CardMediaWrapper">
-          <img src="@/assets/images/maintenance/img-error-bg.svg" alt="" class="w-100" />
-          <img src="@/assets/images/maintenance/img-error-blue.svg" alt="" class="CardMediaParts" />
-          <img src="@/assets/images/maintenance/img-error-purple.svg" alt="" class="CardMediaBuild" />
-          <div class="AuthErrorIcon">
-            <IconAlertCircle size="120" color="#f44336"/>
+          <div class="text-center">
+            <div class="CardMediaWrapper">
+              <img src="@/assets/images/maintenance/img-error-bg.svg" alt="" class="w-100" />
+              <img src="@/assets/images/maintenance/img-error-blue.svg" alt="" class="CardMediaParts" />
+              <img src="@/assets/images/maintenance/img-error-purple.svg" alt="" class="CardMediaBuild" />
+              <div class="AuthErrorIcon">
+                <IconAlertCircle size="120" color="#f44336" />
+              </div>
+            </div>
+            <h1 class="text-h1 mb-4">{{ content.title }}</h1>
+            <p class="text-h6 mb-4 text-medium-emphasis">
+              {{ content.description }}
+            </p>
+            <p class="text-body-2 mb-6 text-medium-emphasis">
+              {{ content.help }}
+            </p>
+            <v-btn
+              v-if="content.retryable"
+              variant="flat"
+              color="primary"
+              size="large"
+              @click="handleRetry"
+              prepend-icon="$refresh"
+              class="me-2"
+            >
+              {{ messages.errors.retry }}
+            </v-btn>
+            <v-btn variant="outlined" color="primary" size="large" @click="handleGoHome" prepend-icon="$home">
+              {{ messages.errors.backHome }}
+            </v-btn>
+            <div class="mt-6">
+              <v-alert type="error" variant="tonal" class="text-start" max-width="600" style="margin: 0 auto">
+                <div class="text-caption font-weight-bold mb-1">{{ messages.errors.details }}</div>
+                <div class="text-body-2">{{ errorMessage || content.fallbackDetail }}</div>
+              </v-alert>
+            </div>
           </div>
-        </div>
-        <h1 class="text-h1 mb-4">{{ content.title }}</h1>
-        <p class="text-h6 mb-4 text-medium-emphasis">
-          {{ content.description }}
-        </p>
-        <p class="text-body-2 mb-6 text-medium-emphasis">
-          {{ content.help }}
-        </p>
-        <v-btn
-          v-if="content.retryable"
-          variant="flat"
-          color="primary" 
-          size="large"
-          @click="handleRetry" 
-          prepend-icon="$refresh"
-          class="me-2"
-        > 
-          {{ messages.errors.retry }}
-        </v-btn>
-        <v-btn 
-          variant="outlined" 
-          color="primary" 
-          size="large"
-          @click="handleGoHome" 
-          prepend-icon="$home"
-        > 
-          {{ messages.errors.backHome }}
-        </v-btn>
-        <div class="mt-6">
-          <v-alert 
-            type="error" 
-            variant="tonal" 
-            class="text-start"
-            max-width="600"
-            style="margin: 0 auto;"
-          >
-            <div class="text-caption font-weight-bold mb-1">{{ messages.errors.details }}</div>
-            <div class="text-body-2">{{ errorMessage || content.fallbackDetail }}</div>
-          </v-alert>
-        </div>
-      </div>
-    </v-col>
-  </v-row>
+        </v-col>
+      </v-row>
     </v-app>
   </v-locale-provider>
 </template>
@@ -130,7 +118,8 @@ const handleGoHome = () => {
 }
 
 @keyframes bounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -139,7 +128,8 @@ const handleGoHome = () => {
 }
 
 @keyframes blink {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -148,7 +138,8 @@ const handleGoHome = () => {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(-50%, -50%) scale(1);
     opacity: 1;
   }
@@ -162,4 +153,3 @@ const handleGoHome = () => {
   opacity: 0.7;
 }
 </style>
-

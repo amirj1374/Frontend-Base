@@ -14,13 +14,17 @@ export async function runApplicationInitialization(work: () => Promise<unknown>)
   failure.value = null;
   activeInitialization = Promise.resolve()
     .then(work)
-    .then(() => { status.value = 'ready'; })
+    .then(() => {
+      status.value = 'ready';
+    })
     .catch((error) => {
       status.value = 'failed';
       failure.value = error;
       throw error;
     })
-    .finally(() => { activeInitialization = null; });
+    .finally(() => {
+      activeInitialization = null;
+    });
 
   return activeInitialization;
 }

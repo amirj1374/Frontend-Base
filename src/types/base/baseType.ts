@@ -34,7 +34,6 @@ export interface HeadBranchDto {
   name: string;
 }
 
-
 export interface PlanTypeDto {
   code: string;
   id: number;
@@ -85,7 +84,6 @@ export interface LCTypeDTO {
   id: string;
   title: string;
 }
-
 
 export interface CusDTO {
   cusName: string;

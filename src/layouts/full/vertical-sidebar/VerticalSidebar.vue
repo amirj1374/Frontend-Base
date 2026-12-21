@@ -30,7 +30,10 @@ const rawMenu = computed<menu[]>(() => getFilteredSidebarItems());
     :location="customizer.direction === 'rtl' ? 'right' : 'left'"
     :model-value="customizer.Sidebar_drawer"
     @update:model-value="customizer.SET_SIDEBAR_DRAWER"
-    elevation="0" rail-width="78" mobile-breakpoint="lg" app
+    elevation="0"
+    rail-width="78"
+    mobile-breakpoint="lg"
+    app
     :width="isMobileDrawer ? mobileDrawerWidth : undefined"
     :temporary="isMobileDrawer"
     :scrim="isMobileDrawer"
@@ -44,35 +47,92 @@ const rawMenu = computed<menu[]>(() => getFilteredSidebarItems());
           <v-list-group v-if="item.children" :value="item.title" class="sidebar-menu-group">
             <template #activator="{ props }">
               <v-list-item v-bind="props" :prepend-icon="item.icon as any" rounded="lg" class="mb-1">
-                <template #title><span class="sidebar-group-title">{{ item.title }}</span></template>
+                <template #title
+                  ><span class="sidebar-group-title">{{ item.title }}</span></template
+                >
               </v-list-item>
             </template>
             <template v-if="!isRailMode">
-              <v-list-item v-for="child in item.children" :key="child.title" :to="child.to" :title="child.title" :prepend-icon="child.icon as any" class="sidebar-submenu-item" @click="closeMobileDrawer" />
+              <v-list-item
+                v-for="child in item.children"
+                :key="child.title"
+                :to="child.to"
+                :title="child.title"
+                :prepend-icon="child.icon as any"
+                class="sidebar-submenu-item"
+                @click="closeMobileDrawer"
+              />
             </template>
           </v-list-group>
-          <v-list-item v-else :to="item.to" :title="item.title" :prepend-icon="item.icon as any" rounded="lg" color="secondary" class="mb-1" @click="closeMobileDrawer" />
+          <v-list-item
+            v-else
+            :to="item.to"
+            :title="item.title"
+            :prepend-icon="item.icon as any"
+            rounded="lg"
+            color="secondary"
+            class="mb-1"
+            @click="closeMobileDrawer"
+          />
         </template>
       </v-list>
     </PerfectScrollbar>
-    <div v-if="customizer.Sidebar_drawer" class="sidebar-footer pa-4 text-center"><v-chip color="inputBorder" size="small">1.0.0</v-chip></div>
+    <div v-if="customizer.Sidebar_drawer" class="sidebar-footer pa-4 text-center">
+      <v-chip color="inputBorder" size="small">1.0.0</v-chip>
+    </div>
   </v-navigation-drawer>
 </template>
 <style>
-.rightSidebar .v-navigation-drawer__content { display: flex; flex-direction: column; overflow: hidden; }
-.sidebar-logo { flex: 0 0 auto; text-align: end; overflow: hidden; }
-.sidebar-logo .logo, .sidebar-logo .logo > a { display: block; width: 133px; }
-[dir='ltr'] .sidebar-logo { text-align: start; }
+.rightSidebar .v-navigation-drawer__content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-logo {
+  flex: 0 0 auto;
+  text-align: end;
+  overflow: hidden;
+}
+.sidebar-logo .logo,
+.sidebar-logo .logo > a {
+  display: block;
+  width: 133px;
+}
+[dir='ltr'] .sidebar-logo {
+  text-align: start;
+}
 /* The supplied wordmark puts the symbol at its visual end. In rail mode crop
    toward that symbol, so the compact drawer never exposes only the text. */
-.rightSidebar.v-navigation-drawer--rail .sidebar-logo { padding-inline: 19px !important; }
-.rightSidebar.v-navigation-drawer--rail .sidebar-logo .logo { width: 40px; overflow: hidden; }
-.rightSidebar.v-navigation-drawer--rail .sidebar-logo .logo > a { width: 133px; display: block; }
-[dir='ltr'] .rightSidebar.v-navigation-drawer--rail .sidebar-logo .logo > a { transform: translateX(-93px); }
-.sidebar-menu-scroll { flex: 1 1 auto; min-height: 0; overflow-x: hidden !important; }
-.sidebar-menu-scroll .ps__rail-x { display: none !important; }
-.sidebar-menu-scroll .v-list { max-width: 100%; min-width: 0; overflow-x: hidden; }
-.sidebar-footer { flex: 0 0 auto; }
+.rightSidebar.v-navigation-drawer--rail .sidebar-logo {
+  padding-inline: 19px !important;
+}
+.rightSidebar.v-navigation-drawer--rail .sidebar-logo .logo {
+  width: 40px;
+  overflow: hidden;
+}
+.rightSidebar.v-navigation-drawer--rail .sidebar-logo .logo > a {
+  width: 133px;
+  display: block;
+}
+[dir='ltr'] .rightSidebar.v-navigation-drawer--rail .sidebar-logo .logo > a {
+  transform: translateX(-93px);
+}
+.sidebar-menu-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden !important;
+}
+.sidebar-menu-scroll .ps__rail-x {
+  display: none !important;
+}
+.sidebar-menu-scroll .v-list {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+.sidebar-footer {
+  flex: 0 0 auto;
+}
 .sidebar-group-title {
   display: block;
   min-width: 0;
@@ -84,7 +144,9 @@ const rawMenu = computed<menu[]>(() => getFilteredSidebarItems());
 
 .rightSidebar .sidebar-menu-group > .v-list-item {
   border-radius: 10px;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .rightSidebar .sidebar-menu-group.v-list-group--active > .v-list-item,
@@ -131,16 +193,27 @@ const rawMenu = computed<menu[]>(() => getFilteredSidebarItems());
     border-bottom: 1px solid rgba(var(--v-theme-primary), 0.1);
   }
 
-  .rightSidebar .sidebar-menu-scroll .v-list { padding: 10px !important; }
-  .rightSidebar .v-list-item { min-height: 44px; margin-bottom: 4px; border-radius: 11px; }
-  .rightSidebar .v-list-group { margin-bottom: 5px; border-radius: 12px; }
+  .rightSidebar .sidebar-menu-scroll .v-list {
+    padding: 10px !important;
+  }
+  .rightSidebar .v-list-item {
+    min-height: 44px;
+    margin-bottom: 4px;
+    border-radius: 11px;
+  }
+  .rightSidebar .v-list-group {
+    margin-bottom: 5px;
+    border-radius: 12px;
+  }
   .rightSidebar .sidebar-submenu-item {
     min-height: 40px;
     margin-inline-start: 8px;
     padding-inline: 12px !important;
     background: rgba(var(--v-theme-primary), 0.035);
   }
-  .rightSidebar .sidebar-footer { padding: 10px !important; }
+  .rightSidebar .sidebar-footer {
+    padding: 10px !important;
+  }
 }
 
 /* Completely hide text when sidebar is closed */

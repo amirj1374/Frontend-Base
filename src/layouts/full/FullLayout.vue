@@ -27,7 +27,13 @@ watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
   <v-locale-provider :rtl="customizer.direction === 'rtl'">
     <v-app
       :theme="customizer.actTheme"
-      :class="[customizer.fontTheme, `surface-${customizer.surfaceStyle}`, customizer.mini_sidebar ? 'mini-sidebar' : '', customizer.inputBg ? 'inputWithbg' : '', customizer.compactHeader ? 'compact-header' : '']"
+      :class="[
+        customizer.fontTheme,
+        `surface-${customizer.surfaceStyle}`,
+        customizer.mini_sidebar ? 'mini-sidebar' : '',
+        customizer.inputBg ? 'inputWithbg' : '',
+        customizer.compactHeader ? 'compact-header' : ''
+      ]"
     >
       <Customizer />
       <!-- Show sidebar when menu orientation is vertical -->

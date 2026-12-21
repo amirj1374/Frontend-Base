@@ -1,4 +1,3 @@
-
 export interface UserInfoResponse {
   name: string;
   sub: string;
@@ -26,5 +25,5 @@ export interface UserInfoResponse {
   lotusRoles: string[];
   // API returns the versioned JSON string. `unknown` also permits the old object
   // shape during a no-downtime backend migration.
-  customizer?: unknown
+  customizer?: unknown;
 }

@@ -16,7 +16,7 @@ export const ContractTypeOptions = [
 // greenLicenseList type
 export const GreenLicenseListTypeEnum = {
   FALSE: 'false',
-  TRUE: 'true',
+  TRUE: 'true'
 } as const;
 
 export type GreenLicenseListType = (typeof GreenLicenseListTypeEnum)[keyof typeof GreenLicenseListTypeEnum];
@@ -62,7 +62,7 @@ export const ReferenceEnumTypeOptions = [
 export const MessageStatusEnum = {
   one: 1,
   two: 2,
-  three: 3,
+  three: 3
 } as const;
 
 export type MessageStatusEnumType = (typeof MessageStatusEnum)[keyof typeof MessageStatusEnum];
@@ -77,7 +77,7 @@ export const MessageStatusEnumOptions = [
 export const CustomerTypeEnum = {
   one: 'متعهد',
   two: 'ضامن',
-  three: 'راهن',
+  three: 'راهن'
 } as const;
 
 export type CustomerTypeEnumType = (typeof CustomerTypeEnum)[keyof typeof CustomerTypeEnum];

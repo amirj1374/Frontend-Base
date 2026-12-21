@@ -1,7 +1,6 @@
 import type { AxiosInstance } from 'axios';
 import { cachedGet } from '@/services/referenceCache';
 
-
 export default (axiosInstance: AxiosInstance) => ({
   // fetch all currency (revaluation rates can move during a session -> not cached)
   fetchCurrencies() {

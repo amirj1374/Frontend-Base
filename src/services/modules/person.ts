@@ -1,4 +1,4 @@
-import type { AxiosInstance } from "axios";
+import type { AxiosInstance } from 'axios';
 import type { PersonDTO } from '@/types/models/person';
 
 export default (axiosInstance: AxiosInstance) => ({
@@ -9,7 +9,7 @@ export default (axiosInstance: AxiosInstance) => ({
   },
 
   create(data: PersonDTO) {
-    return axiosInstance.post("/personTransaction-requests", data);
+    return axiosInstance.post('/personTransaction-requests', data);
   },
 
   update(id: string, data: PersonDTO) {
@@ -18,5 +18,5 @@ export default (axiosInstance: AxiosInstance) => ({
 
   delete(id: string) {
     return axiosInstance.delete(`/personTransaction-requests/${id}`);
-  },
+  }
 });
