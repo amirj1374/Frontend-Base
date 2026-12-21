@@ -39,6 +39,8 @@ same gates (`.gitlab-ci.yml`; the `lint` job also runs `format:check`).
 
 ## Pending decision
 
-Shared ESLint rule block for both repositories (`no-console` independent of `NODE_ENV`; core
-`no-unused-vars` off for TS/Vue). It needs a human edit of `eslint.config.js` or explicit authorization to
-disable the protection hook. Exact change and measured effect: UI Kit ADR 0002.
+Shared ESLint rule block: `no-console` becomes `'error'` in every environment (today it depends on
+`NODE_ENV`; stricter, never weaker). The protection hook stays enabled and has no approval path, so a
+human applies the verified patch: `git apply docs/decisions/patches/eslint-shared-rules.patch`, then
+`bun run lint:check` (expected: 0 errors / 29 warnings, unchanged). Rationale and measurements: UI Kit
+ADR 0002 (`docs/decisions/0002-lint-format-toolchain.md`).

@@ -1,0 +1,15 @@
+diff --git a/eslint.config.js b/eslint.config.js
+index 4c93a3d..c9eb6fc 100644
+--- a/eslint.config.js
++++ b/eslint.config.js
+@@ -33,7 +33,9 @@ export default [
+     files: ['**/*.{js,ts,vue}'],
+     rules: {
+       'no-unused-vars': 'warn',
+-      'no-console': process.env.NODE_ENV === 'production' ? 'error' : 'warn',
++      // Same result in every environment (was NODE_ENV-dependent). Intentional diagnostics go
++      // through one documented sink with an inline justification.
++      'no-console': 'error',
+       '@typescript-eslint/no-unused-vars': 'warn',
+       '@typescript-eslint/no-explicit-any': 'warn',
+       'vue/multi-word-component-names': 'warn'
