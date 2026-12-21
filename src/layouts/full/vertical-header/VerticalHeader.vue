@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { AppCommandPalette, AppHeader, useCommandPaletteShortcut, useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { AppCommandPalette, AppHeader, AppNavSearch, useCustomizerStore } from '@amirjalili1374/ui-kit';
 import { useCustomerInfoStore } from '@/stores/customerInfo';
 import { navIndexToMenu, useAppNavigation } from '@/navigation/useAppNavigation';
 import { messages } from '@/messages';
@@ -14,8 +14,9 @@ import ProfileDD from './ProfileDD.vue';
 const customizer = useCustomizerStore();
 const customerInfo = useCustomerInfoStore();
 const navigation = useAppNavigation();
+// Desktop: always-visible AppNavSearch (Ctrl/Cmd+K focuses it). Mobile: compact icon → palette dialog;
+// AppNavSearch emits request-palette when Ctrl+K is pressed while it is hidden.
 const paletteOpen = ref(false);
-useCommandPaletteShortcut(paletteOpen);
 
 // Horizontal orientation shows the same permission-filtered tree as the sidebar.
 const headerMenu = computed(() => (customizer.menuOrientation === 'horizontal' ? navIndexToMenu(navigation.index.value) : []));
@@ -33,9 +34,15 @@ const headerMenu = computed(() => (customizer.menuOrientation === 'horizontal' ?
     :onToggleSidebarDrawer="() => customizer.SET_SIDEBAR_DRAWER()"
   >
     <template #notifications>
+      <AppNavSearch
+        class="d-none d-md-block mx-3"
+        :index="navigation.index.value"
+        :history="navigation.history.value"
+        @request-palette="paletteOpen = true"
+      />
       <v-btn
         icon
-        class="text-secondary ms-3"
+        class="d-md-none text-secondary ms-3"
         color="lightsecondary"
         rounded="sm"
         size="small"
