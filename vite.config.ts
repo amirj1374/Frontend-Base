@@ -13,9 +13,11 @@ export default defineConfig(({ mode, command }) => {
   const release = createReleaseInfo(mode, env);
   // Machine-local UI Kit link: dev server only, never builds/CI (docs/development/UI_KIT_LOCAL_LINK.md).
   const uiKitLink = resolveUiKitLink({ projectRoot: import.meta.dirname, command });
-  // Intentional terminal notice: a developer must always see that a local UI Kit is in use.
-  // eslint-disable-next-line no-console
-  if (uiKitLink) console.info(`\n  ⚠ UI Kit: LOCAL link → ${uiKitLink.root}/dist (run "bun run uikit:unlink" to use the registry package)\n`);
+  if (uiKitLink) {
+    // Intentional terminal notice: a developer must always see that a local UI Kit is in use.
+    // eslint-disable-next-line no-console
+    console.info(`\n  ⚠ UI Kit: LOCAL link → ${uiKitLink.root}/dist (run "bun run uikit:unlink" to use the registry package)\n`);
+  }
 
   return {
     define: {
