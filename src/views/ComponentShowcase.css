@@ -1,0 +1,29 @@
+.showcase {
+  display: grid;
+  gap: 20px;
+  padding: 16px;
+  max-width: 1400px;
+  margin: auto;
+}
+.showcase__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.showcase__grid > :first-child {
+  grid-column: 1/-1;
+}
+.showcase__card {
+  border-radius: var(--app-text-field-radius, 12px);
+}
+.showcase__wide {
+  grid-column: 1/-1;
+}
+@media (max-width: 800px) {
+  .showcase {
+    padding: 8px;
+  }
+  .showcase__grid {
+    grid-template-columns: 1fr;
+  }
+}

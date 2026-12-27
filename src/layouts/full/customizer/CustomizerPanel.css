@@ -1,0 +1,28 @@
+.app-customizer-panel .app-customizer-panel__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 2px 12px rgba(var(--v-theme-on-surface), 0.06);
+}
+
+.app-customizer-panel .sidebar-preview,
+.app-customizer-panel .header-preview {
+  border: 1px solid rgba(var(--v-theme-primary), 0.3);
+  border-radius: 5px;
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 6%, rgb(var(--v-theme-surface)));
+}
+
+.app-customizer-panel .sidebar-preview::before,
+.app-customizer-panel .header-preview::before {
+  background: rgb(var(--v-theme-primary));
+  border-radius: 2px;
+}
+
+.app-customizer-panel .menu-orientation-option.active {
+  color: rgb(var(--v-theme-primary)) !important;
+  border: 2px solid rgb(var(--v-theme-primary)) !important;
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 14%, rgb(var(--v-theme-surface))) !important;
+  box-shadow: 0 0 0 2px rgba(var(--v-theme-primary), 0.12) !important;
+  font-weight: 700;
+}

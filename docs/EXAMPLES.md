@@ -8,7 +8,8 @@
 import { useAccess } from '@/composables/useAccess';
 
 const { can } = useAccess();
-const canCreate = computed(() => can('guarantees.create'));
+// approvedPermission comes from the approved backend contract.
+const canCreate = computed(() => can(approvedPermission));
 ```
 
 ```vue
@@ -24,7 +25,7 @@ const canCreate = computed(() => can('guarantees.create'));
   path: '/example',
   name: 'example',
   component: () => import('@/views/example/ExamplePage.vue'),
-  meta: { permissions: ['example.read'] }
+  meta: { requiresAuth: true, permission: approvedPermission }
 }
 ```
 
@@ -40,13 +41,10 @@ const response = await axiosInstance.get('/example');
 
 در component مستقیماً Axios جدید نسازید. خطاهای API از normalizer برنامه عبور می‌کنند.
 
-## 4. menu مجاز برای header و sidebar
+## 4. منوی صفحه
 
-```ts
-const filteredMenu = computed(() => getFilteredSidebarItems());
-```
-
-همین `filteredMenu` را به sidebar و `AppHeader` بدهید تا هیچ حالت نمایش متفاوتی permission را دور نزند.
+مدخل را در `productionNavigation` اضافه کنید. `FullLayout.vue` مدل مشترک را برای sidebar،
+منوی هدر و جستجو فراهم می‌کند. [راهنمای ناوبری](architecture/NAVIGATION.md)
 
 ## 5. UI Kit Customizer
 
@@ -64,18 +62,12 @@ const filteredMenu = computed(() => getFilteredSidebarItems());
 />
 ```
 
-## 6. UI Kit header menu
-
-```vue
-<AppHeaderMenu display="menu" :items="filteredMenu" />
-```
-
-## 7. تست feature جدید
+## 6. تست feature جدید
 
 ```bash
-npm run typecheck
-npm test
-npm run build
+bun run typecheck
+bun run test
+bun run build
 git diff --check
 ```
 

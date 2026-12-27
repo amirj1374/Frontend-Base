@@ -3,6 +3,7 @@
   "include": ["vite.config.*", "build/**/*.ts", "src/config/schema.ts"],
   "compilerOptions": {
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowJs": false,

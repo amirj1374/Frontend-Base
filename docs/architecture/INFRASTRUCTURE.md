@@ -30,8 +30,9 @@ Supported browser variables are:
 - `VITE_KEYCLOAK_URL`
 - `VITE_KEYCLOAK_REALM`
 - `VITE_KEYCLOAK_CLIENT_ID`
-- `VITE_AUTH_FALLBACK_LOGIN_URL`
-- `VITE_AUTH_FALLBACK_AUTHORIZATION_URL`
+- `VITE_CUSTOMIZER_ENDPOINT`
+- `VITE_DEV_PERMISSION_BYPASS` (development only)
+- `VITE_DEMO_PERMISSIONS` (development-only Demo permission source)
 - `VITE_DEBUG`
 - `VITE_APP_TITLE`
 - `VITE_APP_ENV`
@@ -41,7 +42,7 @@ All `VITE_*` values are visible to browser users. A Keycloak public client ID is
 
 ## Infrastructure contracts
 
-- Authentication modes are `keycloak`, `jwt`, `initializer`, `dev`, and `demo`. Production must not use `dev` or `demo`.
+- Authentication modes are `keycloak` and `demo`. Release builds require Keycloak.
 - The consumer Axios singleton remains the canonical transport and continues to be injected into UI Kit DataTables.
 - Backend authorization is mandatory. Frontend permissions control presentation only.
 - Initialization exposes explicit `not-started`, `initializing`, `ready`, and `failed` states. It does not report ready before awaited work completes, and concurrent initialization calls share the same in-flight work.
@@ -49,7 +50,7 @@ All `VITE_*` values are visible to browser users. A Keycloak public client ID is
 
 ## CI
 
-GitLab CI installs exclusively from `package-lock.json`, then runs non-mutating lint, type checking, tests, coverage, and live/prelive builds. It retains coverage and production build artifacts temporarily. CI runtime values must be supplied as protected or project variables where appropriate; names match the environment list above.
+GitLab CI installs from `bun.lock` with `bun install --frozen-lockfile`, then runs lint, formatting checks, type checking, tests, coverage, and live/prelive builds with artifact verification. It retains coverage and production build artifacts temporarily. See [Environments](../development/ENVIRONMENTS.md) for mode configuration.
 
 There are no deployment, publication, tagging, or release jobs in this foundation.
 

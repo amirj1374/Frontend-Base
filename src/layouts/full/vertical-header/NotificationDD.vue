@@ -26,7 +26,7 @@ const selectNotify = ref<string>('');
     <v-select :items="notificationDD" v-model="selectNotify" color="primary" variant="outlined" density="default" hide-details></v-select>
   </div>
   <v-divider></v-divider>
-  <perfect-scrollbar style="height: calc(100vh - 300px); max-height: 650px; color: orange">
+  <perfect-scrollbar class="notification-scrollbar">
     <v-list class="py-0" lines="three">
       <v-list-item value="" color="secondary" class="no-spacer">
         <template v-slot:prepend>
@@ -127,3 +127,5 @@ const selectNotify = ref<string>('');
     <v-btn color="primary" variant="text">{{ messages.notifications.viewAll }}</v-btn>
   </div>
 </template>
+
+<style scoped src="@/layouts/full/vertical-header/NotificationDD.css"></style>

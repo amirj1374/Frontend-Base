@@ -6,12 +6,24 @@
 
 <script setup lang="ts">
 import { watch } from 'vue';
-import { RouterView } from 'vue-router';
+import { RouterView, useRoute } from 'vue-router';
+import { messages } from '@/messages';
+import { ROUTE_NAMES } from '@/router/names';
 import { useCustomizerStore, useUiKit } from '@amirjalili1374/ui-kit';
 import AppBlockingLoader from '@/components/loading/AppBlockingLoader.vue';
 
 const customizer = useCustomizerStore();
 const uiKit = useUiKit();
+const route = useRoute();
+
+watch(
+  () => route.name,
+  (name) => {
+    if (name === ROUTE_NAMES.forbidden) document.title = messages.errors.forbidden;
+    if (name === ROUTE_NAMES.notFound) document.title = messages.errors.notFound;
+  },
+  { immediate: true, flush: 'post' }
+);
 
 // Frontend-Base is a Persian-only application. This is the single owner of the
 // document language and layout direction for every layout (including blank and

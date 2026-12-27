@@ -21,24 +21,4 @@ import { messages } from '@/messages';
     </v-col>
   </v-row>
 </template>
-<style lang="scss">
-.CardMediaWrapper {
-  max-width: 720px;
-  margin: 0 auto;
-  position: relative;
-}
-.CardMediaBuild {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  animation: 5s bounce ease-in-out infinite;
-}
-.CardMediaParts {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  animation: 10s blink ease-in-out infinite;
-}
-</style>
+<style lang="scss" src="@/views/pages/maintenance/error/Error404Page.scss"></style>

@@ -1,0 +1,63 @@
+.page-breadcrumb .app-breadcrumb-card h3,
+.page-breadcrumb .app-breadcrumb-card .v-breadcrumbs {
+  margin: 0;
+}
+
+.page-breadcrumb + .action-buttons {
+  margin-block-start: 12px;
+  margin-block-end: 16px !important;
+}
+
+// Ensure sidebar and main content are positioned correctly below fixed header
+.v-navigation-drawer.rightSidebar {
+  /* SAMAP layout: the drawer owns the full right edge; only main content starts below the header. */
+  top: 0 !important;
+  height: 100vh !important;
+}
+
+.v-main {
+  /* v-main owns the RTL page scrollbar. Keep its scroll rail below the fixed
+     80px header instead of allowing it to run behind the app bar. */
+  height: calc(100vh - var(--app-header-height, 80px));
+  margin-top: var(--app-header-height, 80px);
+  padding-top: 0 !important;
+}
+
+.v-application {
+  --app-header-height: 80px;
+}
+
+.v-application.compact-header {
+  --app-header-height: 56px;
+}
+
+@media (max-width: 600px) {
+  .v-application {
+    --app-header-height: 56px;
+  }
+}
+
+.v-application.compact-header .app-header.topbar,
+.v-application.compact-header .app-header.topbar.v-toolbar {
+  height: var(--app-header-height) !important;
+  min-height: var(--app-header-height) !important;
+}
+
+.v-application.compact-header .app-header.topbar {
+  padding-block: 0 !important;
+}
+
+.v-application.compact-header .app-header.topbar .v-toolbar__content {
+  height: var(--app-header-height) !important;
+}
+
+.v-application.compact-header .app-header.topbar .profileBtn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+}
+
+.v-application.compact-header .app-header.topbar .profileBtn .v-avatar {
+  width: 30px !important;
+  height: 30px !important;
+}

@@ -6,7 +6,6 @@ import {
   AppEmptyState,
   AppFilePreview,
   AppFilterBar,
-  AppFormSection,
   AppNotificationCenter,
   AppPageHeader,
   AppStatusBadge,
@@ -17,6 +16,7 @@ import {
 } from '@amirjalili1374/ui-kit';
 import type { AxiosInstance } from 'axios';
 import { useBlockingLoaderStore } from '@/loading/blockingLoader';
+import ShowcaseForm from '@/components/sections/showcase/ShowcaseForm.vue';
 
 // DataTable demo: client rows backed by an in-memory stand-in for the HTTP client,
 // so create/edit work in DEMO mode without a backend. Sample data only.
@@ -108,12 +108,7 @@ const localizedNotifications = computed<AppNotification[]>(() =>
     </AppFilterBar>
 
     <section class="showcase__grid">
-      <AppFormSection :title="messages.showcase.sampleInfo" :description="messages.showcase.formDescription">
-        <v-text-field :label="messages.showcase.fullName" hide-details />
-        <v-text-field :label="messages.showcase.phone" hide-details />
-        <v-text-field :label="messages.showcase.email" hide-details />
-        <v-select :label="messages.showcase.category" :items="[messages.showcase.optionOne, messages.showcase.optionTwo]" hide-details />
-      </AppFormSection>
+      <ShowcaseForm />
 
       <v-card class="showcase__card">
         <v-card-title>{{ messages.showcase.states }}</v-card-title>
@@ -174,34 +169,4 @@ const localizedNotifications = computed<AppNotification[]>(() =>
   </main>
 </template>
 
-<style scoped>
-.showcase {
-  display: grid;
-  gap: 20px;
-  padding: 16px;
-  max-width: 1400px;
-  margin: auto;
-}
-.showcase__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-.showcase__grid > :first-child {
-  grid-column: 1/-1;
-}
-.showcase__card {
-  border-radius: var(--app-text-field-radius, 12px);
-}
-.showcase__wide {
-  grid-column: 1/-1;
-}
-@media (max-width: 800px) {
-  .showcase {
-    padding: 8px;
-  }
-  .showcase__grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
+<style scoped src="@/views/ComponentShowcase.css"></style>

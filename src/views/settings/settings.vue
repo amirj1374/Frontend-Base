@@ -61,14 +61,4 @@ const headers = computed(() => [
   </v-snackbar>
 </template>
 
-<style lang="scss" scoped>
-@media (forced-colors: active) {
-  .v-btn {
-    forced-color-adjust: none;
-  }
-
-  .v-text-field {
-    forced-color-adjust: none;
-  }
-}
-</style>
+<style lang="scss" scoped src="@/views/settings/settings.scss"></style>

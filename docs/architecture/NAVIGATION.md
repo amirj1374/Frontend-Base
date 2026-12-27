@@ -8,6 +8,7 @@ here; the reusable behavior and UI come from UI Kit (`@amirjalili1374/ui-kit` na
 | Concern | Location |
 |---|---|
 | Production menu definitions | `src/navigation/menu.ts` (`productionNavigation`) |
+| Reusable menu icons | `src/navigation/menuIcons.ts` (`menuIcons`) |
 | Page permissions (single source, also used by the route guard) | `src/config/pageAccess.ts` |
 | Navigation context (index, active page, breadcrumb trail, history) | `src/navigation/useAppNavigation.ts` (provided by `FullLayout.vue`) |
 | Sidebar (expandable tree) | `layouts/full/vertical-sidebar/VerticalSidebar.vue` → UI Kit `AppNavPanel` |
@@ -18,6 +19,10 @@ here; the reusable behavior and UI come from UI Kit (`@amirjalili1374/ui-kit` na
 | DEV-only stress fixture | `src/navigation/devNavigationFixture.ts` + `/dev/navigation/*` → `views/dev/NavigationFixturePage.vue` |
 | DEV-only Adaptive Form showcase | `/dev/adaptive-form` → `views/dev/AdaptiveFormShowcase.vue` (fixture entry «نمایش فرم تطبیقی») |
 
+Pages using UI Kit `BaseBreadcrumb` inherit compact title and list margins from `FullLayout`, keeping the
+page heading and breadcrumb card at a consistent height.
+When a DataTable action bar follows this card directly, the layout adds spacing above and below the bar.
+
 ## Adding migrated WPF menus
 
 Add explicit `NavNode` entries to `productionNavigation`:
@@ -25,14 +30,32 @@ Add explicit `NavNode` entries to `productionNavigation`:
 - `id`: stable and unique, never reused (favorites/recents store it).
 - `title`: Persian label; `aliases`: other names users search for (e.g. the WPF screen title).
 - `to`: route path; groups have no `to`. `order`: position among siblings.
+- `icon`: optional component from `menuIcons` (for example `menuIcons.report`); add a reusable name
+  to `menuIcons.ts` when needed. Missing icons get `menuIcons.default` when the tree is prepared.
+  UI Kit 1.11.0 supports icons for both groups and pages at every depth.
 - **No permission strings in the menu.** Add the route to `PAGE_REQUIRED_PERMISSION` in `pageAccess.ts`;
   menu, search, favorites and breadcrumbs then follow the same rule as the route guard. Do not invent
   permission strings (see PERMISSIONS.md).
+
+Register the page's route in the router and add its Persian label to `src/messages.ts`, then add a node
+under the appropriate parent, for example:
+
+```ts
+{ id: 'section.page', title: messages.section.page, to: '/section/page', icon: menuIcons.report }
+```
+
+This example is illustrative: use an existing messages key, real route and approved access requirement.
 
 ## Behavior
 
 All surfaces read the same permission-filtered `NavIndex` (`useAppNavigation()`): there is no second menu
 registry, and the route guard, menu, search, favorites and breadcrumbs follow the same `pageAccess.ts` rule.
+
+Sidebar page links and horizontal menu page links support native Ctrl/Cmd-click and middle-click to open
+another tab. Each tab starts the application independently and goes through the normal authentication and
+authorization checks. The browser title follows the permitted menu entry, or a more specific route
+`meta.title` for a detail route; it falls back to the application title when no entry matches. Titles must
+be static Persian labels and must not contain customer data. Search results currently navigate in the same tab.
 
 - **Sidebar (vertical orientation):** an expandable tree. Modules and groups expand in place
   (`aria-expanded`); the current page's ancestors are always expanded and highlighted, and the active
@@ -80,6 +103,6 @@ development builds.
 
 ## Release dependency
 
-These components ship in the next UI Kit version. Until that release is approved and Frontend-Base pins
-it, Frontend-Base typechecks, tests and builds only with the local UI Kit link
-(`docs/development/UI_KIT_LOCAL_LINK.md`); a clean CI checkout against the registry 1.10.42 will fail.
+The registry dependency is pinned to UI Kit 1.12.0, which provides the navigation and Adaptive Form
+exports used by the application. The [local UI Kit link](../development/UI_KIT_LOCAL_LINK.md) is available
+for development; CI and release builds use the version pinned in `package.json` and `bun.lock`.

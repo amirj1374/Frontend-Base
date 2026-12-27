@@ -41,7 +41,7 @@ const greeting = computed(() => {
     </v-text-field>
 
     <v-divider></v-divider>
-    <perfect-scrollbar style="height: calc(100vh - 300px); max-height: 515px">
+    <perfect-scrollbar class="profile-scrollbar">
       <div class="bg-lightprimary rounded-md px-5 py-3 my-3">
         <div class="d-flex align-center justify-space-between">
           <h5 class="text-h5">{{ messages.profile.notifications }}</h5>
@@ -85,3 +85,5 @@ const greeting = computed(() => {
     </perfect-scrollbar>
   </div>
 </template>
+
+<style scoped src="@/layouts/full/vertical-header/ProfileDD.css"></style>

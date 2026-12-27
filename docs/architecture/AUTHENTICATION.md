@@ -44,6 +44,12 @@ Keycloak URL, realm and public client ID come from typed runtime configuration. 
 
 `keycloak-js` resolves `updateToken` with `false` when the token is still valid. That is treated as success; only a rejection means the session cannot be renewed.
 
+Each browser tab initializes Keycloak and keeps its own tokens in memory; no token is shared through browser
+storage or messaging. A new tab can use the existing Keycloak SSO session, subject to the identity provider's
+configuration, and independently loads permissions. The login-status iframe is disabled: logout in another tab
+is detected on refresh failure or a rejected request, not guaranteed immediately. Backend authorization remains
+authoritative for every request.
+
 ## Rules for contributors
 
 - Never read or write tokens in `localStorage`/`sessionStorage`, and never copy tokens into Pinia.

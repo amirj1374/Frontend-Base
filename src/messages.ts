@@ -10,6 +10,21 @@
 type MessageTree<T> = { readonly [K in keyof T]: T[K] extends string ? string : MessageTree<T[K]> };
 
 const persianMessages = {
+  collateral: {
+    navigationGroup: 'وثایق',
+    title: 'اطلاعات پایه وثیقه',
+    type: 'نوع وثیقه',
+    code: 'کد نوع وثیقه',
+    group: 'گروه وثیقه',
+    groupId: 'شناسه گروه وثیقه',
+    groupHelp: 'شناسه گروه را از سامانه مرجع وارد کنید.',
+    submit: 'ثبت ارتباط',
+    success: 'ارتباط با موفقیت ثبت شد.',
+    saveError: 'ثبت ارتباط انجام نشد.',
+    loadError: 'دریافت اطلاعات وثیقه انجام نشد.',
+    empty: 'اطلاعاتی برای نمایش وجود ندارد.',
+    refresh: 'به‌روزرسانی فهرست'
+  },
   common: {
     loading: 'لطفا منتظر بمانید',
     retry: 'تلاش مجدد',
@@ -25,6 +40,7 @@ const persianMessages = {
   },
   profile: { search: 'جستجو', notifications: 'فعال‌سازی اعلان‌ها', settings: 'تنظیمات کاربری', account: 'پروفایل', logout: 'خروج' },
   navigation: {
+    appTitle: 'سامانه بانکی',
     dashboard: 'داشبورد',
     searchMenus: 'جستجوی منو (Ctrl+K)',
     fixturePageTitle: 'صفحه نمونه منو',
@@ -189,6 +205,11 @@ const persianMessages = {
     sampleRowOne: 'ردیف نمونهٔ اول',
     sampleRowTwo: 'ردیف نمونهٔ دوم',
     loaderDemo: 'نمایش لودینگ'
+  },
+  adaptiveForm: {
+    layoutHelp:
+      'در تنظیمات پوسته، زبانهٔ «سبک» را باز کنید. در بخش «چیدمان فرم‌ها» یک گزینه را انتخاب کنید و «اعمال و ذخیره تنظیمات» را بزنید. مقادیر و خطاهای فرم هنگام تغییر چیدمان حفظ می‌شوند.',
+    demoHelp: 'این صفحه برای نمایش رفتار فرم در محیط توسعه است.'
   }
 } as const;
 

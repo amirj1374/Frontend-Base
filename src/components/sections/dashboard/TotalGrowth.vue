@@ -262,44 +262,4 @@ const lineChart1 = computed(() => ({
   </v-card>
 </template>
 
-<style lang="scss" scoped>
-.chart-container {
-  padding: 8px;
-
-  .chart-wrapper {
-    margin-bottom: 16px;
-  }
-}
-
-// Enhanced legend styling
-:deep(.apexcharts-legend) {
-  padding: 16px 8px !important;
-
-  .apexcharts-legend-series {
-    margin: 8px 12px !important;
-
-    .apexcharts-legend-marker {
-      margin-right: 8px !important;
-    }
-
-    .apexcharts-legend-text {
-      padding: 4px 8px !important;
-      font-size: 13px !important;
-      line-height: 1.4 !important;
-    }
-  }
-}
-
-// Better spacing for chart elements
-:deep(.apexcharts-chart) {
-  padding: 8px;
-}
-
-:deep(.apexcharts-xaxis) {
-  padding-top: 12px;
-}
-
-:deep(.apexcharts-yaxis) {
-  padding-right: 8px;
-}
-</style>
+<style lang="scss" scoped src="@/components/sections/dashboard/TotalGrowth.scss"></style>

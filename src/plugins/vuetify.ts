@@ -97,7 +97,7 @@ export default createVuetify({
     // is validated when it loses focus, then live while it is invalid, and every
     // field is validated on submit. Inputs inherit this from their <v-form>.
     VForm: {
-      validateOn: 'invalid-input'
+      validateOn: 'submit lazy'
     },
     VBtn: {},
     VCard: {

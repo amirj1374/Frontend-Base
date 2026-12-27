@@ -38,7 +38,14 @@ export interface ConsoleReporterOptions {
 export function createConsoleReporter(options: ConsoleReporterOptions): ErrorReporter {
   return {
     report(error, context) {
-      const summary = { ...context, kind: error.kind, status: error.status, code: error.code, message: error.message };
+      // Backend messages are intended for the user and may contain business data.
+      const summary = {
+        ...context,
+        kind: error.kind,
+        status: error.status,
+        code: error.code,
+        ...(error.status ? {} : { message: error.message })
+      };
       // The console is this reporter's sink by design.
       // eslint-disable-next-line no-console
       if (options.includeCause) console.error('[app-error]', summary, error.cause);

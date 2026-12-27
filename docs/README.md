@@ -12,11 +12,15 @@
 - [BOOTSTRAP.md](architecture/BOOTSTRAP.md) — ترتیب راه‌اندازی برنامه.
 - [AUTHENTICATION.md](architecture/AUTHENTICATION.md) — Keycloak و حالت Demo.
 - [PERMISSIONS.md](architecture/PERMISSIONS.md) — منبع مجوز، سیاست دسترسی، route guard و `v-can`.
+- [NAVIGATION.md](architecture/NAVIGATION.md) — درخت منو، جستجو، علاقه‌مندی‌ها و مسیر صفحه.
 - [HTTP_AND_ERRORS.md](architecture/HTTP_AND_ERRORS.md) — HTTP client، خطاهای راه‌اندازی و خطاهای زمان اجرا.
+- [BACKEND_API_CONTRACT.md](architecture/BACKEND_API_CONTRACT.md) — قرارداد پیشنهادی قابل ارسال به بک‌اند برای صفحه‌بندی و پیام‌ها.
 - [INFRASTRUCTURE.md](architecture/INFRASTRUCTURE.md) — نمای کلی زیرساخت.
 
 ## توسعه (`development/`)
 
+- [DEVELOPMENT.md](DEVELOPMENT.md) — ابزارها و چرخهٔ توسعه.
+- [FEATURE_PAGES.md](development/FEATURE_PAGES.md) — مسیر افزودن صفحه، فرم و سرویس.
 - [ENVIRONMENTS.md](development/ENVIRONMENTS.md) — modeها، Demo، پیکربندی نامعتبر، build و release.
 - [UI_KIT_LOCAL_LINK.md](development/UI_KIT_LOCAL_LINK.md) — اتصال محلی به مخزن UI Kit بدون انتشار.
 - [FORMS.md](development/FORMS.md) — فرم‌ها، قواعد اعتبارسنجی و خطاهای سرور.

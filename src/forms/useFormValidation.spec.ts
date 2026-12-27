@@ -9,7 +9,7 @@ import { rules } from './rules';
 import { validationMessages } from './messages';
 import { useFormValidation } from './useFormValidation';
 
-const vuetify = createVuetify({ defaults: { VForm: { validateOn: 'invalid-input' } } });
+const vuetify = createVuetify({ defaults: { VForm: { validateOn: 'submit lazy' } } });
 
 /** A minimal form written the way the standard prescribes (explicit fields, no loops). */
 function mountForm() {
@@ -170,8 +170,8 @@ describe('useFormValidation', () => {
     await expect(first).resolves.toMatchObject({ ok: true });
   });
 
-  it('does not show errors while a pristine field is being typed into (validate on blur, then live)', async () => {
-    const { wrapper } = mountForm();
+  it('validates only on submit, including after an invalid submit', async () => {
+    const { wrapper, api } = mountForm();
     current = wrapper;
     await inputOf(wrapper, 'field-name').trigger('focus');
     await inputOf(wrapper, 'field-name').setValue('toolong');
@@ -179,17 +179,39 @@ describe('useFormValidation', () => {
     expect(fieldOf(wrapper, 'field-name').classList).not.toContain('v-input--error');
 
     await inputOf(wrapper, 'field-name').trigger('blur');
-    await vi.waitFor(() => expect(fieldOf(wrapper, 'field-name').classList).toContain('v-input--error'));
+    expect(fieldOf(wrapper, 'field-name').classList).not.toContain('v-input--error');
+
+    await api().submit(vi.fn());
+    expect(fieldOf(wrapper, 'field-name').classList).toContain('v-input--error');
 
     await inputOf(wrapper, 'field-name').setValue('ok');
-    await vi.waitFor(() => expect(fieldOf(wrapper, 'field-name').classList).not.toContain('v-input--error'));
+    expect(fieldOf(wrapper, 'field-name').classList).toContain('v-input--error');
+    await api().submit(vi.fn());
+    expect(fieldOf(wrapper, 'field-name').classList).not.toContain('v-input--error');
   });
 
   it('the application Vuetify instance applies the same validation timing to every form', () => {
-    expect(vuetifyPlugin.defaults.value?.VForm).toMatchObject({ validateOn: 'invalid-input' });
+    expect(vuetifyPlugin.defaults.value?.VForm).toMatchObject({ validateOn: 'submit lazy' });
   });
 
   it('fails loudly when formRef is not bound', async () => {
     await expect(useFormValidation().submit(vi.fn())).rejects.toThrow('bind `formRef`');
+  });
+
+  it('accepts Adaptive Form validation and keeps server errors mapped to fields', async () => {
+    const form = useFormValidation();
+    const validate = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const resetValidation = vi.fn();
+    form.formRef.value = { validate, resetValidation };
+    const handler = vi.fn(async () => {
+      throw validationError({ errors: { collateralGroupTypeId: ['شناسه نامعتبر است.'] } });
+    });
+
+    expect(await form.submit(handler)).toEqual({ ok: false, reason: 'invalid' });
+    expect(handler).not.toHaveBeenCalled();
+    expect(await form.submit(handler)).toMatchObject({ ok: false, reason: 'server-validation' });
+    expect(form.errorsFor('collateralGroupTypeId')).toEqual(['شناسه نامعتبر است.']);
+    form.reset();
+    expect(resetValidation).toHaveBeenCalledOnce();
   });
 });

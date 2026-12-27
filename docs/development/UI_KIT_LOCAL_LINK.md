@@ -8,14 +8,15 @@ Test local UI Kit changes in Frontend-Base without bumping, packing or publishin
 - `bun run uikit:link` writes two **git-ignored** files:
   - `ui-kit-link.local.json` — `{ "path": "../UI-kit" }`
   - `tsconfig.ui-kit-link.local.json` — typecheck config pointing at the local UI Kit declarations
-- While `ui-kit-link.local.json` exists, the **dev server only** (`vite` serve) aliases
+- While `ui-kit-link.local.json` exists, the **dev server and Vitest** alias
   `@amirjalili1374/ui-kit` and `@amirjalili1374/ui-kit/dist/style.css` to the local UI Kit
-  `dist/` (`build/uiKitLink.ts`). It also allows that folder in `server.fs.allow` (fonts and other
+  `dist/` (`build/uiKitLink.ts`). The dev server also allows that folder in `server.fs.allow` (fonts and other
   CSS assets). `vite build`, CI (`CI` set) and `UI_KIT_LINK=0` always use the registry package.
 - `resolve.dedupe` keeps one copy of `vue`, `pinia`, `vuetify` and `vue-router`, so provide/inject,
   the Pinia store and component registration are shared with UI Kit.
 - The link uses UI Kit's **built** `dist/` (the same artifact consumers get), not its `src/`:
   UI Kit's `@/` alias would collide with Frontend-Base's.
+- Vite configuration imports use explicit `.ts` extensions for compatibility with its native config loader.
 
 Not used: `bun link`, `file:` or `link:` dependencies. They change `node_modules`/manifests, and a
 same-version tarball is served from Bun's cache instead of the local build.
@@ -41,6 +42,7 @@ After `uikit:unlink`, nothing remains: the registry package in `node_modules` is
   run `bun run uikit:verify` after changing UI Kit public types.
 - The editor (VS Code) keeps using `tsconfig.json`, i.e. the registry types. Use `uikit:verify` for
   local-type checks.
-- Unit tests (`vitest`) use the registry package.
-- Before committing, run `bun run uikit:unlink` and the normal gates. Release builds never use the
-  link, but tests and typecheck should be confirmed against the registry version.
+- Unit tests (`vitest`) use the local build when the link is enabled. CI and `UI_KIT_LINK=0` use the registry package.
+- Verify the registry dependency before release. On PowerShell, use `$env:UI_KIT_LINK = '0'` to
+  test the registry package without deleting the local configuration, then clear the override with
+  `Remove-Item Env:UI_KIT_LINK`. Use `bun run uikit:verify` to check the local declarations.

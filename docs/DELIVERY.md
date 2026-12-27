@@ -25,7 +25,6 @@ Use `.env.example` as the authoritative variable inventory. Environment-specific
 - [ ] `VITE_APP_TITLE` contains the public browser title.
 - [ ] `VITE_AUTH_MODE` is explicitly selected; production must not use `dev` or `demo`.
 - [ ] Keycloak mode supplies `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, and the public `VITE_KEYCLOAK_CLIENT_ID`.
-- [ ] Optional `VITE_AUTH_FALLBACK_LOGIN_URL` and `VITE_AUTH_FALLBACK_AUTHORIZATION_URL` are either root-relative or absolute HTTP(S) URLs.
 - [ ] `VITE_DEBUG` is `false` unless diagnostic output is deliberately approved.
 - [ ] `VITE_PORT` is set only as needed for local development.
 - [ ] No password, token, cookie, private key, or client secret appears in any `VITE_*` value.
@@ -106,7 +105,7 @@ The hosting environment must return `index.html` for application routes. This re
 ### HTTP and error smoke checks
 
 - [ ] Confirm the configured API base URL in a representative request.
-- [ ] Confirm Keycloak-token preference, JWT fallback, and a no-token public request.
+- [ ] Confirm the in-memory Keycloak token is attached in Keycloak mode and Demo requests omit the authorization header.
 - [ ] Exercise network failure and 30-second timeout normalization.
 - [ ] Verify `401`, `403`, `404`, `409`, `422`, and `500` map to their documented error kinds.
 - [ ] Verify refresh success, refresh failure, concurrent `401` coordination, and the one-retry limit.
@@ -119,19 +118,20 @@ The hosting environment must return `index.html` for application routes. This re
 | Context | Unresolved policy | Denied behavior | Backend enforcement required |
 | --- | --- | --- | ---: |
 | Protected route | Fail closed | Redirect to 403 | Yes |
-| Menu visibility | Compatibility fail open | Item is hidden only after a resolved denial | Yes |
-| Non-destructive action visibility | Compatibility fail open | Action hidden after resolved denial | Yes |
-| Destructive action | Must explicitly request fail closed before migration | Action disabled/hidden | Yes |
+| Menu with a permission requirement | Fail closed | Item hidden | Yes |
+| Action with a permission requirement | Fail closed | Action hidden or disabled according to the component | Yes |
 
 Logout/reset must clear the access snapshot. Permission strings and backend role meanings remain business contracts and must not be renamed during infrastructure work.
 
 ## Known delivery risks
 
+- UI Kit 1.11.0 supplies the navigation and Adaptive Form exports used by the application. See [release dependency](architecture/NAVIGATION.md#release-dependency).
+
 - Lint exits with 0 errors and 29 warnings (`docs/development/CODE_QUALITY.md`).
 - `xlsx@0.18.5` arrives through UI Kit (optional dependency, lazy-loaded, write-only export); its two high advisories are parser-only and unreachable. Decision and alternatives: UI Kit `docs/security/EXCEL.md`.
 - Remaining dev-tooling advisories: `glob`/`minimatch` (moderate; through rimraf, js-beautify, eslint, moment-jalaali); fixes need upstream majors. `happy-dom` was upgraded to 21.0.4 (advisories cleared).
 - Never run `bun audit fix --latest` (crosses majors) without a compatibility review.
-- The UI Kit library strips all `console.*` calls; a failed server-side Excel export (`exportUrl`) is not shown to the user (pending UI Kit change).
+- UI Kit reports a failed server-side Excel export to the user; developer diagnostics are handled separately.
 - Browser verification is a scripted/manual checklist (`docs/development/TESTING.md`); deployment automation is not included.
 - No SSR support is claimed.
 

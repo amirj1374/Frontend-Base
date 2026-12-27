@@ -1,0 +1,24 @@
+.header-action-search {
+  color: color-mix(in srgb, rgb(var(--v-theme-info)) 65%, rgb(var(--v-theme-on-surface))) !important;
+  background-color: color-mix(in srgb, rgb(var(--v-theme-info)) 12%, rgb(var(--v-theme-surface))) !important;
+}
+
+.header-action-notification {
+  color: color-mix(in srgb, rgb(var(--v-theme-success)) 55%, rgb(var(--v-theme-on-surface))) !important;
+  background-color: color-mix(in srgb, rgb(var(--v-theme-success)) 12%, rgb(var(--v-theme-surface))) !important;
+}
+
+/* AppHeader owns this button; its localized label identifies the existing control. */
+:deep(button[aria-label='باز کردن تنظیمات پوسته']) {
+  color: color-mix(in srgb, rgb(var(--v-theme-accent)) 70%, rgb(var(--v-theme-on-surface))) !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, rgb(var(--v-theme-accent)) 18%, rgb(var(--v-theme-surface))),
+    color-mix(in srgb, rgb(var(--v-theme-primary)) 15%, rgb(var(--v-theme-surface)))
+  ) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--v-theme-accent)) 24%, transparent);
+}
+
+:deep(button[aria-label='باز کردن تنظیمات پوسته']:hover) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--v-theme-accent)) 48%, transparent);
+}

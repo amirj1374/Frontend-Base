@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { RuntimeConfigurationError } from '@/config/schema';
 import { describeConfigurationError } from '@/config/diagnostics';
+import { readResponseMessage } from './responseMessage';
 
 export type AppErrorKind =
   | 'network'
@@ -19,6 +20,8 @@ export interface AppError {
   kind: AppErrorKind;
   status?: number;
   code?: string;
+  /** Axios transport code (e.g. ECONNABORTED), separate from the backend business code. */
+  transportCode?: string;
   message: string;
   details?: unknown;
   cause?: unknown;
@@ -35,6 +38,13 @@ const statusKind = (status?: number): AppErrorKind => {
   return 'unknown';
 };
 
+function backendError(data: unknown): { code?: string; message?: string } {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+  const record = data as Record<string, unknown>;
+  const code = typeof record.code === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(record.code) ? record.code : undefined;
+  return { code, message: readResponseMessage(data) };
+}
+
 export function normalizeAppError(error: unknown, fallbackKind: AppErrorKind = 'unknown'): AppError {
   if (isAppError(error)) return error;
   if (axios.isAxiosError(error)) {
@@ -42,11 +52,17 @@ export function normalizeAppError(error: unknown, fallbackKind: AppErrorKind = '
     const timeout = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';
     const network = !error.response && !timeout;
     const kind = timeout ? 'timeout' : network ? 'network' : statusKind(status);
+    const backend = error.response ? backendError(error.response.data) : {};
     return {
       kind,
       status,
-      code: error.code,
-      message: timeout ? 'مهلت درخواست به پایان رسید.' : network ? 'ارتباط با سرور برقرار نشد.' : 'درخواست با خطا مواجه شد.',
+      code: backend.code,
+      transportCode: error.code,
+      message: timeout
+        ? 'مهلت درخواست به پایان رسید.'
+        : network
+          ? 'ارتباط با سرور برقرار نشد.'
+          : (backend.message ?? 'درخواست با خطا مواجه شد.'),
       details: status === 400 || status === 422 ? error.response?.data : undefined,
       cause: error,
       retryable: timeout || network || kind === 'server'

@@ -32,3 +32,5 @@ async function saveCustomizer(payload: string) {
   <AppCustomizer @save="saveCustomizer" />
   <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="2500">{{ snackbarMessage }}</v-snackbar>
 </template>
+
+<style src="@/layouts/full/customizer/CustomizerPanel.css"></style>

@@ -1,0 +1,4 @@
+.profile-scrollbar {
+  height: calc(100vh - 300px);
+  max-height: 515px;
+}

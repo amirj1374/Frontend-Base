@@ -7,3 +7,31 @@
   border-start-end-radius: var(--app-text-field-radius, 10px);
   border-end-end-radius: var(--app-text-field-radius, 10px);
 }
+
+/* Keep the invalid control visible independently of its supporting message. */
+.v-input--error .v-field:not(.v-field--disabled) {
+  background-color: color-mix(in srgb, rgb(var(--v-theme-error)) 5%, rgb(var(--v-theme-surface)));
+  border-radius: var(--app-text-field-radius, 10px);
+  box-shadow: none;
+}
+
+.v-input--error .v-field:not(.v-field--disabled):focus-within {
+  background-color: color-mix(in srgb, rgb(var(--v-theme-error)) 8%, rgb(var(--v-theme-surface)));
+}
+
+.v-input--error .v-field:not(.v-field--disabled) .v-field__outline {
+  color: rgb(var(--v-theme-error));
+  opacity: 1;
+}
+
+/* Preserve the opening around a floating label, including while focused. */
+.v-input--error .v-field--active.v-field--variant-outlined .v-field__outline__notch::before {
+  opacity: 0;
+}
+
+@media (forced-colors: active) {
+  .v-input--error .v-field:not(.v-field--disabled) {
+    outline: 2px solid Mark;
+    outline-offset: 1px;
+  }
+}

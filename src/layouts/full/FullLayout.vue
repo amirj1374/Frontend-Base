@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import { useDisplay } from 'vuetify';
 import { AppNavBreadcrumbs } from '@amirjalili1374/ui-kit';
 import { provideAppNavigation } from '@/navigation/useAppNavigation';
+import { messages } from '@/messages';
+import { dismissErrorToast, errorToast } from '@/errors/errorToast';
 import VerticalSidebarVue from './vertical-sidebar/VerticalSidebar.vue';
 import VerticalHeaderVue from './vertical-header/VerticalHeader.vue';
 import Customizer from './customizer/CustomizerPanel.vue';
@@ -20,7 +22,18 @@ const deepTitle = computed(() =>
     ? route.meta.title
     : undefined
 );
-const showBreadcrumbs = computed(() => navigation.trail.value.length > 1 || !!deepTitle.value);
+const showBreadcrumbs = computed(() => !route.meta.pageBreadcrumb && (navigation.trail.value.length > 1 || !!deepTitle.value));
+
+watch(
+  [() => navigation.activeEntry.value?.title, deepTitle, () => route.meta.title],
+  ([title, detailTitle, routeTitle]) => {
+    document.title = detailTitle || title || (typeof routeTitle === 'string' ? routeTitle : messages.navigation.appTitle);
+  },
+  { immediate: true }
+);
+onBeforeUnmount(() => {
+  document.title = messages.navigation.appTitle;
+});
 
 async function syncPageScrollbarColor() {
   await nextTick();
@@ -50,6 +63,15 @@ watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
       ]"
     >
       <Customizer />
+      <v-snackbar
+        :key="errorToast.sequence.value"
+        :model-value="errorToast.visible.value"
+        :color="errorToast.kind.value"
+        :timeout="5000"
+        @update:model-value="!$event && dismissErrorToast()"
+      >
+        {{ errorToast.message.value }}
+      </v-snackbar>
       <!-- Show sidebar when menu orientation is vertical -->
       <!-- Horizontal orientation keeps the drawer below lg, where the header menubar is hidden. -->
       <VerticalSidebarVue v-if="customizer.menuOrientation === 'vertical' || !display.lgAndUp.value" />
@@ -74,58 +96,4 @@ watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
     </v-app>
   </v-locale-provider>
 </template>
-<style lang="scss">
-// Ensure sidebar and main content are positioned correctly below fixed header
-.v-navigation-drawer.rightSidebar {
-  /* SAMAP layout: the drawer owns the full right edge; only main content starts below the header. */
-  top: 0 !important;
-  height: 100vh !important;
-}
-
-.v-main {
-  /* v-main owns the RTL page scrollbar. Keep its scroll rail below the fixed
-     80px header instead of allowing it to run behind the app bar. */
-  height: calc(100vh - var(--app-header-height, 80px));
-  margin-top: var(--app-header-height, 80px);
-  padding-top: 0 !important;
-}
-
-.v-application {
-  --app-header-height: 80px;
-}
-
-.v-application.compact-header {
-  --app-header-height: 56px;
-}
-
-@media (max-width: 600px) {
-  .v-application {
-    --app-header-height: 56px;
-  }
-}
-
-.v-application.compact-header .app-header.topbar,
-.v-application.compact-header .app-header.topbar.v-toolbar {
-  height: var(--app-header-height) !important;
-  min-height: var(--app-header-height) !important;
-}
-
-.v-application.compact-header .app-header.topbar {
-  padding-block: 0 !important;
-}
-
-.v-application.compact-header .app-header.topbar .v-toolbar__content {
-  height: var(--app-header-height) !important;
-}
-
-.v-application.compact-header .app-header.topbar .profileBtn {
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-}
-
-.v-application.compact-header .app-header.topbar .profileBtn .v-avatar {
-  width: 30px !important;
-  height: 30px !important;
-}
-</style>
+<style lang="scss" src="@/layouts/full/FullLayout.scss"></style>

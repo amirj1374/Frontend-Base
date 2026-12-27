@@ -3,10 +3,10 @@ import { normalizeAppError, type AppError } from '@/errors/appError';
 import { extractServerValidationErrors, type ServerFieldErrors, type ServerValidationErrors } from './serverErrors';
 import { validationMessages } from './messages';
 
-/** The subset of Vuetify's VForm instance used here. */
+/** The validation methods used from Vuetify VForm or UI Kit AppForm. */
 export interface ValidatableForm {
-  validate(): Promise<{ valid: boolean; errors: ReadonlyArray<{ id: string | number; errorMessages: string[] }> }>;
-  reset(): void;
+  validate(): Promise<boolean | { valid: boolean; errors: ReadonlyArray<{ id: string | number; errorMessages: string[] }> }>;
+  reset?(): void;
   resetValidation(): void;
 }
 
@@ -21,7 +21,7 @@ export type SubmitResult<T> =
   { ok: true; value: T } | { ok: false; reason: 'invalid' | 'busy' } | { ok: false; reason: 'server-validation'; error: AppError };
 
 /**
- * Submit flow for a Vuetify `<v-form>`.
+ * Submit flow for a UI Kit `<AppForm>` or Vuetify `<v-form>`.
  *
  *   const { formRef, submit, isSubmitting, errorsFor, clearServerError, formErrors } = useFormValidation();
  *   const onSubmit = () => submit(() => api.thing.save(model));
@@ -74,12 +74,13 @@ export function useFormValidation(options: UseFormValidationOptions = {}) {
   async function submit<T>(handler: () => T | Promise<T>): Promise<SubmitResult<T>> {
     if (isSubmitting.value) return { ok: false, reason: 'busy' };
     const form = formRef.value;
-    if (!form) throw new Error('useFormValidation: bind `formRef` to a <v-form ref="formRef">.');
+    if (!form) throw new Error('useFormValidation: bind `formRef` to an <AppForm> or <v-form>.');
 
     clearServerErrors();
     const result = await form.validate();
-    if (!result.valid) {
-      await focusField(result.errors[0]?.id);
+    const valid = typeof result === 'boolean' ? result : result.valid;
+    if (!valid) {
+      if (typeof result !== 'boolean') await focusField(result.errors[0]?.id);
       return { ok: false, reason: 'invalid' };
     }
 
@@ -99,9 +100,11 @@ export function useFormValidation(options: UseFormValidationOptions = {}) {
     }
   }
 
-  /** Clears values, client validation state and backend errors. */
+  /** Resets a native form; adaptive forms reset validation while the consumer owns values. */
   function reset(): void {
-    formRef.value?.reset();
+    const form = formRef.value;
+    if (form?.reset) form.reset();
+    else form?.resetValidation();
     clearServerErrors();
   }
 

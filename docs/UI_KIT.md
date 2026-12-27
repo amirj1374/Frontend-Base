@@ -3,39 +3,33 @@
 پکیج استاندارد پروژه:
 
 ```bash
-npm install @amirjalili1374/ui-kit@1.10.0 --save-exact
+bun install --frozen-lockfile
 ```
 
 همیشه از package root import کنید:
 
 ```ts
-import { AppCustomizerControls, AppCustomizerSubmit, AppHeader, AppHeaderMenu } from '@amirjalili1374/ui-kit';
+import { AppCustomizer, AppHeader } from '@amirjalili1374/ui-kit';
 ```
 
 import از مسیرهای داخلی package یا از sibling repository پشتیبانی نمی‌شود.
 
 ## Header و navigation
 
-`AppHeader` برای حالت desktop و mobile header menu را مدیریت می‌کند. application فقط itemهای از قبل permission-filtered را به آن می‌دهد.
+در سایدبار برنامه، یک خط پیوسته با گوشه‌های گرد و نشانگرهای نورانی مراحل، با رنگ اصلی پوسته از منوی ریشه تا صفحهٔ فعال کشیده می‌شود. با باز و بسته شدن شاخه‌ها و تغییر اندازهٔ سایدبار، مسیر دوباره محاسبه می‌شود.
 
-```vue
-<AppHeader
-  menu-orientation="horizontal"
-  :header-menu="filteredMenu"
-  :user-info-loaded="true"
-  :on-toggle-customizer="toggleCustomizer"
-/>
-```
-
-برای استفادهٔ مستقل از منوی header:
-
-```vue
-<AppHeaderMenu display="menu" :items="filteredMenu" />
-```
-
-`AppHeaderMenu` permission را خودش محاسبه نمی‌کند؛ این تصمیم مربوط به application access policy است.
+`VerticalHeader.vue` منوی `AppNavMenuBar` را در اسلات ناوبری `AppHeader` قرار می‌دهد. sidebar،
+جستجو و مسیر صفحه از همان مدل فیلترشدهٔ برنامه استفاده می‌کنند. [راهنمای ناوبری](architecture/NAVIGATION.md)
+دکمهٔ منوی حساب در هدر هم‌اندازهٔ دکمهٔ اعلان است، با رنگ اصلی تم از آن متمایز می‌شود و نام دسترس‌پذیر فارسی دارد.
+رنگ اعلان، جست‌وجوی موبایل و تنظیمات پوسته نیز از رنگ‌های معنایی تم گرفته می‌شود؛ دکمهٔ منو رنگ ثانویه را حفظ می‌کند.
+دکمهٔ تنظیمات پوسته با طیف ملایمی از رنگ اصلی و رنگ تأکیدی تم مشخص می‌شود.
 
 ## کنترل‌های ظاهری Customizer
+
+`CustomizerPanel.vue` از `AppCustomizer` استفاده می‌کند و رخداد `save` را به API برنامه وصل می‌کند.
+در پنل برنامه، عنوان هنگام اسکرول در دسترس می‌ماند و پیش‌نمایش چیدمان‌ها از رنگ تم استفاده می‌کند.
+گزینهٔ انتخاب‌شدهٔ چیدمان با حاشیه و زمینهٔ رنگ اصلی تم مشخص می‌شود.
+نمونه‌های زیر برای استفادهٔ مستقل از کنترل‌های UI Kit هستند.
 
 `AppCustomizerControls` چهار state کنترل‌شده دارد و با `apply-preview` می‌تواند CSS variableهای عمومی را فوراً روی document root اعمال کند.
 
@@ -72,6 +66,8 @@ import از مسیرهای داخلی package یا از sibling repository پش�
 `CustomDataTableV2` / `CustomDataTable`، `ConfirmDialog`، `CustomAutocomplete`، `MoneyInput`، `ShamsiDatePicker` و cardهای پایه از index package export شده‌اند. نمونه‌های کنترل مجوز، route و service در [EXAMPLES.md](EXAMPLES.md) قرار دارند.
 
 ## CSS
+
+استایل اختصاصی کامپوننت‌های برنامه در فایل مستقل کنار کامپوننت قرار دارد؛ محدودهٔ `scoped` در اتصال فایل حفظ می‌شود.
 
 Kit style را فقط یک‌بار در application import کنید:
 

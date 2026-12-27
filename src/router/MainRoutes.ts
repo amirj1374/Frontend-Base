@@ -1,4 +1,5 @@
 import { ROUTE_NAMES } from './names';
+import { messages } from '@/messages';
 
 const MainRoutes = {
   path: '/main',
@@ -9,6 +10,12 @@ const MainRoutes = {
   component: () => import('@/layouts/full/FullLayout.vue'),
   children: [
     {
+      path: '/collateral/basic-information',
+      name: 'CollateralBasicInformation',
+      meta: { requiresAuth: true, pageBreadcrumb: true },
+      component: () => import('@/views/collateral/BasicInformation.vue')
+    },
+    {
       path: '/',
       name: ROUTE_NAMES.dashboard,
       meta: { requiresAuth: true, permission: '' },
@@ -17,7 +24,7 @@ const MainRoutes = {
     {
       path: '/components',
       name: ROUTE_NAMES.componentShowcase,
-      meta: { requiresAuth: true, permission: '' },
+      meta: { requiresAuth: true, permission: '', title: messages.showcase.title },
       component: () => import('@/views/ComponentShowcase.vue')
     },
     // DEVELOPMENT ONLY: navigation stress fixture target (src/navigation/devNavigationFixture.ts) and the

@@ -49,8 +49,7 @@ const paletteOpen = ref(false);
       />
       <v-btn
         icon
-        class="d-md-none text-secondary ms-3"
-        color="lightsecondary"
+        class="d-md-none header-action-search ms-3"
         rounded="sm"
         size="small"
         variant="flat"
@@ -63,7 +62,7 @@ const paletteOpen = ref(false);
       </v-btn>
       <v-menu :close-on-content-click="false">
         <template v-slot:activator="{ props }">
-          <v-btn icon class="text-secondary mx-3" color="lightsecondary" rounded="sm" size="small" variant="flat" v-bind="props">
+          <v-btn icon class="header-action-notification mx-3" rounded="sm" size="small" variant="flat" v-bind="props">
             <IconBell stroke-width="1.5" size="22" />
           </v-btn>
         </template>
@@ -76,8 +75,18 @@ const paletteOpen = ref(false);
     <template #profile>
       <v-menu :close-on-content-click="false">
         <template v-slot:activator="{ props }">
-          <v-btn class="profileBtn text-primary" color="lightprimary" variant="flat" rounded="pill" v-bind="props">
-            <IconSettings stroke-width="2" />
+          <v-btn
+            icon
+            class="text-primary mx-3"
+            color="lightprimary"
+            variant="flat"
+            rounded="sm"
+            size="small"
+            :aria-label="messages.profile.settings"
+            :title="messages.profile.settings"
+            v-bind="props"
+          >
+            <IconSettings stroke-width="1.5" size="22" />
           </v-btn>
         </template>
         <v-sheet rounded="md" width="330" elevation="12">
@@ -88,3 +97,5 @@ const paletteOpen = ref(false);
   </AppHeader>
   <AppCommandPalette v-model="paletteOpen" :index="navigation.index.value" :history="navigation.history.value" />
 </template>
+
+<style scoped src="@/layouts/full/vertical-header/VerticalHeader.css"></style>

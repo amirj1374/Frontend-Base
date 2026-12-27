@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildNavIndex, searchNav, type NavNode } from '@amirjalili1374/ui-kit';
 import { devNavigationFixture } from './devNavigationFixture';
 import { productionNavigation, withPagePermissions } from './menu';
+import { menuIcons } from './menuIcons';
 import { navigationScope, scopeTag, shouldLoadDevFixture } from './useAppNavigation';
 
 const countRoutes = (nodes: NavNode[]): number =>
@@ -10,6 +11,17 @@ const maxDepth = (nodes: NavNode[], depth = 1): number =>
   Math.max(depth, ...nodes.map((node) => (node.children ? maxDepth(node.children, depth + 1) : depth)));
 
 describe('production navigation', () => {
+  it('keeps explicit icons and supplies a default at every depth', () => {
+    const [group] = withPagePermissions([
+      { id: 'group', title: 'Group', icon: menuIcons.settings, children: [{ id: 'page', title: 'Page', to: '/' }] }
+    ]);
+    expect(group.icon).toBe(menuIcons.settings);
+    expect(group.children?.[0].icon).toBe(menuIcons.default);
+  });
+  it('places collateral information under the collateral breadcrumb', () => {
+    const index = buildNavIndex(productionNavigation);
+    expect(index.trail('collateral.basic').map((entry) => entry.id)).toEqual(['collateral', 'collateral.basic']);
+  });
   it('takes page permissions from pageAccess (same map as the route guard)', () => {
     const tree = withPagePermissions([
       { id: 'a', title: 'A', to: '/facilities' },

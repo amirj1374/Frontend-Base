@@ -137,14 +137,14 @@ describe('createConsoleReporter', () => {
     return { kind: 'server' as const, status: 500, code: 'ERR_BAD_RESPONSE', message: 'درخواست با خطا مواجه شد.', cause, retryable: true };
   };
 
-  it('in production logs only kind/status/code/message, never the cause (may hold tokens)', () => {
+  it('in production excludes HTTP messages and causes that may contain sensitive data', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     createConsoleReporter({ includeCause: false }).report(bearerError(), { source: 'vue', info: 'setup' });
     expect(log).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(log.mock.calls)).not.toContain('secret-token');
     expect(log.mock.calls[0]).toEqual([
       '[app-error]',
-      { source: 'vue', info: 'setup', kind: 'server', status: 500, code: 'ERR_BAD_RESPONSE', message: 'درخواست با خطا مواجه شد.' }
+      { source: 'vue', info: 'setup', kind: 'server', status: 500, code: 'ERR_BAD_RESPONSE' }
     ]);
   });
 

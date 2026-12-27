@@ -1,4 +1,10 @@
 declare module '@tabler/icons-vue' {
+  export const IconFile: DefineComponent;
+  export const IconFileDescription: DefineComponent;
+  export const IconList: DefineComponent;
+  export const IconReport: DefineComponent;
+  export const IconShield: DefineComponent;
+  export const IconWallet: DefineComponent;
   import { DefineComponent } from 'vue';
   export const IconAlertCircle: DefineComponent;
   export const IconSquareRoundedCheckFilled: DefineComponent;

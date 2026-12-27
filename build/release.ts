@@ -10,7 +10,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
-import { validateReleaseEnvironment } from '../src/config/schema';
+import { validateReleaseEnvironment } from '../src/config/schema.ts';
 
 export interface ReleaseInfo {
   readonly version: string;

@@ -1,0 +1,5 @@
+.notification-scrollbar {
+  height: calc(100vh - 300px);
+  max-height: 650px;
+  color: orange;
+}

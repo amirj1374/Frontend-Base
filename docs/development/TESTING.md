@@ -5,7 +5,7 @@
 | Check | Command | CI job |
 |---|---|---|
 | Install (reproducible) | `bun install --frozen-lockfile` | all jobs |
-| Lint | `bun run lint` | `lint:check` |
+| Lint | `bun run lint:check` | `lint` |
 | Format | `bun run format:check` | `lint` job |
 | Typecheck (app + Vite config) | `bun run typecheck` | yes |
 | Unit/component tests | `bun run test` | `test:run` |
@@ -25,6 +25,7 @@ Tests live next to the code (`src/**/*.spec.ts`, Vitest + happy-dom). Key suites
 | HTTP | `src/services/axiosInstance.spec.ts` |
 | Errors | `src/errors/*.spec.ts`, `src/views/pages/maintenance/error/Error401Page.spec.ts` |
 | Forms / validation | `src/forms/*.spec.ts` |
+| Navigation and drawer width | `src/navigation/*.spec.ts` |
 | Loading | `src/loading/blockingLoader.spec.ts`, `src/components/loading/AppBlockingLoader.spec.ts` |
 | Persian-only guard | `src/quality/persianOnly.spec.ts`, `src/messages.spec.ts` |
 
@@ -59,3 +60,12 @@ Start `bun run dev` (Demo auth, no Keycloak). Check:
    `VITE_API_BASE_URL` and `.env.dev`, without the value and without a retry button.
 7. Keycloak (`bun run dev:prelive` or `dev:demo`): the browser is redirected to the Keycloak login
    page; full login requires real credentials.
+8. Navigation with the local UI Kit: open a deep `/dev/navigation/*` entry from the sidebar and
+   check the active path and drawer width. Switch to «منوی بالایی» in the Customizer's «سبک» tab,
+   apply the change and check nested menus with the keyboard. Below the desktop breakpoint, check the
+   temporary drawer. Search with Ctrl/Cmd+K using Persian and Latin keyboard layouts, then pin and
+   revisit a result and check breadcrumbs.
+9. Adaptive Form with the local UI Kit: open `/dev/adaptive-form`, enter sample values and trigger a
+   required-field error. Apply each of the four form layouts and verify values and errors are retained.
+   In step mode, verify an invalid section prevents advancing. Check dependent province/city fields,
+   successful demo submission and reset.

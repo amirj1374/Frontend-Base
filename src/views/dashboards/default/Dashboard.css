@@ -1,0 +1,9 @@
+.equal-height {
+  display: flex;
+  align-items: stretch;
+}
+
+.equal-height > * {
+  flex: 1;
+}
+/* Add any custom styles here */

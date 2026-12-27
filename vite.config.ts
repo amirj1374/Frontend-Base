@@ -2,8 +2,8 @@ import { defineConfig, loadEnv, searchForWorkspaceRoot } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vuetify from 'vite-plugin-vuetify';
 import path from 'node:path';
-import { createReleaseInfo, releaseGuard } from './build/release';
-import { resolveUiKitLink } from './build/uiKitLink';
+import { createReleaseInfo, releaseGuard } from './build/release.ts';
+import { resolveUiKitLink } from './build/uiKitLink.ts';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
