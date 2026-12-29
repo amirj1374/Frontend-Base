@@ -35,7 +35,7 @@ tests (the package entry imports CSS that Node cannot load); see `Error401Page.s
 ## Integration with a new UI Kit build (without publishing)
 
 1. Quick loop: the local link (`UI_KIT_LOCAL_LINK.md`) + `bun run uikit:verify` + browser check.
-2. For a version change, validate UI Kit and run npm pack --ignore-scripts --pack-destination ../Frontend-Base/vendor. Update the exact file reference in package.json and the archive exception in .gitignore. Run bun install, then bun install --frozen-lockfile, bun run uikit:status and bun run validate with the link disabled. Commit the matching archive and lock together. Use a new version for a different artifact. Do not edit node_modules.
+2. Test an unpublished tarball only in a disposable copy. For a released version, verify npm view @amirjalili1374/ui-kit@1.14.0 dist.integrity and run bun add --exact @amirjalili1374/ui-kit@1.14.0 (replace the version for later upgrades). Keep package.json and bun.lock together. Confirm the lock integrity matches npm, then run bun install --frozen-lockfile, bun run uikit:status and bun run validate with the link disabled. Keep archives out of Git.
 
 ## Browser verification (manual checklist)
 

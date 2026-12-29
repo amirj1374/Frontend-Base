@@ -103,6 +103,6 @@ development builds.
 
 ## Release dependency
 
-The checked-in archive pins UI Kit 1.14.0, which provides the navigation and Adaptive Form
+The application pins UI Kit 1.14.0 from npm, which provides the navigation and Adaptive Form
 exports used by the application. The [local UI Kit link](../development/UI_KIT_LOCAL_LINK.md) is available
 for development; CI and release builds use the version pinned in `package.json` and `bun.lock`.

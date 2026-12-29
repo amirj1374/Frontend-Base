@@ -55,4 +55,4 @@ The Vite build checks all emitted JS chunks for multiple physical roots of axios
 
 ## Feature entries
 
-The installed package is the versioned 1.14.0 archive in vendor. Use bun install --frozen-lockfile on a clean checkout. Vite and Vitest in linked mode resolve layout, table, forms, runtime, utils, chat, pdf-viewer, stepper, form-tools, shell.css and feature styles from the same local build. Rebuild before linking and restart Vite after changing exports. Run bun run uikit:verify for local declarations. Release builds always use the installed package.
+The default dependency is @amirjalili1374/ui-kit@1.14.0 from npm. No sibling repository is required. Use bun install --frozen-lockfile on a clean checkout. Vite and Vitest in linked mode resolve layout, table, forms, runtime, utils, chat, pdf-viewer, stepper, form-tools, shell.css and feature styles from the same local build. Rebuild before linking and restart Vite after changing exports. Run bun run uikit:verify for local declarations. Release builds always use the installed package.

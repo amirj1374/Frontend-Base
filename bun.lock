@@ -5,7 +5,7 @@
     "": {
       "name": "jalili-project",
       "dependencies": {
-        "@amirjalili1374/ui-kit": "file:vendor/amirjalili1374-ui-kit-1.14.0.tgz",
+        "@amirjalili1374/ui-kit": "1.14.0",
         "@dsb-norge/vue-keycloak-js": "^3.0.8",
         "@mdi/js": "^7.4.47",
         "@tabler/icons-vue": "^3.49.0",
@@ -48,7 +48,7 @@
     },
   },
   "packages": {
-    "@amirjalili1374/ui-kit": ["@amirjalili1374/ui-kit@vendor/amirjalili1374-ui-kit-1.14.0.tgz", { "dependencies": { "@dsb-norge/vue-keycloak-js": "^3.0.8", "@mdi/js": "^7.4.47", "@tabler/icons-vue": "^3.49.0", "@vueuse/core": "^15.0.0", "axios": "^1.20.0", "highlight.js": "^11.12.0", "jalaali-js": "^2.0.1", "markdown-it": "^15.0.2", "vue3-lottie": "^3.3.1", "vue3-perfect-scrollbar": "^2.0.0", "vue3-persian-datetime-picker": "^1.2.2" }, "optionalDependencies": { "xlsx": "^0.18.5" }, "peerDependencies": { "pinia": "^4.0.3", "vue": "^3.5.43", "vue-router": "^5.3.0", "vuetify": "^4.1.12" }, "optionalPeers": ["vue-router"] }, "sha512-TzgCtKfMhDvCmWLBHseozkfC4wWwl5S2xBh4qX6+QYDTS0fnnksoCqcwR9PJSYLdd29gDOTQOqdZjZej27IxJA=="],
+    "@amirjalili1374/ui-kit": ["@amirjalili1374/ui-kit@1.14.0", "", { "dependencies": { "@dsb-norge/vue-keycloak-js": "^3.0.8", "@mdi/js": "^7.4.47", "@tabler/icons-vue": "^3.49.0", "@vueuse/core": "^15.0.0", "axios": "^1.20.0", "highlight.js": "^11.12.0", "jalaali-js": "^2.0.1", "markdown-it": "^15.0.2", "vue3-lottie": "^3.3.1", "vue3-perfect-scrollbar": "^2.0.0", "vue3-persian-datetime-picker": "^1.2.2" }, "optionalDependencies": { "xlsx": "^0.18.5" }, "peerDependencies": { "pinia": "^4.0.3", "vue": "^3.5.43", "vue-router": "^5.3.0", "vuetify": "^4.1.12" }, "optionalPeers": ["vue-router"] }, "sha512-TzgCtKfMhDvCmWLBHseozkfC4wWwl5S2xBh4qX6+QYDTS0fnnksoCqcwR9PJSYLdd29gDOTQOqdZjZej27IxJA=="],
 
     "@babel/helper-string-parser": ["@babel/helper-string-parser@7.29.7", "", {}, ""],
 

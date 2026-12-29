@@ -10,7 +10,6 @@ dist/
 coverage/
 *.tsbuildinfo
 *.tgz
-!vendor/amirjalili1374-ui-kit-1.14.0.tgz
 stats.html
 
 # Tool caches
