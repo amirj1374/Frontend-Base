@@ -1,4 +1,5 @@
 import { messages } from '@/messages';
+import { PAGE_SIZE } from '@/config/pagination';
 import axiosInstance from '@/services/axiosInstance';
 
 export interface CollateralGroupRow {
@@ -63,7 +64,7 @@ export async function fetchCollateralTypes(signal: AbortSignal) {
   let page = 0;
   let totalPages: number;
   do {
-    const response = await axiosInstance.get<unknown>(collateralListUrl, { params: { page, size: 100 }, signal });
+    const response = await axiosInstance.get<unknown>(collateralListUrl, { params: { page, size: PAGE_SIZE }, signal });
     const result = parseCollateralPage(response.data);
     rows.push(...result.content);
     totalPages = result.page.totalPages;

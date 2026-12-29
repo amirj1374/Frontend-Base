@@ -16,6 +16,30 @@ import { menuIcons } from './menuIcons';
 export const productionNavigation: NavNode[] = [
   { id: 'dashboard', title: messages.navigation.dashboard, icon: menuIcons.dashboard, to: '/', aliases: ['خانه', 'home'], order: 0 },
   {
+    id: 'lending',
+    title: messages.lending.group,
+    icon: menuIcons.payment,
+    order: 2,
+    children: [
+      {
+        id: 'lending.products',
+        title: messages.lending.manage,
+        aliases: [messages.lending.create, messages.lending.edit, messages.lending.view],
+        icon: menuIcons.list,
+        to: '/lending/products',
+        order: 0
+      },
+      {
+        id: 'lending.basic',
+        title: messages.lending.basic,
+        aliases: [messages.lending.basicAlias],
+        icon: menuIcons.information,
+        to: '/lending/facility-basic-info',
+        order: 1
+      }
+    ]
+  },
+  {
     id: 'collateral',
     title: messages.collateral.navigationGroup,
     icon: menuIcons.collateral,

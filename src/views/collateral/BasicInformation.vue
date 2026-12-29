@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { PAGE_SIZE } from '@/config/pagination';
 import { BaseBreadcrumb } from '@amirjalili1374/ui-kit/layout';
 import { AtlasTable, type Header } from '@amirjalili1374/ui-kit/table';
 import '@amirjalili1374/ui-kit/styles/table.css';
@@ -42,7 +43,7 @@ function rowKey(row: Record<string, unknown>) {
     data-mode="server"
     show-pagination
     :auto-fetch="true"
-    :page-size="25"
+    :page-size="PAGE_SIZE"
     :actions="['create']"
     :unique-key="rowKey"
     :height="550"

@@ -1,4 +1,5 @@
 import { createVuetify } from 'vuetify';
+import { scrollDialogField } from './scrollDialogField';
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
 import { icons } from './mdi-icon'; // Import icons from separate file
 
@@ -105,6 +106,9 @@ export default createVuetify({
     // field is validated on submit. Inputs inherit this from their <v-form>.
     VForm: {
       validateOn: 'submit lazy'
+    },
+    VDialog: {
+      contentProps: { onWheelCapture: scrollDialogField }
     },
     VBtn: {},
     VCard: {

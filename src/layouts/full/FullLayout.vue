@@ -14,6 +14,14 @@ import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 const customizer = useCustomizerStore();
 const route = useRoute();
 const display = useDisplay();
+watch(
+  () => route.path,
+  () => {
+    const main = document.querySelector<HTMLElement>('.v-main');
+    if (main) main.scrollTop = 0;
+  },
+  { flush: 'post' }
+);
 // One navigation context for sidebar, header search and breadcrumbs.
 const navigation = provideAppNavigation();
 // Deep routes below a menu entry (e.g. a detail page) may name themselves via route.meta.title.

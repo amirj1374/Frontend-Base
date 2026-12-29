@@ -33,6 +33,7 @@
                   :headers="props.header"
                   :key="props.apiUrl"
                   data-mode="server"
+                  :page-size="PAGE_SIZE"
                   :api-resource="props.apiUrl"
                   :auto-fetch="false"
                   :show-pagination="true"
@@ -62,6 +63,7 @@
 </template>
 
 <script setup lang="ts" generic="TRow extends object = Record<string, unknown>">
+import { PAGE_SIZE } from '@/config/pagination';
 import { shallowRef, ref, computed, watch } from 'vue';
 import { messages } from '@/messages';
 import { useDisplay } from 'vuetify';
@@ -95,8 +97,6 @@ const props = withDefaults(defineProps<Props>(), {
   apiUrl: '',
   disabled: false,
   clearable: true,
-  density: 'comfortable',
-  variant: 'outlined',
   displayField: 'title',
   title: '',
   valueField: '',

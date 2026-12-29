@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { PAGE_SIZE } from '@/config/pagination';
 defineOptions({ name: 'SettingsPage' });
 import { computed, ref } from 'vue';
 import { messages } from '@/messages';
@@ -47,6 +48,7 @@ const headers = computed(() => [
       ref="dataTableRef"
       :headers="headers"
       data-mode="server"
+      :page-size="PAGE_SIZE"
       api-resource="services/postservice/api/post-configuration"
       :auto-fetch="false"
       :show-pagination="true"

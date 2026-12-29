@@ -5,6 +5,9 @@ here; the reusable behavior and UI come from UI Kit (`@amirjalili1374/ui-kit` na
 
 ## Where things live
 
+The lending menu links to `/lending/products` and `/lending/facility-basic-info`. The latter uses the WPF title «مدیریت مطالبات» and search alias «اطلاعات پایه تسهیلات». Both follow the authenticated business layout. No lending-specific action permissions have been supplied. The existing due/overdue report mappings under `/facilities` do not establish product-management permissions. Backend authorization remains necessary.
+
+
 | Concern | Location |
 |---|---|
 | Production menu definitions | `src/navigation/menu.ts` (`productionNavigation`) |
@@ -20,7 +23,7 @@ here; the reusable behavior and UI come from UI Kit (`@amirjalili1374/ui-kit` na
 | DEV-only Adaptive Form showcase | `/dev/adaptive-form` → `views/dev/AdaptiveFormShowcase.vue` (fixture entry «نمایش فرم تطبیقی») |
 
 Pages using UI Kit `BaseBreadcrumb` inherit compact title and list margins from `FullLayout`, keeping the
-page heading and breadcrumb card at a consistent height.
+page heading and breadcrumb card at a consistent height. FullLayout resets the workspace scroll position when the route path changes so the next breadcrumb stays visible below the header.
 When a DataTable action bar follows this card directly, the layout adds spacing above and below the bar.
 
 ## Adding migrated WPF menus

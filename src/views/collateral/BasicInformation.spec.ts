@@ -56,7 +56,7 @@ describe('BasicInformation', () => {
       expect(wrapper.get('tbody').text()).toContain('Sample');
       await alert.get('button').trigger('click');
       await flushPromises();
-      expect(http.get.mock.calls[2][1].params).toEqual({ page: 0, size: 25, sort: 'collateralTypeName,asc' });
+      expect(http.get.mock.calls[2][1].params).toEqual({ page: 0, size: 10, sort: 'collateralTypeName,asc' });
       expect(wrapper.find('.data-table-error').exists()).toBe(false);
     } finally {
       wrapper.unmount();
@@ -94,7 +94,7 @@ describe('BasicInformation', () => {
   it('sends the selected column and direction to the server and clears sorting on the third click', async () => {
     const { wrapper } = await renderPage();
     try {
-      const params = { page: 0, size: 25 };
+      const params = { page: 0, size: 10 };
       expect(http.get.mock.calls[0][1].params).toEqual(params);
       for (const sort of ['collateralTypeCode,asc', 'collateralTypeCode,desc', undefined]) {
         const header = wrapper.findAll('thead th').find((cell) => cell.text().includes(messages.collateral.code));
@@ -112,28 +112,29 @@ describe('BasicInformation', () => {
     }
   });
   it('keeps all choices and reuses them across saving and validation changes', async () => {
-    const rows = Array.from({ length: 31 }, (_, i) => ({
+    const rows = Array.from({ length: 16 }, (_, i) => ({
       collateralTypeId: i,
       collateralTypeName: 'Type ' + i,
       collateralTypeCode: String(i)
     }));
-    const page = { totalElements: 31, totalPages: 2 };
+    const page = { totalElements: 16, totalPages: 2 };
     http.get
-      .mockResolvedValueOnce({ data: { content: rows.slice(0, 25), page } })
-      .mockResolvedValueOnce({ data: { content: rows.slice(25), page } })
-      .mockResolvedValueOnce({ data: { content: rows, page: { totalElements: 31, totalPages: 1 } } });
+      .mockResolvedValueOnce({ data: { content: rows.slice(0, 10), page } })
+      .mockResolvedValueOnce({ data: { content: rows.slice(10), page } })
+      .mockResolvedValueOnce({ data: { content: rows.slice(0, 10), page } })
+      .mockResolvedValueOnce({ data: { content: rows.slice(10), page } });
     const { wrapper } = await renderPage();
-    expect(http.get.mock.calls[0][1].params).toEqual({ page: 0, size: 25 });
-    expect(wrapper.findAll('tbody tr')).toHaveLength(25);
+    expect(http.get.mock.calls[0][1].params).toEqual({ page: 0, size: 10 });
+    expect(wrapper.findAll('tbody tr')).toHaveLength(10);
     wrapper.getComponent({ name: 'VPagination' }).vm.$emit('update:modelValue', 2);
     await flushPromises();
-    await vi.waitFor(() => expect(http.get.mock.calls[1]?.[1].params).toEqual({ page: 1, size: 25 }));
+    await vi.waitFor(() => expect(http.get.mock.calls[1]?.[1].params).toEqual({ page: 1, size: 10 }));
     await flushPromises();
     expect(wrapper.findAll('tbody tr')).toHaveLength(6);
-    expect(wrapper.get('tbody').text()).toContain('Type 30');
+    expect(wrapper.get('tbody').text()).toContain('Type 15');
     const form = await openForm(wrapper);
     const choices = form.getComponent({ name: 'VSelect' }).props('items');
-    expect(choices).toHaveLength(31);
+    expect(choices).toHaveLength(16);
     expect(choices).toContainEqual({ title: 'Type 0', value: 0 });
     let finish!: () => void;
     http.post.mockReturnValueOnce(
@@ -149,7 +150,7 @@ describe('BasicInformation', () => {
     await flushPromises();
     expect(form.props('formError')).toBeTruthy();
     expect(form.getComponent({ name: 'VSelect' }).props('items')).toBe(choices);
-    expect(http.get).toHaveBeenCalledTimes(3);
+    expect(http.get).toHaveBeenCalledTimes(4);
     wrapper.unmount();
   });
   it('ignores a late response and keeps the accepted options when the next response is invalid', async () => {
@@ -184,7 +185,7 @@ describe('BasicInformation', () => {
   });
   it('uses the table toolbar and unwraps the list for both rows and form choices', async () => {
     const { wrapper, table } = await renderPage();
-    expect(http.get).toHaveBeenCalledWith(collateralListUrl, expect.objectContaining({ params: { page: 0, size: 25 } }));
+    expect(http.get).toHaveBeenCalledWith(collateralListUrl, expect.objectContaining({ params: { page: 0, size: 10 } }));
     expect(wrapper.get('tbody').text()).toContain('Sample');
     expect(table.props('formProps')?.types).toEqual([{ title: 'Sample', value: 1 }]);
     const buttons = wrapper.findAll('.action-buttons button');

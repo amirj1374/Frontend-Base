@@ -18,7 +18,7 @@ describe('collateral contracts', () => {
     const next = { ...row, collateralTypeId: 1 };
     http.get.mockResolvedValueOnce({ data: { ...body(row), page } }).mockResolvedValueOnce({ data: { content: [next], page } });
     expect(await fetchCollateralTypes(signal)).toEqual([row, next]);
-    expect(http.get).toHaveBeenNthCalledWith(2, collateralListUrl, { params: { page: 1, size: 100 }, signal });
+    expect(http.get).toHaveBeenNthCalledWith(2, collateralListUrl, { params: { page: 1, size: 10 }, signal });
   });
   it('accepts empty and nullable rows and preserves string codes', () => {
     expect(parseCollateralRows(body())).toEqual([]);

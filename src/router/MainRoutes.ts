@@ -10,6 +10,18 @@ const MainRoutes = {
   component: () => import('@/layouts/full/FullLayout.vue'),
   children: [
     {
+      path: '/lending/products',
+      name: 'LendingProducts',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.lending.manage },
+      component: () => import('@/views/lending/FacilityManagement.vue')
+    },
+    {
+      path: '/lending/facility-basic-info',
+      name: 'LendingFacilityBasicInfo',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.lending.basic },
+      component: () => import('@/views/lending/FacilityBasicInfo.vue')
+    },
+    {
       path: '/collateral/basic-information',
       name: 'CollateralBasicInformation',
       meta: { requiresAuth: true, pageBreadcrumb: true },

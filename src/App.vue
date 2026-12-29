@@ -6,6 +6,7 @@
 
 <script setup lang="ts">
 import { watch } from 'vue';
+import vuetify from '@/plugins/vuetify';
 import { RouterView, useRoute } from 'vue-router';
 import { messages } from '@/messages';
 import { ROUTE_NAMES } from '@/router/names';
@@ -13,6 +14,18 @@ import { useCustomizerStore, useUiKit } from '@amirjalili1374/ui-kit/runtime';
 import AppBlockingLoader from '@/components/loading/AppBlockingLoader.vue';
 
 const customizer = useCustomizerStore();
+// Dialogs reset local defaults. Keep the application defaults in sync with UI Kit.
+watch(
+  () => [customizer.textFieldVariant, customizer.uiDensity] as const,
+  ([variant, density]) => {
+    const defaults = vuetify.defaults.value;
+    if (!defaults) return;
+    for (const component of ['VTextField', 'VSelect', 'VAutocomplete', 'VCombobox', 'VTextarea']) {
+      defaults[component] = { ...defaults[component], variant, density };
+    }
+  },
+  { immediate: true }
+);
 const uiKit = useUiKit();
 const route = useRoute();
 
