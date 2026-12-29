@@ -1,4 +1,4 @@
-import type { NavNode } from '@amirjalili1374/ui-kit';
+import type { NavNode } from '@amirjalili1374/ui-kit/layout';
 import { requiredPermissionFor } from '@/config/pageAccess';
 import { messages } from '@/messages';
 import { menuIcons } from './menuIcons';

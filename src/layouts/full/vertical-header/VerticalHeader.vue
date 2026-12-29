@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { AppCommandPalette, AppHeader, AppNavMenuBar, AppNavSearch, useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { AppCommandPalette, AppHeader, AppNavMenuBar, AppNavSearch } from '@amirjalili1374/ui-kit/layout';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { useCustomerInfoStore } from '@/stores/customerInfo';
 import { useAppNavigation } from '@/navigation/useAppNavigation';
 import { messages } from '@/messages';

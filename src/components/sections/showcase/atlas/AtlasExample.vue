@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import axios from 'axios';
-import { CustomDataTable as AtlasTable, type FormPresentation, type Header } from '@amirjalili1374/ui-kit';
+import { AtlasTable, type Header } from '@amirjalili1374/ui-kit/table';
+import { type FormPresentation } from '@amirjalili1374/ui-kit/forms';
+import '@amirjalili1374/ui-kit/styles/table.css';
 import { messages } from '@/messages';
 import { normalizeDigits } from '@/forms';
 import CreateForm from './CreateForm.vue';

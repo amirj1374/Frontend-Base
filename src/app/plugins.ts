@@ -7,7 +7,7 @@ import { router } from '@/router';
 import { watchRouteAccess } from '@/router/watchRouteAccess';
 import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
 import print from 'vue3-print-nb';
-import { UiKitPlugin } from '@/app/uiKitRuntime';
+import { UiKitPlugin } from '@amirjalili1374/ui-kit/runtime';
 import { UI_VISIBILITY_POLICY } from '@/access/policy';
 import { useAccessStore } from '@/stores/access';
 import { installGlobalErrorHandlers } from '@/errors/globalHandlers';

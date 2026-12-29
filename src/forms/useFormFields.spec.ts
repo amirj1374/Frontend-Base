@@ -1,6 +1,6 @@
 import { ref, nextTick } from 'vue';
 import { expect, it } from 'vitest';
-import { useFormFields } from './useFormFields';
+import { useFormFields } from '@amirjalili1374/ui-kit/form-tools';
 import type { ServerFieldErrors } from './serverErrors';
 
 it('replaces the model without dropping the key, mutating the parent or clearing sibling errors', async () => {

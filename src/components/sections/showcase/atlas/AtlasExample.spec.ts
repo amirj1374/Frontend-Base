@@ -3,13 +3,12 @@ import { createPinia } from 'pinia';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import vuetify from '@/plugins/vuetify';
 import { messages } from '@/messages';
-import { supportsTableForms } from '@/forms/tableCompatibility';
 import AtlasExample from './AtlasExample.vue';
 
 const text = messages.showcase;
 const operations = ['create', 'filter', 'edit', 'view'];
 const mountSample = () => mount(AtlasExample, { global: { plugins: [vuetify, createPinia()] } });
-describe.skipIf(!supportsTableForms)('AtlasTable adaptive sample', () => {
+describe('AtlasTable adaptive sample', () => {
   let wrapper: ReturnType<typeof mountSample>;
   beforeEach(async () => {
     vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { width: 1280, height: 800, offsetLeft: 0, offsetTop: 0 }));

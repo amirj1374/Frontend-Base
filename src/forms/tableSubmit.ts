@@ -1,12 +1,12 @@
 import { normalizeAppError } from '@/errors/appError';
-import { resolveServerValidationErrors, type ServerFieldErrors } from './serverErrors';
+import { resolveServerValidationErrors } from './serverErrors';
+import type { TableSubmitHandler, TableSubmitResult } from '@amirjalili1374/ui-kit/table';
 
-type Action = { action: 'create' | 'edit'; key?: number | string };
-type TableResult = true | 'cancelled' | { formError: string; fieldErrors: ServerFieldErrors };
+type Action = Parameters<TableSubmitHandler>[1];
 
 /** AppForm has already validated the fields. The table owns the lock and the follow-up read. */
 export function tableSubmit(write: (payload: unknown, context: Action) => Promise<boolean>, fields: readonly string[], failure: string) {
-  return async (payload: unknown, context: Action = { action: 'create' }): Promise<TableResult> => {
+  return async (payload: unknown, context: Action = { action: 'create' }): Promise<TableSubmitResult> => {
     try {
       return (await write(payload, context)) === true ? true : { formError: failure, fieldErrors: {} };
     } catch (error) {

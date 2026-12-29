@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Alias } from 'vite';
@@ -9,11 +7,11 @@ import type { Alias } from 'vite';
  *
  * When `ui-kit-link.local.json` (git-ignored) exists, the DEV SERVER resolves
  * `@amirjalili1374/ui-kit` to the local UI Kit repository's built `dist/`
- * instead of the registry package in node_modules. UI Kit's `bun run dev:link`
+ * instead of the installed package in node_modules. UI Kit's `bun run dev:link`
  * rebuilds that `dist/` on every change, and Vite reloads the page.
  *
  * Never applied to `vite build` or in CI, so release artifacts always use the
- * registry version pinned in package.json / bun.lock.
+ * version pinned in package.json / bun.lock.
  * Managed by `bun run uikit:link` / `uikit:unlink` / `uikit:status` (scripts/ui-kit-link.mjs).
  */
 export const UI_KIT_LINK_FILE = 'ui-kit-link.local.json';
@@ -50,9 +48,16 @@ export function resolveUiKitLink({ projectRoot, command, env = process.env }: Re
   const root = path.resolve(projectRoot, configured);
   const entry = path.join(root, 'dist', 'ui-kit.es.js');
   const style = path.join(root, 'dist', 'style.css');
-  if (!existsSync(entry) || !existsSync(style)) {
+  const missing = [
+    entry,
+    style,
+    path.join(root, 'dist', 'shell.css'),
+    path.join(root, 'dist', 'styles', 'table.css'),
+    path.join(root, 'dist', 'runtime.es.js')
+  ].find((file) => !existsSync(file));
+  if (missing) {
     throw new Error(
-      `[ui-kit-link] ${entry} not found. In the UI Kit repository run "bun run dev:link" (or "bun run build:lib"), ` +
+      `[ui-kit-link] ${missing} not found. In the UI Kit repository run "bun run dev:link" (or "bun run build:lib"), ` +
         'or disable the link with "bun run uikit:unlink".'
     );
   }
@@ -67,45 +72,21 @@ export function resolveUiKitLink({ projectRoot, command, env = process.env }: Re
   };
 }
 
-// The installed 1.12.0 predates core.css. Keep the compatibility import at the
-// same position in the Sass entry, and never reach into a sibling repo for releases.
 export function uiKitCssAliases(link: UiKitLink | null): Alias[] {
-  const find = /^@amirjalili1374\/ui-kit\/core\.css$/;
-  if (link) {
-    const dist = path.join(link.root, 'dist');
-    const core = path.join(dist, 'core.css');
-    return [
-      { find, replacement: existsSync(core) ? core : path.join(dist, 'style.css') },
-      { find: /^@amirjalili1374\/ui-kit\/styles\/(chat|pdf-viewer|stepper)\.css$/, replacement: path.join(dist, 'styles', '$1.css') }
-    ];
-  }
-  const resolve = createRequire(import.meta.url).resolve;
-  try {
-    resolve(PACKAGE + '/core.css');
-    return [];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
-    return [{ find, replacement: resolve(PACKAGE + '/dist/style.css') }];
-  }
+  if (!link) return [];
+  const dist = path.join(link.root, 'dist');
+  return [
+    { find: /^@amirjalili1374\/ui-kit\/shell\.css$/, replacement: path.join(dist, 'shell.css') },
+    { find: /^@amirjalili1374\/ui-kit\/styles\/(table|chat|pdf-viewer|stepper)\.css$/, replacement: path.join(dist, 'styles', '$1.css') }
+  ];
 }
 
-// Keep optional feature modules out of the initial graph. Old packages use the
-// typed source fallback at src/app/uiKitRuntime.ts.
 export function uiKitRuntimeAliases(link: UiKitLink | null): Alias[] {
-  const find = /^@\/app\/uiKitRuntime$/;
-  if (link) {
-    const file = path.join(link.root, 'dist', 'runtime.es.js');
-    if (!existsSync(file)) return [];
-    return [
-      { find, replacement: file },
-      { find: /^@amirjalili1374\/ui-kit\/(runtime|chat|pdf-viewer|stepper|utils)$/, replacement: path.join(link.root, 'dist', '$1.es.js') }
-    ];
-  }
-  try {
-    const entry = import.meta.resolve(PACKAGE + '/runtime');
-    return [{ find, replacement: fileURLToPath(entry) }];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
-    return [];
-  }
+  if (!link) return [];
+  return [
+    {
+      find: /^@amirjalili1374\/ui-kit\/(layout|table|forms|runtime|chat|pdf-viewer|stepper|utils|form-tools)$/,
+      replacement: path.join(link.root, 'dist', '$1.es.js')
+    }
+  ];
 }

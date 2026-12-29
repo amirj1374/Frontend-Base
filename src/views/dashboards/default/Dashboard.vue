@@ -58,7 +58,7 @@
 <script setup>
 defineOptions({ name: 'DashboardPage' });
 import { useCustomerInfoStore } from '@/stores/customerInfo';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import DataLabels from '@/components/sections/dashboard/DataLabels.vue';
 import TotalGrowth from '@/components/sections/dashboard/TotalGrowth.vue';
 import TotalIncome from '@/components/sections/dashboard/TotalIncome.vue';

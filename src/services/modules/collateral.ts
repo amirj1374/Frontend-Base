@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { messages } from '@/messages';
 import axiosInstance from '@/services/axiosInstance';
 
@@ -72,32 +71,6 @@ export async function fetchCollateralTypes(signal: AbortSignal) {
   } while (page < totalPages);
   return rows;
 }
-
-export function createCollateralTableClient(onRead?: (status: 'success' | 'error') => void, onPage?: (multiple: boolean) => void) {
-  let generation = 0;
-  return axios.create({
-    async adapter(config) {
-      if (config.method !== 'get' || config.url !== collateralListUrl) throw new Error('Unsupported collateral list request');
-      const request = ++generation;
-      try {
-        const response = await axiosInstance.get<unknown>(collateralListUrl, {
-          params: config.params,
-          ...(config.signal ? { signal: config.signal } : {})
-        });
-        const data = parseCollateralPage(response.data);
-        if (request === generation && !config.signal?.aborted) {
-          onPage?.(data.page.totalPages > 1);
-          onRead?.('success');
-        }
-        return { ...response, data };
-      } catch (error) {
-        if (request === generation && !config.signal?.aborted && !axios.isCancel(error)) onRead?.('error');
-        throw error;
-      }
-    }
-  });
-}
-export const collateralTableClient = createCollateralTableClient();
 
 export async function addCollateralGroup(collateralTypeId: number, collateralGroupTypeId: number): Promise<boolean> {
   if (!validCollateralInput({ collateralTypeId, collateralGroupTypeId })) throw new Error(messages.collateral.invalidData);

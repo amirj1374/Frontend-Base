@@ -1,8 +1,7 @@
-import { createApp, h, nextTick, ref, resolveComponent } from 'vue';
+import { inject, createApp, h, nextTick, ref, resolveComponent } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
-import { UiKitPlugin as runtimePlugin, useUiKit as runtimeContext } from '@/app/uiKitRuntime';
+import { UiKitPlugin as runtimePlugin, useUiKit as runtimeContext } from '@amirjalili1374/ui-kit/runtime';
 import { UiKitPlugin, useUiKit } from '@amirjalili1374/ui-kit';
-import { useTableTransport } from './tableClient';
 import axiosInstance from '@/services/axiosInstance';
 import { registerApplicationPlugins } from './plugins';
 
@@ -15,7 +14,7 @@ vi.mock('vue3-persian-datetime-picker', async (importOriginal) => {
   return importOriginal();
 });
 
-it('uses the app client only within the installed application and retains the registry fallback', () => {
+it('uses the app client only within the installed application', () => {
   const app = createApp({ render: () => null });
   expect(runtimePlugin).toBe(UiKitPlugin);
   expect(runtimeContext).toBe(useUiKit);
@@ -27,10 +26,9 @@ it('uses the app client only within the installed application and retains the re
     expect(app.component('PerfectScrollbar') ?? app.component('perfect-scrollbar')).toBeDefined();
     expect(app.component('BaseApexChart')).toBeDefined();
     expect(app.component('apexchart')).toBe(app.component('BaseApexChart'));
-    const bindings = app.runWithContext(useTableTransport);
-    expect(other.runWithContext(useTableTransport).axiosInstance).toBe(axiosInstance);
-    if ('tableClientKey' in UiKitPlugin) expect(bindings).toEqual({});
-    else expect(bindings.axiosInstance).toBe(axiosInstance);
+    const client = () => inject(UiKitPlugin.tableClientKey, null);
+    expect(app.runWithContext(client)).toBe(axiosInstance);
+    expect(other.runWithContext(client)).toBeNull();
   } finally {
     app.unmount();
   }

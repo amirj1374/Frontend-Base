@@ -1,3 +1,4 @@
+import { routeFieldErrors, type ServerFieldErrors } from '@amirjalili1374/ui-kit/form-tools';
 import { readResponseMessage } from '@/errors/responseMessage';
 import { validationMessages } from './messages';
 
@@ -20,7 +21,7 @@ import { validationMessages } from './messages';
  * ============================================================================
  */
 
-export type ServerFieldErrors = Record<string, string[]>;
+export type { ServerFieldErrors };
 
 export interface ServerValidationErrors {
   /** Messages keyed by field name; bind with `:error-messages`. */
@@ -75,10 +76,9 @@ export function resolveServerValidationErrors(
   extract = extractServerValidationErrors
 ): ServerValidationErrors {
   const { fields, form } = extract(details);
-  const visible = Object.entries(fields).filter(([key]) => !knownFields || knownFields.includes(key));
-  const needsSummary = !visible.length || visible.length !== Object.keys(fields).length;
+  const { fields: visible, needsSummary } = routeFieldErrors(fields, knownFields);
   return {
-    fields: Object.fromEntries(visible),
+    fields: visible,
     form: needsSummary && !form.length ? [readResponseMessage(details) ?? validationMessages.serverRejected] : form
   };
 }

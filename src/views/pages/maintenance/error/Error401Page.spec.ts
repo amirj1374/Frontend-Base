@@ -8,7 +8,7 @@ import type { AppErrorKind } from '@/errors/appError';
 
 // The page only reads `direction` from the UI Kit customizer; the package entry
 // pulls CSS that Node cannot load in unit tests.
-vi.mock('@amirjalili1374/ui-kit', () => ({ useCustomizerStore: () => ({ direction: 'rtl' }) }));
+vi.mock('@amirjalili1374/ui-kit/runtime', () => ({ useCustomizerStore: () => ({ direction: 'rtl' }) }));
 
 const mountPage = (props: { error?: unknown; kind?: AppErrorKind } = {}) =>
   mount(Error401Page, { props, global: { plugins: [createPinia(), createVuetify()] } });

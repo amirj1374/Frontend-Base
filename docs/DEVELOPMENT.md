@@ -29,7 +29,7 @@ Details: [Testing](development/TESTING.md), [Code quality](development/CODE_QUAL
 
 - Infrastructure may improve startup, Router, authentication, authorization, HTTP, configuration, validation, testing, and build reliability.
 - Do not change domain endpoints, DTOs, filters, statuses, permissions, workflows, or page behavior as infrastructure cleanup.
-- Consume `@amirjalili1374/ui-kit` through published package exports. Do not use sibling-source imports or unreleased platform providers.
+- Consume `@amirjalili1374/ui-kit` through the public exports of the pinned package (see [UI Kit](UI_KIT.md)). Do not use sibling-source imports or unreleased platform providers.
 - Preserve the injected application Axios instance at every DataTable integration.
 - Add characterization tests before changing redirects, auth selection, refresh, permission resolution, initializer completion, or fatal-error behavior.
 

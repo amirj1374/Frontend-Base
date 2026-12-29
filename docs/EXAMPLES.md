@@ -79,11 +79,11 @@ git diff --check
 
 در صفحهٔ نمونهٔ کامپوننت‌ها، از انتخابگر «الگوی جدول» نمونه را تغییر دهید. نمونه‌ها از دادهٔ حافظهٔ مرورگر استفاده می‌کنند. کد تعاملی در src/components/sections/showcase/TableExamples.vue و فرم در ExampleEditor.vue است. کلاینت آزمایشی را به صفحهٔ واقعی انتقال ندهید.
 
-برای مثال‌های زیر، headers از نوع Header[]، آدرس listUrl از سرویس صفحه و axiosInstance از @/services/axiosInstance هستند. برای سازگاری با نسخهٔ منتشرشده، مثال‌های زیر ارتفاع و آدرس را کامل می‌دهند. در نسخهٔ محلی DX 2 ارتفاع پیش‌فرض ۴۸۰ پیکسل است و نمایش آرایهٔ محلی به آدرس نیاز ندارد. نام و مجوز عملیات باید از قرارداد واقعی همان صفحه بیایند.
+جدول AtlasTable را از ریشهٔ بسته وارد کنید. headers از نوع Header[] و listUrl آدرس نسبی سرویس صفحه است. کلاینت برنامه در راه‌اندازی ثبت می‌شود. نام و مجوز عملیات باید از قرارداد واقعی صفحه بیایند.
 
 ### نمونهٔ تعاملی جدول اطلس
 
-در مسیر /components از «الگوی جدول» گزینهٔ «جدول اطلس | چهار فرم مستقل» را انتخاب کنید. این گزینه با UI Kit محلی دارای createForm فعال می‌شود. در بستهٔ قدیمی پنج الگوی قبلی در دسترس می‌مانند.
+در مسیر /components از «الگوی جدول» گزینهٔ «جدول اطلس | چهار فرم مستقل» را انتخاب کنید. هر شش الگو در نصب استاندارد در دسترس‌اند.
 
 چیدمان پیوسته، آکاردئونی، زبانه‌ای یا مرحله‌ای را بالای جدول انتخاب کنید. این انتخاب روی تنظیمات پوسته اثری ندارد. هر فرم دو بخش دارد و دکمه‌های پایین با همان چیدمان وسط‌چین AppForm در وثیقه و سایر فرم‌های تطبیقی نمایش داده می‌شوند.
 
@@ -101,7 +101,7 @@ git diff --check
 ### ۱. فقط نمایش
 
 ~~~vue
-<CustomDataTable :headers="headers" :api-resource="listUrl" :axios-instance="axiosInstance"
+<AtlasTable :headers="headers" :api-resource="listUrl"
   :height="480" data-mode="server" :page-size="25" />
 ~~~
 
@@ -110,7 +110,7 @@ git diff --check
 ### ۲. ثبت و ویرایش استاندارد
 
 ~~~vue
-<CustomDataTable :headers="headers" :api-resource="listUrl" :axios-instance="axiosInstance"
+<AtlasTable :headers="headers" :api-resource="listUrl"
   :height="480" data-mode="server" :actions="['create', 'edit']" />
 ~~~
 
@@ -119,38 +119,37 @@ git diff --check
 ### ۳. ظاهر اختصاصی با ثبت استاندارد
 
 ~~~vue
-<CustomDataTable :headers="headers" :api-resource="listUrl" :axios-instance="axiosInstance"
-  :height="480" data-mode="server" :actions="['create', 'edit']" :form-component="Editor" />
+<AtlasTable :headers="headers" :api-resource="listUrl"
+  :height="480" data-mode="server" :actions="['create', 'edit']" :create-form="{ component: Editor }" :edit-form="{ component: Editor }" />
 ~~~
 
 فرم مدل را با modelValue و update:modelValue به جدول بازمی‌گرداند. شناسهٔ ردیف را هنگام تغییر فیلدها حفظ کنید. دکمهٔ ذخیره متعلق به جدول است.
 
 ### ۴. فرم و سرویس اختصاصی
 
-نمونهٔ زیر برای UI Kit جدید است. برای نصب قدیمی به مسیر سازگاری وثیقه مراجعه کنید. در setup صفحه تابع ثبت و تبدیل را یک بار تعریف کنید.
+فرم ایجاد را در setup صفحه یک بار تعریف کنید. منطق نگاشت و گزینه‌های فهرست در useCollateralTable قرار دارد.
 
 ~~~ts
-import { tableSubmit } from '@/forms'
-import { messages } from '@/messages'
-import { parseCollateralRows, saveCollateral, collateralListUrl } from '@/services/modules/collateral'
+import { useCollateralTable } from '@/views/collateral/useCollateralTable'
+import { collateralListUrl } from '@/services/modules/collateral'
 import CollateralGroupForm from '@/components/sections/collateral/CollateralGroupForm.vue'
 
-const submit = tableSubmit(saveCollateral, ['collateralTypeId', 'collateralGroupTypeId'], messages.collateral.saveError)
+const { responseMapper, submitHandler, formProps } = useCollateralTable()
 ~~~
 
 ~~~vue
-<CustomDataTable :headers="headers" :api-resource="collateralListUrl" :axios-instance="axiosInstance"
-  :height="550" data-mode="client" :auto-fetch="true" :page-size="25" :unique-key="rowKey"
-  :response-mapper="parseCollateralRows" :actions="['create']" :form-component="CollateralGroupForm"
-  :form-props="{ types }" :submit-handler="submit" />
+<AtlasTable :headers="headers" :api-resource="collateralListUrl"
+  :height="550" data-mode="server" show-pagination :auto-fetch="true" :page-size="25" :unique-key="rowKey"
+  :response-mapper="responseMapper" :actions="['create']" :create-form="{ component: CollateralGroupForm, size: 'md' }"
+  :form-props="formProps" :submit-handler="submitHandler" />
 ~~~
 
-در این قسمت rowKey کلید ترکیبی و types گزینه‌های یکتای کل فهرست‌اند. نمونهٔ کامل در BasicInformation.vue و useCollateralTable.ts است. برای پاسخ نامعتبر خطا بدهید. خود فرم پس از اعتبارسنجی submit را منتشر می‌کند. پس از تأیید ثبت، جدول فهرست را بازخوانی می‌کند. خطای بازخوانی فقط با GET تکرار می‌شود.
+در این قسمت rowKey کلید ترکیبی است. نمونهٔ کامل در src/views/collateral/BasicInformation.vue قرار دارد.
 
 ### ۵. انتخاب ردیف
 
 ~~~vue
-<CustomDataTable :headers="headers" :api-resource="listUrl" :axios-instance="axiosInstance"
+<AtlasTable :headers="headers" :api-resource="listUrl"
   :height="480" data-mode="server" selectable unique-key="id" @selection-change="onSelectionChange" />
 ~~~
 
@@ -165,11 +164,11 @@ const submit = tableSubmit(saveCollateral, ['collateralTypeId', 'collateralGroup
 پس از ارتقای واقعی بسته یا با اتصال محلی، برای دادهٔ آماده از مثال اول و برای سرویس صفحه‌بندی‌شده از مثال دوم استفاده کنید. در هر صفحه یکی از دو روش کافی است.
 
 ~~~vue
-<CustomDataTable :headers="headers" :items="rows" data-mode="client" />
-<CustomDataTable :headers="headers" :api-resource="listUrl" data-mode="server" />
+<AtlasTable :headers="headers" :items="rows" data-mode="client" />
+<AtlasTable :headers="headers" :api-resource="listUrl" data-mode="server" />
 ~~~
 
-در نسخهٔ جدید کلاینت برنامه هنگام راه‌اندازی ثبت می‌شود. در 1.12.0 برای صفحه‌ای که باید با هر دو نسخه اجرا شود، useTableTransport از @/app/tableClient را در setup صدا بزنید و نتیجه را با v-bind به جدول بدهید. نمونهٔ این روش را در LookupField.vue ببینید. برای نمونه‌های درون‌حافظه‌ای Showcase همچنان کلاینت آزمایشی را صریح بدهید.
+برای نمونه‌های آزمایشی داخل حافظه کلاینت آزمایشی را صریح به جدول بدهید. صفحات عادی از کلاینت برنامه استفاده می‌کنند.
 
 ### آزمون انیمیشن انتخابگر الگو
 

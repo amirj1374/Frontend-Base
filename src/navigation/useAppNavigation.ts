@@ -1,6 +1,13 @@
 import { computed, inject, provide, shallowRef, watch, type ComputedRef, type InjectionKey, type ShallowRef } from 'vue';
 import { useRoute } from 'vue-router';
-import { buildNavIndex, createNavHistory, type NavEntry, type NavHistory, type NavIndex, type NavNode } from '@amirjalili1374/ui-kit';
+import {
+  buildNavIndex,
+  createNavHistory,
+  type NavEntry,
+  type NavHistory,
+  type NavIndex,
+  type NavNode
+} from '@amirjalili1374/ui-kit/layout';
 import { runtimeConfig } from '@/config/runtime';
 import { useAccessStore } from '@/stores/access';
 import { useAuthStore } from '@/stores/auth';

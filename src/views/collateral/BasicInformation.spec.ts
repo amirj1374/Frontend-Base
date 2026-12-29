@@ -4,7 +4,7 @@ import { installTableClient } from '@/app/tableClient';
 import { createPinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createVuetify } from 'vuetify';
-import { CustomDataTable } from '@amirjalili1374/ui-kit';
+import { AtlasTable } from '@amirjalili1374/ui-kit/table';
 import { collateralListUrl } from '@/services/modules/collateral';
 import CollateralGroupForm from '@/components/sections/collateral/CollateralGroupForm.vue';
 import { messages } from '@/messages';
@@ -17,7 +17,7 @@ vi.mock('@/navigation/useAppNavigation', () => ({ useAppNavigation: () => ({ tra
 async function renderPage() {
   const wrapper = mount(BasicInformation, { global: { plugins: [createPinia(), createVuetify(), installTableClient] } });
   await flushPromises();
-  return { wrapper, table: wrapper.getComponent(CustomDataTable) };
+  return { wrapper, table: wrapper.getComponent(AtlasTable) };
 }
 
 beforeEach(() => {
@@ -41,19 +41,51 @@ describe('BasicInformation', () => {
     });
     http.post.mockReset();
   });
+  it('shows the backend sort error in the table body and retries the same sort', async () => {
+    const { wrapper } = await renderPage();
+    try {
+      const message = 'مرتب‌سازی روی این ستون امکان‌پذیر نیست.';
+      http.get.mockRejectedValueOnce({ response: { status: 400, data: { message } } });
+      const header = wrapper.findAll('thead th').find((cell) => cell.text().includes(messages.collateral.type));
+      if (!header) throw new Error('Missing type header');
+      await header.trigger('click');
+      await vi.waitFor(() => expect(wrapper.find('tbody [role="alert"]').exists()).toBe(true));
+      const alert = wrapper.get('tbody [role="alert"]');
+      expect(alert.text()).toContain(message);
+      expect(alert.text()).not.toContain('400');
+      expect(wrapper.get('tbody').text()).toContain('Sample');
+      await alert.get('button').trigger('click');
+      await flushPromises();
+      expect(http.get.mock.calls[2][1].params).toEqual({ page: 0, size: 25, sort: 'collateralTypeName,asc' });
+      expect(wrapper.find('.data-table-error').exists()).toBe(false);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+  it('keeps headers and shows a safe fallback instead of status or empty state on first load', async () => {
+    http.get.mockRejectedValueOnce({ response: { status: 500, data: { message: 'x'.repeat(501) } } });
+    const { wrapper } = await renderPage();
+    try {
+      expect(wrapper.get('thead').text()).toContain(messages.collateral.code);
+      const alert = wrapper.get('tbody [role="alert"]');
+      expect(alert.get('p').text()).toBeTruthy();
+      expect(alert.text()).not.toMatch(/500|xxx/);
+      expect(wrapper.findAll('tbody tr')).toHaveLength(1);
+    } finally {
+      wrapper.unmount();
+    }
+  });
   it('opens one adaptive section and cancels without a write', async () => {
     const { wrapper, table } = await renderPage();
     try {
       const form = await openForm(wrapper);
       expect(form.findAll('form')).toHaveLength(1);
       expect(form.find('[data-section-id="collateral-group"]').exists()).toBe(true);
-      if ('createForm' in table.props()) {
-        expect(table.props()).toMatchObject({ createForm: { size: 'md', title: messages.collateral.createTitle } });
-        expect(form.findAll('.ui-form-actions--center button')).toHaveLength(2);
-        await form.get('.ui-form-actions button').trigger('click');
-        await flushPromises();
-        expect(table.getComponent({ name: 'VDialog' }).props('modelValue')).toBe(false);
-      }
+      expect(table.props()).toMatchObject({ createForm: { size: 'md', title: messages.collateral.createTitle } });
+      expect(form.findAll('.ui-form-actions--center button')).toHaveLength(2);
+      await form.get('.ui-form-actions button').trigger('click');
+      await flushPromises();
+      expect(table.getComponent({ name: 'VDialog' }).props('modelValue')).toBe(false);
       expect(http.post).not.toHaveBeenCalled();
     } finally {
       wrapper.unmount();
@@ -120,6 +152,36 @@ describe('BasicInformation', () => {
     expect(http.get).toHaveBeenCalledTimes(3);
     wrapper.unmount();
   });
+  it('ignores a late response and keeps the accepted options when the next response is invalid', async () => {
+    const { wrapper, table } = await renderPage();
+    try {
+      expect(table.props('axiosInstance')).toBeUndefined();
+      let finish!: (value: unknown) => void;
+      const older = new Promise((resolve) => {
+        finish = resolve;
+      });
+      const result = (title: string) => ({
+        data: {
+          content: [{ collateralTypeId: 0, collateralTypeCode: '001', collateralTypeName: title }],
+          page: { totalElements: 1, totalPages: 1 }
+        }
+      });
+      http.get.mockReturnValueOnce(older).mockResolvedValueOnce(result('Current'));
+      const pending = table.vm.fetchData();
+      await flushPromises();
+      await table.vm.fetchData();
+      finish(result('Late'));
+      await pending;
+      http.get.mockResolvedValueOnce({ data: { content: [], page: { totalPages: -1, totalElements: 0 } } });
+      await table.vm.fetchData();
+      await flushPromises();
+      expect(table.props('formProps')?.types).toEqual([{ title: 'Current', value: 0 }]);
+      expect(wrapper.find('.data-table-error').exists()).toBe(true);
+      expect(http.post).not.toHaveBeenCalled();
+    } finally {
+      wrapper.unmount();
+    }
+  });
   it('uses the table toolbar and unwraps the list for both rows and form choices', async () => {
     const { wrapper, table } = await renderPage();
     expect(http.get).toHaveBeenCalledWith(collateralListUrl, expect.objectContaining({ params: { page: 0, size: 25 } }));
@@ -140,10 +202,9 @@ describe('BasicInformation', () => {
     http.get.mockRejectedValueOnce(new Error('offline'));
     form.vm.$emit('submit', { collateralTypeId: 1, collateralGroupTypeId: 3 });
     await flushPromises();
-    const managed = 'submitHandler' in table.props();
-    expect(wrapper.text()).toContain(managed ? 'تغییرات ثبت شد' : 'ارتباط ثبت شد');
+    expect(wrapper.text()).toContain('تغییرات ثبت شد');
     expect(table.getComponent({ name: 'VDialog' }).props('modelValue')).toBe(false);
-    const retry = managed ? '.data-table-error .ui-state__button' : '[data-test="retry-list"]';
+    const retry = '.data-table-error .ui-state__button';
     await wrapper.get(retry).trigger('click');
     await flushPromises();
     expect(http.post).toHaveBeenCalledTimes(1);

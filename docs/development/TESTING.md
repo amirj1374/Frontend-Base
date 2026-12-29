@@ -35,11 +35,7 @@ tests (the package entry imports CSS that Node cannot load); see `Error401Page.s
 ## Integration with a new UI Kit build (without publishing)
 
 1. Quick loop: the local link (`UI_KIT_LOCAL_LINK.md`) + `bun run uikit:verify` + browser check.
-2. Exact published artifact: in UI-kit `bun run build:lib && npm pack`; copy Frontend-Base (without
-   `node_modules`, `dist`, `.git`) to a temporary folder, `bun install --frozen-lockfile`, extract the
-   tarball into that copy's `node_modules/@amirjalili1374/ui-kit` (a same-version `bun add <tgz>` is
-   served from Bun's cache), then run typecheck, tests, `build:prelive`, `verify:release prelive`.
-   Never do this in the real checkout.
+2. For a version change, validate UI Kit and run npm pack --ignore-scripts --pack-destination ../Frontend-Base/vendor. Update the exact file reference in package.json and the archive exception in .gitignore. Run bun install, then bun install --frozen-lockfile, bun run uikit:status and bun run validate with the link disabled. Commit the matching archive and lock together. Use a new version for a different artifact. Do not edit node_modules.
 
 ## Browser verification (manual checklist)
 
@@ -138,3 +134,33 @@ The normal prelive build still consumes the locked package. Packages exposing `.
 | All CSS assets | 80,475 | 79,507 |
 
 These are separate-file compressed sizes. Page totals include startup, exclude later dynamic imports such as charts, Excel, animated loading, fonts and API responses. They do not measure render time, heap or total page traffic. The startup JS file count grew from eight to ten. Compare both bytes and real browser waterfalls before further chunk splitting. Keep the Vuetify group, which measured better on the two route graphs than removing it in the local trial.
+
+## A1–A9 integration checks
+
+Use bun run validate with the link disabled. Repeat in an isolated copy with the built UI Kit archive installed as the sole UI Kit dependency. Check the resolved form-tools entry, the table client injection identity, server sorting, all-page option loading, zero IDs, duplicate submits, stale reads, invalid page totals and retry after a successful write. Exercise all six table examples and the 16 action/layout combinations in Chrome. Use synthetic data for repeatable comparison and avoid production writes.
+
+Prelive gzip bytes on 2026-12-29. Baseline is 330d6b0 with npm 1.13.0. The archive column uses the unpublished working tree. Rows overlap.
+
+| Metric | Baseline | Updated app with npm | Updated app with archive |
+|---|---:|---:|---:|
+| Startup JS | 288213 | 288178 | 288180 |
+| Initial CSS | 73859 | 73787 | 73787 |
+| Dashboard with layout | 351951 | 351921 | 351989 |
+| Collateral with layout | 353141 | 351985 | 352056 |
+
+The isolated archive build has different release metadata. Treat small byte differences as build variation. No limits were raised.
+
+## Final 1.14.0 integration
+
+Prelive gzip bytes, same application immediately before removing the 1.13.0 workaround versus the pinned 1.14.0 package with the dev link off. Route totals include startup and layout. Never sum them.
+
+| Metric | Before | After |
+|---|---:|---:|
+| Startup JS | 288210 | 288578 |
+| Initial CSS | 73994 | 71719 |
+| Dashboard JS | 352125 | 323455 |
+| Collateral JS | 352192 | 351607 |
+
+Startup JS grew by 368 bytes. Initial JS plus CSS fell by 1,907 bytes. Table CSS now loads on demand and is excluded from initial CSS. Use bun run validate and inspect scripts/perf-check.mjs for budgets and graph checks. Test the production artifact separately from dev-only sample pages.
+
+Verified with the UI Kit v1.14.0 archive from 1cb7ea5. The dev link was off. On synthetic data, exercise 47 records split across 25 and 22 rows and repeat opening and cancelling the create dialog. The Chrome comparison matched five screenshots exactly. The dark Atlas example differed by at most 2 levels per color channel. The demo dashboard endpoints returned 404 without their upstream, so this comparison covers its fallback state only.

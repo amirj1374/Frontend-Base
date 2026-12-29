@@ -2,14 +2,14 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import { useDisplay } from 'vuetify';
-import { AppNavBreadcrumbs } from '@amirjalili1374/ui-kit';
+import { AppNavBreadcrumbs } from '@amirjalili1374/ui-kit/layout';
 import { provideAppNavigation } from '@/navigation/useAppNavigation';
 import { messages } from '@/messages';
 import { dismissErrorToast, errorToast } from '@/errors/errorToast';
 import VerticalSidebarVue from './vertical-sidebar/VerticalSidebar.vue';
 import VerticalHeaderVue from './vertical-header/VerticalHeader.vue';
 import Customizer from './customizer/CustomizerPanel.vue';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 
 const customizer = useCustomizerStore();
 const route = useRoute();

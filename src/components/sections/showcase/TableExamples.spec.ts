@@ -1,7 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils';
 import vuetify from '@/plugins/vuetify';
 import { createPinia } from 'pinia';
-import { CustomDataTable } from '@amirjalili1374/ui-kit';
+import { AtlasTable } from '@amirjalili1374/ui-kit/table';
 import { it, expect, vi } from 'vitest';
 import TableExamples from './TableExamples.vue';
 import ExampleEditor from './ExampleEditor.vue';
@@ -12,7 +12,7 @@ it('switches the five reference patterns and saves a validated sample without ne
   const wrapper = mount(TableExamples, { global: { plugins: [vuetify, createPinia()] } });
   try {
     expect(wrapper.getComponent({ name: 'VSelect' }).props('transition')).toBe('fade-transition');
-    const table = () => wrapper.getComponent(CustomDataTable);
+    const table = () => wrapper.getComponent(AtlasTable);
     async function mode(value: string) {
       wrapper.getComponent({ name: 'VSelect' }).vm.$emit('update:modelValue', value);
       await flushPromises();
@@ -27,9 +27,8 @@ it('switches the five reference patterns and saves a validated sample without ne
     await flushPromises();
     expect(wrapper.text()).toContain('Selected');
     await mode('custom');
-    expect(
-      (table().props() as { createForm?: { component?: unknown } }).createForm?.component ?? table().props('formComponent')
-    ).toBeTruthy();
+    expect(table().props('createForm')?.component).toBe(ExampleEditor);
+    expect(table().props('editForm')?.component).toBe(ExampleEditor);
     expect(table().props('actions')).toEqual(['create', 'edit']);
     await mode('managed');
     await wrapper.get('.action-buttons button').trigger('click');

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
-import { AppNavPanel, useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { AppNavPanel } from '@amirjalili1374/ui-kit/layout';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { useAppNavigation } from '@/navigation/useAppNavigation';
 import { adaptiveSidebarWidth, DESKTOP_SIDEBAR_BREAKPOINT } from '@/navigation/sidebarWidth';
 

@@ -1,6 +1,6 @@
 # HTTP and Application Errors
 
-The consumer Axios singleton is the canonical HTTP transport. It owns API base URL, timeout, authentication headers, coordinated token refresh, and unauthenticated behavior. DX 2 tables receive this instance from the Vue application via UiKitPlugin.tableClientKey. Old packages and isolated mounts receive the explicit axiosInstance prop through useTableTransport. The module-wide Axios configuration is unchanged.
+The application provides its Axios singleton through UiKitPlugin.tableClientKey at startup. It owns base URL, timeouts, authentication, token refresh and error handling. Use a relative API resource and responseMapper for server rows. Supply an explicit axiosInstance only for an isolated fixture or a distinct transport. In component tests register installTableClient. Never mutate the library singleton.
 
 Parallel fetch or Axios wrappers are compatibility or domain-specific paths until migrated. New infrastructure code must use the canonical transport. Domain endpoint strings and response contracts remain unchanged.
 
@@ -93,3 +93,7 @@ App bootstrap calls installTableClient before mounting. Keep endpoint paths rela
 ### Local demo dashboard reads
 
 The dev-only middleware in build/dashboardDev.ts accepts same-origin loopback GETs to call-report-request and consignment-info with a known dashboard period. It forwards no browser credentials, refuses redirects and does not expose upstream error bodies. A missing upstream remains HTTP 404. Timeout, invalid JSON and connection failures return 502. The chart shows a Persian error instead of raw transport text. See [environment setup](../development/ENVIRONMENTS.md) and src/services/dashboardDev.spec.ts. The middleware is separate from application authentication and does not handle any writes.
+
+### Table read errors
+
+AtlasTable uses the application-provided readResponseMessage to validate response.data.message. A rejected or missing message falls back to localized UI Kit text. UI Kit 1.14.0 preserves previous rows and selection, shows a single alert with retry inside the body, and suppresses the empty state while the alert is present. A failed refresh after a successful save retains its separate success warning.

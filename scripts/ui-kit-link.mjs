@@ -4,7 +4,7 @@
  *   bun run uikit:link [path]   enable  (default path: ../UI-kit)
  *   bun run uikit:status        show whether the link is active and dist freshness
  *   bun run uikit:verify        link checks + typecheck Frontend-Base against the local UI Kit types
- *   bun run uikit:unlink        disable (registry package from node_modules is used again)
+ *   bun run uikit:unlink        disable (installed package from node_modules is used again)
  *
  * Writes only git-ignored files: ui-kit-link.local.json and tsconfig.ui-kit-link.local.json.
  * Never touches package.json, bun.lock or node_modules.
@@ -45,7 +45,18 @@ function checkUiKit(uiKit) {
   if (!existsSync(pkgPath)) fail(`${uiKit} is not a UI Kit repository (package.json missing).`);
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
   if (pkg.name !== PACKAGE) fail(`${uiKit} contains "${pkg.name}", expected "${PACKAGE}".`);
-  for (const file of ['dist/ui-kit.es.js', 'dist/style.css', 'dist/index.d.ts']) {
+  for (const file of [
+    'dist/ui-kit.es.js',
+    'dist/style.css',
+    'dist/runtime.es.js',
+    'dist/shell.css',
+    'dist/styles/table.css',
+    'dist/table.es.js',
+    'dist/forms.es.js',
+    'dist/layout.es.js',
+    'dist/form-tools.es.js',
+    'dist/index.d.ts'
+  ]) {
     if (!existsSync(path.join(uiKit, file))) fail(`${file} missing in ${uiKit}. Run "bun run build:lib" or "bun run dev:link" there.`);
   }
   return pkg;
@@ -61,7 +72,7 @@ function writeTsconfig(uiKit) {
         '@/*': ['./src/*'],
         [PACKAGE]: [rel(path.join(uiKit, 'dist/index.d.ts'))],
         ...Object.fromEntries(
-          ['runtime', 'chat', 'pdf-viewer', 'stepper', 'utils']
+          ['layout', 'table', 'forms', 'form-tools', 'runtime', 'chat', 'pdf-viewer', 'stepper', 'utils']
             .filter((name) => existsSync(path.join(uiKit, 'dist', name + '.d.ts')))
             .map((name) => [PACKAGE + '/' + name, [rel(path.join(uiKit, 'dist', name + '.d.ts'))]])
         ),
@@ -76,13 +87,13 @@ function status() {
   const uiKit = readLink();
   const installed = JSON.parse(readFileSync(path.join(root, 'node_modules', PACKAGE, 'package.json'), 'utf8')).version;
   if (!uiKit) {
-    console.log(`UI Kit link: OFF → registry package ${PACKAGE}@${installed} (node_modules)`);
+    console.log(`UI Kit link: OFF → installed package ${PACKAGE}@${installed} (node_modules)`);
     return;
   }
   const pkg = checkUiKit(uiKit);
   const dist = newestMtime(path.join(uiKit, 'dist'));
   const src = newestMtime(path.join(uiKit, 'src'));
-  console.log(`UI Kit link: ON → ${uiKit} (local ${pkg.version}; registry ${installed} stays in package.json/bun.lock)`);
+  console.log(`UI Kit link: ON → ${uiKit} (local ${pkg.version}; installed ${installed} stays in package.json/bun.lock)`);
   console.log(src > dist ? '⚠ dist is older than src: run "bun run dev:link" in UI Kit.' : '✓ dist is up to date with src.');
 }
 
@@ -120,7 +131,7 @@ switch (command) {
   case 'unlink':
     rmSync(LINK_FILE, { force: true });
     rmSync(TSCONFIG_FILE, { force: true });
-    console.log('✓ UI Kit link OFF. Restart "bun run dev"; the registry package in node_modules is used again.');
+    console.log('✓ UI Kit link OFF. Restart "bun run dev"; the installed package in node_modules is used again.');
     break;
   case 'status':
     status();

@@ -3,21 +3,15 @@
 @use './override';
 @use './layout/container';
 @use './layout/sidebar';
-@use './layout/topbar';
 
-@use './components/VButtons';
-@use './components/VCard';
 @use './components/VField';
 @use './components/VInput';
-@use './components/VShadow';
 @use './components/VTextField';
-@use './components/VTabs';
 @use './components/VForm';
 
-@use './pages/dashboards';
-
+// Buttons, cards, shadows, tabs, topbar and dashboard defaults come from shell.css.
 // UI Kit includes the baseline PerfectScrollbar styles before its overrides.
-@import '@amirjalili1374/ui-kit/core.css';
+@import '@amirjalili1374/ui-kit/shell.css';
 
 // The tonal ("flat") surface treatment intentionally lightens generic cards.
 // Keep the dashboard's primary summary card primary, otherwise its white

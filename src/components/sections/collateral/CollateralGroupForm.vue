@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue';
-import { AppForm, FormSection } from '@amirjalili1374/ui-kit';
-import { normalizeDigits, rules, useFormFields } from '@/forms';
+import { AppForm, FormSection } from '@amirjalili1374/ui-kit/forms';
+import { normalizeDigits, min, max, digits, required, useFormFields } from '@/forms';
 import type { ServerFieldErrors } from '@/forms/serverErrors';
 import { messages } from '@/messages';
 
@@ -52,7 +52,7 @@ function save() {
             :items="allTypes ?? types"
             :loading="fetching"
             :label="messages.collateral.type"
-            :rules="[rules.required()]"
+            :rules="[required()]"
             :error-messages="failed ? messages.collateral.loadError : errors.collateralTypeId"
           />
         </v-col>
@@ -63,7 +63,7 @@ function save() {
             :hint="messages.collateral.groupHelp"
             persistent-hint
             inputmode="numeric"
-            :rules="[rules.required(), rules.digits(), rules.min(1), rules.max(Number.MAX_SAFE_INTEGER)]"
+            :rules="[required(), digits(), min(1), max(Number.MAX_SAFE_INTEGER)]"
             :error-messages="errors.collateralGroupTypeId"
           />
         </v-col>

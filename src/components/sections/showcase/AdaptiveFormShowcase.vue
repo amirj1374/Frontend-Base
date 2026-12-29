@@ -5,7 +5,9 @@
  * tabs, steps) comes from the Theme Customizer → «چیدمان فرم‌ها».
  */
 import { computed, reactive, ref, watch } from 'vue';
-import { AppForm, FormSection, MoneyInput, ShamsiDatePicker, useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { AppForm, FormSection } from '@amirjalili1374/ui-kit/forms';
+import { MoneyInput, ShamsiDatePicker } from '@amirjalili1374/ui-kit';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { messages } from '@/messages';
 
 const customizer = useCustomizerStore();

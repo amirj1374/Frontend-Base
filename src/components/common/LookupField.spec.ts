@@ -3,7 +3,7 @@ import { it, expect, vi } from 'vitest';
 import { createVuetify } from 'vuetify';
 import { installTableClient } from '@/app/tableClient';
 import { createPinia } from 'pinia';
-import { CustomDataTable } from '@amirjalili1374/ui-kit';
+import { AtlasTable } from '@amirjalili1374/ui-kit/table';
 import { messages } from '@/messages';
 import LookupField from './LookupField.vue';
 
@@ -21,7 +21,7 @@ it('discards only the pending selection and searches the new resource after swit
   });
   wrapper.vm.openDrawer();
   await flushPromises();
-  const table = wrapper.getComponent(CustomDataTable);
+  const table = wrapper.getComponent(AtlasTable);
   const button = (label: string) => wrapper.findAll('button').find((b) => b.text().trim() === label)!;
   table.vm.$emit('selection-change', [{ id: 2, title: 'Draft' }]);
   await flushPromises();
@@ -37,7 +37,7 @@ it('discards only the pending selection and searches the new resource after swit
   expect(http.get).toHaveBeenCalledTimes(1);
   expect(http.get.mock.calls[0][0]).toBe('/second');
   const zero = { id: 0, title: 'Zero' };
-  wrapper.getComponent(CustomDataTable).vm.$emit('selection-change', [zero]);
+  wrapper.getComponent(AtlasTable).vm.$emit('selection-change', [zero]);
   await flushPromises();
   await button(messages.common.select).trigger('click');
   expect(wrapper.emitted('update:modelValue')).toEqual([[zero]]);
@@ -56,7 +56,7 @@ it('does not commit a cancelled selection and emits null on clear', async () => 
   try {
     wrapper.vm.openDrawer();
     await flushPromises();
-    wrapper.getComponent(CustomDataTable).vm.$emit('selection-change', [{ id: 1, title: 'Draft' }]);
+    wrapper.getComponent(AtlasTable).vm.$emit('selection-change', [{ id: 1, title: 'Draft' }]);
     wrapper.vm.closeDrawer();
     await flushPromises();
     expect(wrapper.emitted('change')).toBeUndefined();

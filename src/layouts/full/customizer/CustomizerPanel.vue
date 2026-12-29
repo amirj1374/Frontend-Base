@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppCustomizer, type CustomizerThemeOption } from '@amirjalili1374/ui-kit';
+import { AppCustomizer, type CustomizerThemeOption } from '@amirjalili1374/ui-kit/layout';
 import { api } from '@/services/api';
 import { ref } from 'vue';
 import { formatMessage, messages } from '@/messages';

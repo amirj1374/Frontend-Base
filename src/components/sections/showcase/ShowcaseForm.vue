@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppForm, FormSection } from '@amirjalili1374/ui-kit';
+import { AppForm, FormSection } from '@amirjalili1374/ui-kit/forms';
 import { messages } from '@/messages';
 </script>
 

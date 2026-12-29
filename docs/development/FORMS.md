@@ -132,15 +132,11 @@ serverRejected fallback. Do not render unknown field names as labels.
 
 `src/forms/useFormValidation.spec.ts` shows how to mount a real `v-form` with `v-text-field`s in Vitest and assert error state (`.v-input--error`), messages, focus and backend mapping. New rules need a case in `src/forms/rules.spec.ts`.
 
-## Async parent-owned forms
-
-Bind loading to AppForm and formSubmitting to the table while handling submit. Guard the handler before its first await even if the controls are disabled. Keep a failed validation inside the editor. After a successful write close the editor and retry only the list read if needed. The collateral page demonstrates both UI Kit generations. Cancellation is separate from network failure.
-
 ## Table-managed submissions
 
-For the new UI Kit use tableSubmit(write, visibleFieldNames, failureMessage) from @/forms as submitHandler. The async write receives unknown input, validates the service DTO and resolves true only on confirmed success. A rejected request is normalized with the existing error layer. Cancellation is silent. Unknown validation fields produce a summary alongside any recognized field errors.
+Use tableSubmit(write, visibleFieldNames, failureMessage) from @/forms as submitHandler. The async write receives unknown input, validates the service DTO and resolves true only on confirmed success. A rejected request is normalized with the existing error layer. Cancellation is silent. Unknown validation fields produce a summary alongside any recognized field errors.
 
-The custom form accepts modelValue, loading, fieldErrors and formError and emits update:modelValue and submit. Keep AppForm validation in the form. Do not add a second useFormValidation submit lock, formOwnsSubmit, a second POST listener or a manual GET. See CollateralGroupForm and useCollateralTable. With the registry version lacking submitHandler, keep the parent-owned flow described above.
+The custom form accepts modelValue, loading, fieldErrors and formError and emits update:modelValue and submit. Keep AppForm validation in the form. Do not add a second useFormValidation submit lock, formOwnsSubmit, a second POST listener or a manual GET. See CollateralGroupForm and useCollateralTable.
 
 The write function can also accept a second argument with action and the captured edit key. Use the key from the context for edit identity, including numeric zero. A direct invocation without a context defaults to create.
 
@@ -181,16 +177,24 @@ Validation and normalization stay in the form. See CollateralGroupForm for Persi
 - در ایجاد و ویرایش، بعد از اعتبارسنجی submit را ارسال کنید. برای ثبت پیش‌فرض مدل را هم به‌روز نگه دارید. در حالت submitHandler همان دادهٔ ارسالی فرم به سرویس می‌رسد.
 - در فرم فیلتر اختصاصی بعد از اعتبارسنجی، apply را با معیارهای جست‌وجو بفرستید. پاک‌سازی با دکمهٔ مستقل انجام می‌شود. بستن دیالوگ نتیجهٔ جست‌وجوی خودکار قبلی را برنمی‌گرداند.
 - فرم مشاهده داده را از modelValue می‌خواند. اشیای تو‌در‌تو را تغییر ندهید.
-- در نسخهٔ محلی دکمه‌های انصراف و ثبت در بخش عملیات AppForm کنار هم قرار می‌گیرند. دکمهٔ تکراری نسازید. نمونه‌های مرجع CollateralGroupForm.vue و ExampleEditor.vue هستند.
+- در فرم دکمه‌های انصراف و ثبت در بخش عملیات AppForm کنار هم قرار می‌گیرند. دکمهٔ تکراری نسازید. نمونه‌های مرجع CollateralGroupForm.vue و ExampleEditor.vue هستند.
 
 ### چیدمان دکمه‌های فرم
 
-در نسخهٔ محلی UI Kit، خود AppForm دکمه‌های پایین فرم را در هر چهار حالت وسط‌چین می‌کند. در حالت مرحله‌ای نشانگر مرحله و دکمه‌های قبلی و بعدی هم در همین گروه قرار می‌گیرند. در صفحات باریک هر ردیف جداگانه وسط‌چین می‌شود. در وثیقه و نمونهٔ اطلس نیازی به کلاس اختصاصی نیست.
+در UI Kit 1.14.0، خود AppForm دکمه‌های پایین فرم را در هر چهار حالت وسط‌چین می‌کند. در حالت مرحله‌ای نشانگر مرحله و دکمه‌های قبلی و بعدی هم در همین گروه قرار می‌گیرند. در صفحات باریک هر ردیف جداگانه وسط‌چین می‌شود. در وثیقه و نمونهٔ اطلس نیازی به کلاس اختصاصی نیست.
 
 در اسلات actions دکمه‌ها را مستقیم قرار دهید. اگر از UiFormActions داخل اسلات استفاده می‌کنید، align="center" بدهید. تنظیمات مستقل UiFormActions بیرون از AppForm تغییر نکرده است. تا زمان ارتقای وابستگی، بیلد مبتنی بر نسخهٔ قفل‌شده ظاهر همان نسخه را دارد.
 
 ### ظاهر حالت‌های فرم تطبیقی
 
-در UI Kit محلی، فرم پیوسته بخش‌ها را در قاب‌های جدا نشان می‌دهد. در آکاردئون، رنگ سربرگ و جهت فلش وضعیت باز و بسته را مشخص می‌کنند. در حالت زبانه‌ای زیر زبانهٔ انتخاب‌شده خط می‌آید. در فرم مرحله‌ای دور مرحلهٔ جاری حلقه می‌بینید و مراحل قبلی علامت تیک دارند. تیک فقط نشان‌دهندهٔ پیشروی در فرم است. شمارندهٔ قرمز نشانهٔ خطاهای اعتبارسنجی است.
+در UI Kit، فرم پیوسته بخش‌ها را در قاب‌های جدا نشان می‌دهد. در آکاردئون، رنگ سربرگ و جهت فلش وضعیت باز و بسته را مشخص می‌کنند. در حالت زبانه‌ای زیر زبانهٔ انتخاب‌شده خط می‌آید. در فرم مرحله‌ای دور مرحلهٔ جاری حلقه می‌بینید و مراحل قبلی علامت تیک دارند. تیک فقط نشان‌دهندهٔ پیشروی در فرم است. شمارندهٔ قرمز نشانهٔ خطاهای اعتبارسنجی است.
 
 برای بررسی به /components و نمونهٔ «جدول اطلس | چهار فرم مستقل» بروید. در /dev/adaptive-form نیز می‌توانید فرم چندبخشی را با تنظیمات پوسته امتحان کنید. نیازی به بازنویسی استایل‌ها در صفحات نیست. فرم تک‌بخشی وثیقه عنوان و قاب تکراری ندارد.
+
+## ابزارهای مشترک فرم
+
+در صفحات از `@/forms` استفاده کنید. توابع required، min، max و digits جداگانه قابل وارد کردن هستند. برای کد موجود شیء rules همچنان کار می‌کند. قانون کد ملی از کلاس عمومی کیت استفاده می‌کند و متن خطا در برنامه می‌ماند.
+
+useFormFields با تغییر هر فیلد یک مدل جدید می‌سازد، شناسه و مقادیر فیلدهای دیگر را حفظ می‌کند و فقط خطای فیلد ویرایش‌شده را پاک می‌کند. routeFieldErrors فیلدهای مجاز را جدا می‌کند. برنامه پاسخ سرویس، پیام کلی و لغو درخواست را به قرارداد TableSubmitResult تبدیل می‌کند. فهرست کلیدهای مجاز را به tableSubmit بدهید تا مسیرهای فنی در رابط نمایش داده نشوند.
+
+در فرم صفحه، useFormFields را از @/forms بگیرید. پیاده‌سازی مستقیماً از ورودی form-tools کیت می‌آید. متن خطا و نگاشت قرارداد سرویس در فرانت باقی می‌ماند.

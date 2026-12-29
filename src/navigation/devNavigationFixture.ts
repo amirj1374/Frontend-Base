@@ -1,4 +1,4 @@
-import type { NavNode } from '@amirjalili1374/ui-kit';
+import type { NavNode } from '@amirjalili1374/ui-kit/layout';
 
 /**
  * DEVELOPMENT-ONLY navigation fixture (stress test for the sidebar, palette and breadcrumbs).

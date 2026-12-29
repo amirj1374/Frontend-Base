@@ -9,7 +9,7 @@ import { watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import { messages } from '@/messages';
 import { ROUTE_NAMES } from '@/router/names';
-import { useCustomizerStore, useUiKit } from '@/app/uiKitRuntime';
+import { useCustomizerStore, useUiKit } from '@amirjalili1374/ui-kit/runtime';
 import AppBlockingLoader from '@/components/loading/AppBlockingLoader.vue';
 
 const customizer = useCustomizerStore();

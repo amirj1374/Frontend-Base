@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppForm, type FormPresentation } from '@amirjalili1374/ui-kit';
+import { AppForm, type FormPresentation } from '@amirjalili1374/ui-kit/forms';
 import { messages } from '@/messages';
 import RecordFields from './RecordFields.vue';
 const text = messages.showcase;

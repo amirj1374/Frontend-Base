@@ -87,7 +87,7 @@
 <script setup lang="ts">
 import vuetify from '@/plugins/vuetify';
 import { RouterLink } from 'vue-router';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { computed } from 'vue';
 
 const currentTheme = useCustomizerStore();

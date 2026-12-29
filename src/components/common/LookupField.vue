@@ -37,7 +37,6 @@
                   :auto-fetch="false"
                   :show-pagination="true"
                   :height="tableHeight"
-                  v-bind="transport"
                   inlineFilter
                   :uniqueKey="props.uniqueKey"
                   selectable
@@ -67,10 +66,8 @@ import { shallowRef, ref, computed, watch } from 'vue';
 import { messages } from '@/messages';
 import { useDisplay } from 'vuetify';
 import { icons } from '@/plugins/mdi-icon';
-import { CustomDataTable as AtlasTable, type Header } from '@amirjalili1374/ui-kit';
-import { useTableTransport } from '@/app/tableClient';
-
-const transport = useTableTransport();
+import { AtlasTable, type Header } from '@amirjalili1374/ui-kit/table';
+import '@amirjalili1374/ui-kit/styles/table.css';
 
 // The lookup table renders these as column headers, so they follow UI Kit's
 // `Header` contract (title + key) plus the lookup-specific `searchable` flag.

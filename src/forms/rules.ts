@@ -1,5 +1,7 @@
-import { NationalCodeValidator } from '@/utils/NationalCodeValidator';
+import { NationalCodeValidator } from '@amirjalili1374/ui-kit/utils';
+import { normalizeDigits, isEmptyValue } from '@amirjalili1374/ui-kit/form-tools';
 import { formatValidationMessage, type ValidationMessageKey } from './messages';
+export { normalizeDigits, isEmptyValue };
 
 /**
  * Field validation rules in Vuetify's native format.
@@ -21,76 +23,62 @@ export type FieldRule<T = unknown> = (value: T) => RuleResult;
 
 const message = (key: ValidationMessageKey, params: Record<string, string | number> = {}): string => formatValidationMessage(key, params);
 
-/** Converts Persian (۰-۹) and Arabic-Indic (٠-٩) digits to ASCII digits. */
-export function normalizeDigits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
-}
-
-/** Empty means: null, undefined, whitespace-only string, or empty array. */
-export function isEmptyValue(value: unknown): boolean {
-  if (value === null || value === undefined) return true;
-  if (typeof value === 'string') return value.trim() === '';
-  if (Array.isArray(value)) return value.length === 0;
-  return false;
-}
-
 const text = (value: unknown): string => normalizeDigits(String(value).trim());
 
 const toNumber = (value: unknown): number => (typeof value === 'number' ? value : Number(text(value).replace(/,/g, '')));
 
-export const rules = {
-  /** The field must have a value. `0` and `false` count as values. */
-  required: (): FieldRule => (value) => !isEmptyValue(value) || message('required'),
+/** The field must have a value. `0` and `false` count as values. */
+export const required = (): FieldRule => (value) => !isEmptyValue(value) || message('required');
 
-  minLength:
-    (min: number): FieldRule =>
-    (value) =>
-      isEmptyValue(value) || text(value).length >= min || message('minLength', { min }),
+export const minLength =
+  (min: number): FieldRule =>
+  (value) =>
+    isEmptyValue(value) || text(value).length >= min || message('minLength', { min });
 
-  maxLength:
-    (max: number): FieldRule =>
-    (value) =>
-      isEmptyValue(value) || text(value).length <= max || message('maxLength', { max }),
+export const maxLength =
+  (max: number): FieldRule =>
+  (value) =>
+    isEmptyValue(value) || text(value).length <= max || message('maxLength', { max });
 
-  /** Exact number of characters (e.g. fixed-length codes). */
-  length:
-    (length: number): FieldRule =>
-    (value) =>
-      isEmptyValue(value) || text(value).length === length || message('length', { length }),
+/** Exact number of characters (e.g. fixed-length codes). */
+export const length =
+  (length: number): FieldRule =>
+  (value) =>
+    isEmptyValue(value) || text(value).length === length || message('length', { length });
 
-  /** Digits only (Persian digits accepted). */
-  digits: (): FieldRule => (value) => isEmptyValue(value) || /^\d+$/.test(text(value)) || message('digits'),
+/** Digits only (Persian digits accepted). */
+export const digits = (): FieldRule => (value) => isEmptyValue(value) || /^\d+$/.test(text(value)) || message('digits');
 
-  /** A finite number, optionally with thousands separators. */
-  numeric: (): FieldRule => (value) => isEmptyValue(value) || Number.isFinite(toNumber(value)) || message('numeric'),
+/** A finite number, optionally with thousands separators. */
+export const numeric = (): FieldRule => (value) => isEmptyValue(value) || Number.isFinite(toNumber(value)) || message('numeric');
 
-  min:
-    (min: number): FieldRule =>
-    (value) =>
-      isEmptyValue(value) || (Number.isFinite(toNumber(value)) && toNumber(value) >= min) || message('min', { min }),
+export const min =
+  (min: number): FieldRule =>
+  (value) =>
+    isEmptyValue(value) || (Number.isFinite(toNumber(value)) && toNumber(value) >= min) || message('min', { min });
 
-  max:
-    (max: number): FieldRule =>
-    (value) =>
-      isEmptyValue(value) || (Number.isFinite(toNumber(value)) && toNumber(value) <= max) || message('max', { max }),
+export const max =
+  (max: number): FieldRule =>
+  (value) =>
+    isEmptyValue(value) || (Number.isFinite(toNumber(value)) && toNumber(value) <= max) || message('max', { max });
 
-  /** Simple e-mail shape check; the backend remains authoritative. */
-  email: (): FieldRule => (value) => isEmptyValue(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim()) || message('email'),
+/** Simple e-mail shape check; the backend remains authoritative. */
+export const email = (): FieldRule => (value) =>
+  isEmptyValue(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim()) || message('email');
 
-  /**
-   * Custom pattern. `messageKey` is a key in ./messages.ts; add a dedicated key
-   * instead of reusing a misleading one.
-   */
-  pattern:
-    (pattern: RegExp, messageKey: ValidationMessageKey = 'pattern'): FieldRule =>
-    (value) =>
-      isEmptyValue(value) || pattern.test(text(value)) || message(messageKey),
+/**
+ * Custom pattern. `messageKey` is a key in ./messages.ts; add a dedicated key
+ * instead of reusing a misleading one.
+ */
+export const pattern =
+  (pattern: RegExp, messageKey: ValidationMessageKey = 'pattern'): FieldRule =>
+  (value) =>
+    isEmptyValue(value) || pattern.test(text(value)) || message(messageKey);
 
-  /** Iranian national code: 10 digits with checksum (Real) or 11 digits (Legal). */
-  nationalCode:
-    (customerType: 'Real' | 'Legal' = 'Real'): FieldRule =>
-    (value) =>
-      isEmptyValue(value) || NationalCodeValidator.isValid(text(value), customerType) || message('nationalCode')
-};
+/** Iranian national code: 10 digits with checksum (Real) or 11 digits (Legal). */
+export const nationalCode =
+  (customerType: 'Real' | 'Legal' = 'Real'): FieldRule =>
+  (value) =>
+    isEmptyValue(value) || NationalCodeValidator.isValid(text(value), customerType) || message('nationalCode');
+
+export const rules = { required, minLength, maxLength, length, digits, numeric, min, max, email, pattern, nationalCode };

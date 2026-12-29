@@ -50,7 +50,7 @@
 import { computed } from 'vue';
 import { IconAlertCircle } from '@tabler/icons-vue';
 import { messages } from '@/messages';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { describeFatalError } from '@/errors/fatalErrorContent';
 import type { AppErrorKind } from '@/errors/appError';
 

@@ -1,13 +1,6 @@
 import axios from 'axios';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-  addCollateralGroup,
-  createCollateralTableClient,
-  collateralListUrl,
-  parseCollateralPage,
-  parseCollateralRows,
-  fetchCollateralTypes
-} from './collateral';
+import { addCollateralGroup, collateralListUrl, parseCollateralPage, parseCollateralRows, fetchCollateralTypes } from './collateral';
 import { showErrorToast, errorToast } from '@/errors/errorToast';
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/services/axiosInstance', () => ({ default: http }));
@@ -58,7 +51,6 @@ describe('collateral contracts', () => {
     await expect(addCollateralGroup(0, 1)).rejects.toThrow();
   });
   it('forwards cancellation without a read failure or network toast', async () => {
-    const read = vi.fn();
     const controller = new AbortController();
     http.get.mockImplementationOnce(async (_url, config) => {
       expect(config.signal).toBe(controller.signal);
@@ -66,9 +58,8 @@ describe('collateral contracts', () => {
       throw new axios.CanceledError();
     });
     const previous = errorToast.sequence.value;
-    const result = await createCollateralTableClient(read).get(collateralListUrl, { signal: controller.signal }).catch(showErrorToast);
+    const result = await fetchCollateralTypes(controller.signal).catch(showErrorToast);
     expect(result).toMatchObject({ kind: 'cancelled', retryable: false });
-    expect(read).not.toHaveBeenCalled();
     expect(errorToast.sequence.value).toBe(previous);
   });
 });

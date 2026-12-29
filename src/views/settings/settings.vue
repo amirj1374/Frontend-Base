@@ -2,10 +2,10 @@
 defineOptions({ name: 'SettingsPage' });
 import { computed, ref } from 'vue';
 import { messages } from '@/messages';
-import { BaseBreadcrumb, CustomDataTable as AtlasTable } from '@amirjalili1374/ui-kit';
+import { BaseBreadcrumb } from '@amirjalili1374/ui-kit/layout';
+import { AtlasTable } from '@amirjalili1374/ui-kit/table';
+import '@amirjalili1374/ui-kit/styles/table.css';
 import Settings from '@/components/sections/settings/settings.vue';
-import { useTableTransport } from '@/app/tableClient';
-const transport = useTableTransport();
 
 const page = computed(() => ({ title: messages.settings.title }));
 const error = ref<string | null>(null);
@@ -54,7 +54,6 @@ const headers = computed(() => [
       :filter-component="Settings"
       :actions="['filter']"
       :global-fetch="true"
-      v-bind="transport"
     />
   </div>
   <v-snackbar v-model="showError" color="error" timeout="5500">

@@ -42,9 +42,9 @@ Business preload implementations and data contracts remain business-owned and ar
 
 registerApplicationPlugins registers Vue3PersianDatetimePicker under its existing global name. Vue loads the picker at first render. Keep the import dynamic like the chart wrapper. The print directive still installs synchronously. The release performance check expects the picker in a separate chunk.
 
-The local UI Kit remembers an early calendar icon click while the chunk loads. The older registry implementation can require another click on a cold connection. Test both initial load and reuse with src/app/plugins.spec.ts and the asynchronous icon cases with the UI Kit ShamsiDatePicker tests.
+UI Kit remembers an early calendar icon click while the chunk loads. Test both initial load and reuse with src/app/plugins.spec.ts and the asynchronous icon cases with the UI Kit ShamsiDatePicker tests.
 
-registerApplicationPlugins calls installTableClient for the current app before router installation. This leaves other Vue applications and the global Axios fallback untouched. The registry fallback is documented in [HTTP and errors](HTTP_AND_ERRORS.md#table-transport).
+registerApplicationPlugins calls installTableClient for the current app before router installation. This leaves other Vue applications and the global Axios fallback untouched. The transport is documented in [HTTP and errors](HTTP_AND_ERRORS.md#table-transport).
 
 ## Vuetify registration
 
@@ -52,4 +52,4 @@ The application and test Vite configurations import statically referenced Vuetif
 
 ## UI Kit runtime
 
-App.vue, plugin installation and table client injection share the small surface at `@/app/uiKitRuntime`. Vite resolves it to the package runtime entry when available. The file itself re-exports from the root for older packages and supplies the compatible TypeScript surface. Keep components and optional renderers out of this module. Components continue using the same UI Kit context, Pinia store and table client key.
+App.vue, plugin installation and table client injection import from `@amirjalili1374/ui-kit/runtime`. The app and library share one plugin context and one table injection key. The startup path avoids the component barrel. The identity test lives in src/app/plugins.spec.ts.

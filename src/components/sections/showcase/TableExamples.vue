@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, defineAsyncComponent } from 'vue';
 import axios from 'axios';
-import { CustomDataTable as AtlasTable, type Header } from '@amirjalili1374/ui-kit';
+import { AtlasTable, type Header } from '@amirjalili1374/ui-kit/table';
+import '@amirjalili1374/ui-kit/styles/table.css';
 import { messages } from '@/messages';
-import { supportsTableForms, tableEditors, useCreateBindings } from '@/forms/tableCompatibility';
 import { tableSubmit } from '@/forms';
 import ExampleEditor from './ExampleEditor.vue';
 
@@ -15,10 +15,9 @@ const modes = [
   { title: text.customEditor, value: 'custom' },
   { title: text.managedEditor, value: 'managed' },
   { title: text.lookup, value: 'lookup' },
-  ...(supportsTableForms ? [{ title: text.atlas.name, value: 'atlas' }] : [])
+  { title: text.atlas.name, value: 'atlas' }
 ];
 const mode = ref('standard');
-const table = ref<InstanceType<typeof AtlasTable> | null>(null);
 const selected = ref('');
 const headers: Header[] = [
   { title: text.tableName, key: 'title' },
@@ -54,11 +53,11 @@ const submitHandler = tableSubmit(
   text.sampleSaveFailed
 );
 
-const managed = useCreateBindings(table, { submitHandler, formProps: () => ({ independent: true }) });
+const customForm = { component: ExampleEditor, size: 'md' as const };
 const editor = computed(() => {
-  if (mode.value === 'custom') return tableEditors(ExampleEditor, undefined, true);
-  if (mode.value === 'managed') return { ...tableEditors(ExampleEditor), ...managed.bindings.value };
-  return supportsTableForms ? { createForm: { size: 'md' as const }, editForm: { size: 'md' as const } } : {};
+  if (mode.value === 'custom') return { createForm: customForm, editForm: customForm };
+  if (mode.value === 'managed') return { createForm: customForm, submitHandler, formProps: { independent: true } };
+  return { createForm: { size: 'md' as const }, editForm: { size: 'md' as const } };
 });
 function select(items: Record<string, unknown>[]) {
   selected.value = String(items[0]?.title ?? '');
@@ -72,7 +71,6 @@ function select(items: Record<string, unknown>[]) {
   <AtlasTable
     v-else
     :key="mode"
-    ref="table"
     :api-resource="endpoint"
     :headers="headers"
     :items="rows"

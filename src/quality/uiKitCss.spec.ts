@@ -11,21 +11,16 @@ describe('linked CSS selection', () => {
     const link = { root, aliases: [] };
     try {
       mkdirSync(dist);
-      writeFileSync(path.join(dist, 'style.css'), '.legacy{}');
-      expect(uiKitCssAliases(link)[0].replacement).toBe(path.join(dist, 'style.css'));
-      writeFileSync(path.join(dist, 'core.css'), '.core{}');
-      expect(uiKitRuntimeAliases(link)).toEqual([]);
-      const runtime = path.join(dist, 'runtime.es.js');
-      writeFileSync(runtime, 'export {}');
-      const [startup, feature] = uiKitRuntimeAliases(link);
-      expect(startup.replacement).toBe(runtime);
-      for (const name of ['chat', 'stepper', 'pdf-viewer', 'runtime', 'utils']) {
+      writeFileSync(path.join(dist, 'shell.css'), '.core{}');
+      expect(uiKitRuntimeAliases(link)).toHaveLength(1);
+      const [feature] = uiKitRuntimeAliases(link);
+      for (const name of ['table', 'layout', 'forms', 'form-tools', 'chat', 'stepper', 'pdf-viewer', 'runtime', 'utils']) {
         expect(('@amirjalili1374/ui-kit/' + name).replace(feature.find, feature.replacement)).toBe(path.join(dist, name + '.es.js'));
       }
       const [base, optional] = uiKitCssAliases(link);
-      expect(base.replacement).toBe(path.join(dist, 'core.css'));
-      expect('@amirjalili1374/ui-kit/core.css'.replace(base.find, base.replacement)).toBe(base.replacement);
-      for (const name of ['chat', 'stepper', 'pdf-viewer']) {
+      expect(base.replacement).toBe(path.join(dist, 'shell.css'));
+      expect('@amirjalili1374/ui-kit/shell.css'.replace(base.find, base.replacement)).toBe(base.replacement);
+      for (const name of ['table', 'chat', 'stepper', 'pdf-viewer']) {
         const file = 'styles/' + name + '.css';
         expect(('@amirjalili1374/ui-kit/' + file).replace(optional.find, optional.replacement)).toBe(path.join(dist, file));
       }

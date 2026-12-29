@@ -4,7 +4,7 @@ This document describes the infrastructure boundary of `vosool-frontend`. Busine
 
 ## Ownership
 
-The application owns Vue, Router, Pinia, Vuetify, authentication, authorization policy, runtime configuration, and its Axios transport. `@amirjalili1374/ui-kit` supplies reusable presentation components. Consume it through package-root exports and its documented CSS export; never import sibling repository source.
+The application owns Vue, Router, Pinia, Vuetify, authentication, authorization policy, runtime configuration, and its Axios transport. `@amirjalili1374/ui-kit` supplies reusable presentation components. Consume it through documented feature entries and their CSS exports. Avoid sibling source imports.
 
 ```mermaid
 flowchart TD

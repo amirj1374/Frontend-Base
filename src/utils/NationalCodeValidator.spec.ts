@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { NationalCodeValidator } from './NationalCodeValidator';
+import { NationalCodeValidator } from '@amirjalili1374/ui-kit/utils';
 
 describe('NationalCodeValidator', () => {
   it('accepts valid real (10-digit) codes', () => {

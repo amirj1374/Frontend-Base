@@ -5,7 +5,7 @@
 </template>
 <script setup lang="ts">
 import { RouterView } from 'vue-router';
-import { useCustomizerStore } from '@amirjalili1374/ui-kit';
+import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 
 const customizer = useCustomizerStore();
 </script>

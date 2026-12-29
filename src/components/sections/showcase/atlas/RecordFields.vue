@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { FormSection } from '@amirjalili1374/ui-kit';
+import { FormSection } from '@amirjalili1374/ui-kit/forms';
 import { messages } from '@/messages';
-import { rules, useFormFields } from '@/forms';
+import { max, digits, required, useFormFields } from '@/forms';
 const text = messages.showcase;
 const model = defineModel<{ id?: number; title?: string; description?: string; amount?: string | number; status?: string }>({
   required: true
@@ -14,7 +14,7 @@ const title = field('title'),
 </script>
 <template>
   <FormSection id="info" :title="text.atlas.info">
-    <v-text-field v-model="title" :label="text.tableName" :rules="[rules.required()]" />
+    <v-text-field v-model="title" :label="text.tableName" :rules="[required()]" />
     <v-text-field v-model="description" :label="text.atlas.description" />
   </FormSection>
   <FormSection id="details" :title="text.atlas.details">
@@ -22,8 +22,8 @@ const title = field('title'),
       v-model="amount"
       :label="text.tableAmount"
       inputmode="numeric"
-      :rules="[rules.required(), rules.digits(), rules.max(Number.MAX_SAFE_INTEGER)]"
+      :rules="[required(), digits(), max(Number.MAX_SAFE_INTEGER)]"
     />
-    <v-select v-model="status" :items="[text.active, text.inactive]" :label="text.status" :rules="[rules.required()]" />
+    <v-select v-model="status" :items="[text.active, text.inactive]" :label="text.status" :rules="[required()]" />
   </FormSection>
 </template>
