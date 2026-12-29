@@ -40,11 +40,12 @@
     "uikit:unlink": "bun scripts/ui-kit-link.mjs unlink",
     "uikit:status": "bun scripts/ui-kit-link.mjs status",
     "uikit:verify": "bun scripts/ui-kit-link.mjs verify",
-    "validate": "bun run lint:check && bun run format:check && bun run typecheck && bun run test:coverage && bun run build && bun run verify:release prelive",
+    "perf:check": "bun scripts/perf-check.mjs",
+    "validate": "bun run lint:check && bun run format:check && bun run typecheck && bun run test:coverage && bun run build && bun run verify:release prelive && bun run perf:check",
     "clean": "rimraf dist node_modules/.vite"
   },
   "dependencies": {
-    "@amirjalili1374/ui-kit": "1.12.0",
+    "@amirjalili1374/ui-kit": "1.13.0",
     "@dsb-norge/vue-keycloak-js": "^3.0.8",
     "@mdi/js": "^7.4.47",
     "@tabler/icons-vue": "^3.49.0",

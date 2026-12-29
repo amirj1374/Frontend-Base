@@ -1,68 +1,59 @@
 ﻿<script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { AppForm, FormSection } from '@amirjalili1374/ui-kit';
-import { normalizeDigits, rules, useFormValidation } from '@/forms';
+import { normalizeDigits, rules, useFormFields } from '@/forms';
 import type { ServerFieldErrors } from '@/forms/serverErrors';
 import { messages } from '@/messages';
-import type { CollateralGroupRow } from '@/services/modules/collateral';
 
 const props = defineProps<{
-  modelValue: Record<string, unknown>;
-  rows: CollateralGroupRow[];
+  types: { title: string; value: number }[];
+  loadTypes?: (signal: AbortSignal) => Promise<{ title: string; value: number }[]>;
   loading: boolean;
   fieldErrors: ServerFieldErrors;
   formError: string;
 }>();
+const allTypes = ref<typeof props.types>();
+const fetching = ref(false);
+const failed = ref(false);
+const controller = new AbortController();
+onBeforeUnmount(() => controller.abort());
+onMounted(async () => {
+  if (!props.loadTypes) return;
+  fetching.value = true;
+  try {
+    allTypes.value = await props.loadTypes(controller.signal);
+  } catch {
+    failed.value = !controller.signal.aborted;
+  } finally {
+    fetching.value = false;
+  }
+});
 const emit = defineEmits<{
-  'update:modelValue': [value: Record<string, unknown>];
   submit: [value: { collateralTypeId: number; collateralGroupTypeId: number }];
 }>();
-const { formRef, submit } = useFormValidation();
-const cleared = ref<string[]>([]);
-watch(
-  () => props.fieldErrors,
-  () => {
-    cleared.value = [];
-  }
-);
-const errorsFor = (field: string) => (cleared.value.includes(field) ? [] : (props.fieldErrors[field] ?? []));
-const clearServerError = (field: string) => {
-  cleared.value = [...cleared.value, field];
-};
-const types = computed(() =>
-  [...new Map(props.rows.filter((row) => row.collateralTypeId != null).map((row) => [row.collateralTypeId, row])).values()].map((row) => ({
-    title: row.collateralTypeName,
-    value: row.collateralTypeId
-  }))
-);
-const typeId = computed({
-  get: () => props.modelValue.collateralTypeId as number | null | undefined,
-  set: (value) => emit('update:modelValue', { ...props.modelValue, collateralTypeId: value })
-});
-const groupId = computed({
-  get: () => props.modelValue.collateralGroupTypeId as string | null | undefined,
-  set: (value) => emit('update:modelValue', { ...props.modelValue, collateralGroupTypeId: value })
-});
-async function save() {
-  await submit(() =>
-    emit('submit', { collateralTypeId: typeId.value!, collateralGroupTypeId: Number(normalizeDigits(groupId.value ?? '')) })
-  );
+const model = defineModel<{ collateralTypeId?: number | null; collateralGroupTypeId?: string | null }>({ required: true });
+const { field, errors } = useFormFields(model, () => props.fieldErrors);
+const typeId = field('collateralTypeId');
+const groupId = field('collateralGroupTypeId');
+function save() {
+  if (props.loading || typeId.value == null) return;
+  emit('submit', { collateralTypeId: typeId.value, collateralGroupTypeId: Number(normalizeDigits(groupId.value ?? '')) });
 }
 </script>
 
 <template>
-  <AppForm ref="formRef" :loading="loading" :submit-label="messages.collateral.submit" @submit="save">
+  <AppForm :loading="loading" :submit-label="messages.collateral.submit" @submit="save">
     <v-alert v-if="formError" type="error" variant="tonal" class="mb-4">{{ formError }}</v-alert>
     <FormSection id="collateral-group" :title="messages.collateral.submit">
       <v-row>
         <v-col cols="12" sm="6">
           <v-select
             v-model="typeId"
-            :items="types"
+            :items="allTypes ?? types"
+            :loading="fetching"
             :label="messages.collateral.type"
             :rules="[rules.required()]"
-            :error-messages="errorsFor('collateralTypeId')"
-            @update:model-value="clearServerError('collateralTypeId')"
+            :error-messages="failed ? messages.collateral.loadError : errors.collateralTypeId"
           />
         </v-col>
         <v-col cols="12" sm="6">
@@ -73,8 +64,7 @@ async function save() {
             persistent-hint
             inputmode="numeric"
             :rules="[rules.required(), rules.digits(), rules.min(1), rules.max(Number.MAX_SAFE_INTEGER)]"
-            :error-messages="errorsFor('collateralGroupTypeId')"
-            @update:model-value="clearServerError('collateralGroupTypeId')"
+            :error-messages="errors.collateralGroupTypeId"
           />
         </v-col>
       </v-row>

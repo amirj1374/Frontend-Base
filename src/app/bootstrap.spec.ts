@@ -3,6 +3,7 @@ import { createApp } from 'vue';
 
 // Keep this a unit test of session initialization: the full plugin/UI graph
 // (charts, lottie, UI Kit bundle) is irrelevant here and needs a real browser.
+vi.mock('@/config/runtime', () => ({ default: { authMode: 'keycloak' } }));
 vi.mock('@/App.vue', () => ({ default: {} }));
 vi.mock('./plugins', () => ({ registerApplicationPlugins: vi.fn(), registerStatePlugin: vi.fn() }));
 import { createPinia, setActivePinia } from 'pinia';
@@ -31,7 +32,15 @@ function fakeAuth(order: string[]) {
     logout: async () => undefined,
     endSession: async () => undefined
   };
-  return { auth, emitEnded: () => events.onSessionEnded?.('expired') };
+  return {
+    auth,
+    renew: (roles: string[]) => {
+      const claims = { resource_access: { VOSOOL: { roles } } };
+      auth.getTokenClaims = () => claims;
+      events.onSessionChanged?.(claims);
+    },
+    emitEnded: () => events.onSessionEnded?.('expired')
+  };
 }
 
 describe('purgeLegacyAuthStorage', () => {
@@ -80,6 +89,29 @@ describe('initializeSession', () => {
     expect(useAccessStore().status).toBe('idle');
   });
 
+  it('reloads only changed effective permissions, drops late renewals and pending results after logout', async () => {
+    const { auth, renew, emitEnded } = fakeAuth([]);
+    setAuthenticationServiceForTesting(auth);
+    await initializeSession(createApp({}));
+    const access = useAccessStore();
+    const load = vi.spyOn(access, 'load');
+    renew(['a', 'b']);
+    renew(['b', 'a', 'a']);
+    await access.ensureLoaded();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(access.permissions).toEqual(['a', 'b']);
+    renew(['b']);
+    expect(access.canAccessApi('a')).toBe(false);
+    await access.ensureLoaded();
+    expect(access.permissions).toEqual(['b']);
+    renew(['c']);
+    emitEnded();
+    renew(['d']);
+    await Promise.resolve();
+    expect(access.status).toBe('idle');
+    expect(access.permissions).toEqual([]);
+    expect(useAuthStore().isAuthenticated).toBe(false);
+  });
   it('propagates authentication failure so the fatal-error screen is shown', async () => {
     const { auth } = fakeAuth([]);
     auth.initialize = vi.fn(async () => {

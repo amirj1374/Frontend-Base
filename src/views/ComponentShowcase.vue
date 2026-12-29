@@ -9,47 +9,12 @@ import {
   AppNotificationCenter,
   AppPageHeader,
   AppStatusBadge,
-  CustomDataTable,
   type AppNotification,
-  type Header,
   type PreviewFile
 } from '@amirjalili1374/ui-kit';
-import type { AxiosInstance } from 'axios';
+import TableExamples from '@/components/sections/showcase/TableExamples.vue';
 import { useBlockingLoaderStore } from '@/loading/blockingLoader';
 import ShowcaseForm from '@/components/sections/showcase/ShowcaseForm.vue';
-
-// DataTable demo: client rows backed by an in-memory stand-in for the HTTP client,
-// so create/edit work in DEMO mode without a backend. Sample data only.
-interface ShowcaseRow {
-  id: number;
-  title: string;
-  amount: number;
-  status: string;
-}
-const tableHeaders: Header[] = [
-  { title: messages.showcase.tableName, key: 'title' },
-  { title: messages.showcase.tableAmount, key: 'amount', type: 'money' },
-  { title: messages.showcase.status, key: 'status' }
-];
-const tableRows = ref<ShowcaseRow[]>([
-  { id: 1, title: messages.showcase.sampleRowOne, amount: 0, status: messages.showcase.active },
-  { id: 2, title: messages.showcase.sampleRowTwo, amount: 1250000, status: messages.showcase.inactive }
-]);
-const pageOf = (rows: ShowcaseRow[]) => ({
-  data: { content: rows, page: { number: 0, size: 10, totalElements: rows.length, totalPages: 1 } }
-});
-const showcaseApi = {
-  get: async () => pageOf(tableRows.value),
-  post: async (_url: string, row: Omit<ShowcaseRow, 'id'>) => {
-    tableRows.value = [...tableRows.value, { ...row, id: Date.now() }];
-    return { data: undefined };
-  },
-  put: async (_url: string, row: ShowcaseRow) => {
-    tableRows.value = tableRows.value.map((item) => (item.id === row.id ? row : item));
-    return { data: undefined };
-  },
-  delete: async () => ({ data: undefined })
-} as unknown as AxiosInstance;
 
 const blockingLoader = useBlockingLoaderStore();
 const demoBlockingLoader = () => blockingLoader.run(() => new Promise<void>((resolve) => setTimeout(resolve, 1500)));
@@ -146,15 +111,7 @@ const localizedNotifications = computed<AppNotification[]>(() =>
           <v-btn variant="tonal" data-test="showcase-loader" @click="demoBlockingLoader">{{ messages.showcase.loaderDemo }}</v-btn>
         </v-card-title>
         <v-card-text>
-          <CustomDataTable
-            api-resource="/showcase/items"
-            :headers="tableHeaders"
-            :items="tableRows"
-            :auto-fetch="false"
-            :actions="['create', 'edit']"
-            :axios-instance="showcaseApi"
-            :height="320"
-          />
+          <TableExamples />
         </v-card-text>
       </v-card>
     </section>

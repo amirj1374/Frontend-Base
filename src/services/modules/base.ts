@@ -1,6 +1,14 @@
 import type { AxiosInstance } from 'axios';
 import { cachedGet } from '@/services/referenceCache';
 
+const dashboard =
+  import.meta.env.DEV &&
+  import.meta.env.MODE === 'dev' &&
+  import.meta.env.VITE_AUTH_MODE?.trim().toLowerCase() === 'demo' &&
+  ['localhost', '127.0.0.1'].includes(location.hostname)
+    ? location.origin + '/__demo_dashboard'
+    : 'services/postservice/api/dashboard';
+
 export default (axiosInstance: AxiosInstance) => ({
   // fetch all currency (revaluation rates can move during a session -> not cached)
   fetchCurrencies() {
@@ -40,10 +48,10 @@ export default (axiosInstance: AxiosInstance) => ({
   },
   // fetch consignment chart data
   fetchConsignmentInfo(timePeriod: string) {
-    return axiosInstance.get(`services/postservice/api/dashboard/consignment-info?timePeriod=${timePeriod}`);
+    return axiosInstance.get(`${dashboard}/consignment-info?timePeriod=${encodeURIComponent(timePeriod)}`);
   },
   // fetch consignment chart data
   fetchCallReportRequest() {
-    return axiosInstance.get('services/postservice/api/dashboard/call-report-request');
+    return axiosInstance.get(`${dashboard}/call-report-request`);
   }
 });

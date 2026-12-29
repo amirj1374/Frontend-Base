@@ -4,6 +4,7 @@ import { describeConfigurationError } from '@/config/diagnostics';
 import { readResponseMessage } from './responseMessage';
 
 export type AppErrorKind =
+  | 'cancelled'
   | 'network'
   | 'timeout'
   | 'unauthenticated'
@@ -47,6 +48,12 @@ function backendError(data: unknown): { code?: string; message?: string } {
 
 export function normalizeAppError(error: unknown, fallbackKind: AppErrorKind = 'unknown'): AppError {
   if (isAppError(error)) return error;
+  if (
+    axios.isCancel(error) ||
+    (axios.isAxiosError(error) && error.code === 'ERR_CANCELED') ||
+    (error instanceof Error && error.name === 'AbortError')
+  )
+    return { kind: 'cancelled', message: '', cause: error, retryable: false };
   if (axios.isAxiosError(error)) {
     const status = error.response?.status;
     const timeout = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';

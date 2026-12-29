@@ -1,9 +1,11 @@
+import { checkSharedModules, sharedDependencies } from './build/sharedDependencies.ts';
 import { defineConfig, loadEnv, searchForWorkspaceRoot } from 'vite';
+import { dashboardDev } from './build/dashboardDev.ts';
 import vue from '@vitejs/plugin-vue';
 import vuetify from 'vite-plugin-vuetify';
 import path from 'node:path';
 import { createReleaseInfo, releaseGuard } from './build/release.ts';
-import { resolveUiKitLink } from './build/uiKitLink.ts';
+import { resolveUiKitLink, uiKitCssAliases, uiKitRuntimeAliases } from './build/uiKitLink.ts';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
@@ -26,6 +28,21 @@ export default defineConfig(({ mode, command }) => {
     plugins: [
       // Fails `vite build` for an unsafe/invalid mode configuration and emits dist/release.json.
       releaseGuard(env, release),
+      {
+        name: 'check-shared-dependencies',
+        apply: 'build',
+        generateBundle(_, bundle) {
+          checkSharedModules(Object.values(bundle).flatMap((file) => (file.type === 'chunk' ? file.moduleIds : [])));
+        }
+      },
+      {
+        name: 'demo-dashboard',
+        apply: 'serve',
+        configureServer(server) {
+          const charts = dashboardDev(mode, env);
+          if (charts) server.middlewares.use(charts);
+        }
+      },
       vue({
         template: {
           compilerOptions: {
@@ -40,8 +57,10 @@ export default defineConfig(({ mode, command }) => {
     resolve: {
       // A locally linked UI Kit must share these runtime singletons with the
       // consumer; otherwise Pinia sees a different active instance at startup.
-      dedupe: ['vue', 'pinia', 'vuetify', 'vue-router'],
+      dedupe: sharedDependencies,
       alias: [
+        ...uiKitRuntimeAliases(uiKitLink),
+        ...uiKitCssAliases(uiKitLink),
         ...(uiKitLink?.aliases ?? []),
         { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
         // SheetJS (xlsx) references these Node builtins but never uses them in the

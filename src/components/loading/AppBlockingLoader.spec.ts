@@ -60,6 +60,19 @@ describe('AppBlockingLoader', () => {
     expect(appRoot.inert).toBeFalsy();
   });
 
+  it('tracks the active theme outside v-app without restarting the animation', async () => {
+    const store = mountLoader();
+    await wrapper!.setProps({ theme: 'TerracottaMossTheme', font: 'vazir' });
+    store.visible = true;
+    await flush();
+    expect(overlay().classList.contains('v-theme--TerracottaMossTheme')).toBe(true);
+    await wrapper!.setProps({ theme: 'DarkTerracottaMossTheme' });
+    expect(overlay().classList.contains('v-theme--TerracottaMossTheme')).toBe(false);
+    expect(overlay().classList.contains('v-theme--DarkTerracottaMossTheme')).toBe(true);
+    expect(overlay().classList.contains('vazir')).toBe(true);
+    expect(createLoaderAnimation).toHaveBeenCalledTimes(1);
+  });
+
   it('blocks the app, announces status and plays the custom animation while visible', async () => {
     const store = mountLoader();
     store.visible = true;

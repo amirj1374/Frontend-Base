@@ -1,12 +1,12 @@
 # HTTP and Application Errors
 
-The consumer Axios singleton is the canonical HTTP transport. It owns API base URL, timeout, authentication headers, coordinated token refresh, and unauthenticated behavior. UI Kit DataTables receive this instance explicitly; UI Kit global Axios configuration is not the application transport.
+The consumer Axios singleton is the canonical HTTP transport. It owns API base URL, timeout, authentication headers, coordinated token refresh, and unauthenticated behavior. DX 2 tables receive this instance from the Vue application via UiKitPlugin.tableClientKey. Old packages and isolated mounts receive the explicit axiosInstance prop through useTableTransport. The module-wide Axios configuration is unchanged.
 
 Parallel fetch or Axios wrappers are compatibility or domain-specific paths until migrated. New infrastructure code must use the canonical transport. Domain endpoint strings and response contracts remain unchanged.
 
 Infrastructure errors normalize to configuration, initialization, network, timeout, unauthenticated, forbidden, not-found, validation, conflict, server, and unknown categories. A backend error may provide a stable `code` and a user-safe Persian `message`; the backend must never put technical or sensitive details in that message. A raw cause is retained only for controlled debugging.
 
-Concurrent `401` responses share one token refresh. After recovery the interceptor replays each eligible request at most once, including mutations, because it does not filter by HTTP method. It rejects other transport failures without retrying.
+Concurrent `401` responses share one token refresh. After recovery the interceptor replays an eligible request at most once. Omitted policy retains the previous behavior including mutations. It rejects other transport failures without retrying.
 
 ## Reference data
 
@@ -70,3 +70,26 @@ If the page itself cannot load, a minimal Persian DOM fallback is rendered with 
 - A failing reporter never breaks the handler. No external observability sink is configured; plug one in by passing another `reporter`.
 
 Tests: `src/errors/*.spec.ts`, `src/app/start.spec.ts`, `src/views/pages/maintenance/error/Error401Page.spec.ts`.
+
+## Replay and cancellation
+
+Axios request option `authRetryPolicy` controls replay after successful token recovery. The original 401 is rejected when replay is disallowed. A denied replay can still join the shared token refresh.
+
+| Value | Eligible requests |
+|---|---|
+| omitted | Legacy behavior for all methods |
+| never | None |
+| safe | GET, HEAD, OPTIONS |
+| idempotent | Explicit opt-in for an operation whose backend contract permits repetition |
+
+Use `client.post(url, body, { authRetryPolicy: 'never' })` to prevent automatic replay. For a service with confirmed idempotency support, provide the same caller-owned Idempotency-Key for the logical operation. No key is generated here and no existing endpoint was migrated. The policy does not retry transport errors or guarantee deduplication at the server.
+
+Forward the Axios signal through every GET adapter. Aborted reads are not replayed after token recovery. Axios cancellation and AbortError normalize to cancelled, with retryable false and no error toast or global report. Never infer that a mutation was rolled back from an aborted client request.
+
+## Table transport
+
+App bootstrap calls installTableClient before mounting. Keep endpoint paths relative to the configured API. App-injected routing refuses absolute or protocol-relative API and export URLs. Links supplied by row data do not inherit this app client. A deliberate axiosInstance override takes precedence and is responsible for its own routing. The old package still uses explicit bindings. Only pass trusted service paths to authenticated clients. The Showcase fixture uses a separate in-memory adapter.
+
+### Local demo dashboard reads
+
+The dev-only middleware in build/dashboardDev.ts accepts same-origin loopback GETs to call-report-request and consignment-info with a known dashboard period. It forwards no browser credentials, refuses redirects and does not expose upstream error bodies. A missing upstream remains HTTP 404. Timeout, invalid JSON and connection failures return 502. The chart shows a Persian error instead of raw transport text. See [environment setup](../development/ENVIRONMENTS.md) and src/services/dashboardDev.spec.ts. The middleware is separate from application authentication and does not handle any writes.

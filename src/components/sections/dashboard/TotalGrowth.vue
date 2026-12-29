@@ -246,14 +246,14 @@ const lineChart1 = computed(() => ({
             </div>
           </template>
           <template v-else>
-            <apexchart
+            <BaseApexChart
               type="bar"
               height="380"
               :options="chartOptions1"
               :series="lineChart1.series"
               :key="chartRenderKey"
               class="chart-wrapper"
-            ></apexchart>
+            ></BaseApexChart>
             <v-alert v-if="loadError" type="warning" class="mt-4" :text="loadError" variant="tonal" />
           </template>
         </div>

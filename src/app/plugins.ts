@@ -1,12 +1,13 @@
 import { defineAsyncComponent, type App, type Plugin } from 'vue';
 import type { Pinia } from 'pinia';
+import { installTableClient } from './tableClient';
 import VCan from '@/directives/v-can';
 import vuetify from '@/plugins/vuetify';
 import { router } from '@/router';
+import { watchRouteAccess } from '@/router/watchRouteAccess';
 import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
-import Vue3PersianDatetimePicker from 'vue3-persian-datetime-picker';
 import print from 'vue3-print-nb';
-import { UiKitPlugin } from '@amirjalili1374/ui-kit';
+import { UiKitPlugin } from '@/app/uiKitRuntime';
 import { UI_VISIBILITY_POLICY } from '@/access/policy';
 import { useAccessStore } from '@/stores/access';
 import { installGlobalErrorHandlers } from '@/errors/globalHandlers';
@@ -36,14 +37,21 @@ export function registerApplicationPlugins(app: App): void {
       missingEvaluator: 'deny'
     }
   });
+  installTableClient(app);
   app.use(router);
+  app.onUnmount(watchRouteAccess(router));
   // Runtime (post-startup) errors: Vue, unhandled rejections, router/stale chunks.
   installGlobalErrorHandlers(app, { router });
   app.use(PerfectScrollbarPlugin);
   app.use(print);
   app.use(vuetify);
+  app.component('BaseApexChart', AsyncApexChart);
+  // eslint-disable-next-line vue/multi-word-component-names -- Keep the legacy public tag for downstream dashboard templates.
   app.component('apexchart', AsyncApexChart);
-  app.component('Vue3PersianDatetimePicker', Vue3PersianDatetimePicker);
+  app.component(
+    'Vue3PersianDatetimePicker',
+    defineAsyncComponent(() => import('vue3-persian-datetime-picker'))
+  );
   // `v-digit-limit` is registered by UiKitPlugin (identical implementation);
   // registering it again here only produced a duplicate-directive warning.
   app.directive('can', VCan);

@@ -27,15 +27,17 @@
 
             <div class="drawer-main">
               <div>
-                <CustomDataTable
+                <AtlasTable
                   :title="props.title"
                   ref="dataTableRef"
                   :headers="props.header"
+                  :key="props.apiUrl"
+                  data-mode="server"
                   :api-resource="props.apiUrl"
                   :auto-fetch="false"
                   :show-pagination="true"
                   :height="tableHeight"
-                  :axiosInstance="localAxiosInstance"
+                  v-bind="transport"
                   inlineFilter
                   :uniqueKey="props.uniqueKey"
                   selectable
@@ -50,7 +52,7 @@
                       <v-btn v-if="hasActiveFilters" color="error" variant="text" @click="resetFilter">{{ messages.common.clear }}</v-btn>
                     </div>
                   </template>
-                </CustomDataTable>
+                </AtlasTable>
               </div>
             </div>
           </div>
@@ -60,22 +62,22 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+<script setup lang="ts" generic="TRow extends object = Record<string, unknown>">
+import { shallowRef, ref, computed, watch } from 'vue';
 import { messages } from '@/messages';
 import { useDisplay } from 'vuetify';
 import { icons } from '@/plugins/mdi-icon';
-import { CustomDataTable, type Header } from '@amirjalili1374/ui-kit';
-import axiosInstance from '@/services/axiosInstance';
+import { CustomDataTable as AtlasTable, type Header } from '@amirjalili1374/ui-kit';
+import { useTableTransport } from '@/app/tableClient';
 
-const localAxiosInstance = axiosInstance;
+const transport = useTableTransport();
 
 // The lookup table renders these as column headers, so they follow UI Kit's
 // `Header` contract (title + key) plus the lookup-specific `searchable` flag.
 type HeaderItem = Header & { searchable?: boolean };
 
 interface Props {
-  modelValue?: any;
+  modelValue?: TRow | null;
   label?: string;
   title?: string;
   placeholder?: string;
@@ -105,8 +107,8 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  'update:modelValue': [value: any];
-  change: [value: any];
+  'update:modelValue': [value: TRow | null];
+  change: [value: TRow | null];
 }>();
 
 const drawer = ref(false);
@@ -114,12 +116,12 @@ const { width: viewportWidth, height: viewportHeight } = useDisplay();
 const drawerWidth = computed(() => Math.min(viewportWidth.value, 1450));
 const tableHeight = computed(() => Math.max(320, viewportHeight.value - 190));
 const dataTableRef = ref();
-const selectedValue = ref(props.modelValue);
-const pendingSelection = ref<any[]>([]);
+
+const pendingSelection = shallowRef<TRow[]>([]);
 
 const displayValue = computed(() => {
   if (!props.modelValue) return '';
-  return props.modelValue[props.displayField] ?? '';
+  return (props.modelValue as Record<string, unknown>)[props.displayField] ?? '';
 });
 
 const openDrawer = () => {
@@ -132,8 +134,8 @@ const closeDrawer = () => {
   drawer.value = false;
 };
 
-function buildCriteria(filters: Record<string, any>) {
-  const criteria: Record<string, any> = {};
+function buildCriteria(filters: Record<string, unknown>) {
+  const criteria: Record<string, unknown> = {};
 
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -146,21 +148,27 @@ function buildCriteria(filters: Record<string, any>) {
 
 const confirmSelection = () => {
   const item = pendingSelection.value?.[0] ?? null;
-  selectedValue.value = item;
   emit('update:modelValue', item);
   emit('change', item);
   closeDrawer();
 };
 
 const clearSelection = () => {
-  selectedValue.value = null;
   pendingSelection.value = [];
   emit('update:modelValue', null);
   emit('change', null);
 };
 
-const onSelectionChange = (items: any[]) => {
-  pendingSelection.value = items;
+// The previously published table binds its client at mount. Reset the unconfirmed draft as well.
+watch(
+  () => props.apiUrl,
+  () => {
+    pendingSelection.value = [];
+  }
+);
+const onSelectionChange = (items: object[]) => {
+  // The table returns rows from the same API as the lookup model.
+  pendingSelection.value = items as TRow[];
 };
 
 const applyFilter = async () => {
@@ -169,14 +177,6 @@ const applyFilter = async () => {
   dataTableRef.value?.setCriteria?.(criteria);
   await dataTableRef.value?.fetchData?.();
 };
-
-watch(
-  () => props.modelValue,
-  (val) => {
-    selectedValue.value = val;
-  },
-  { immediate: true }
-);
 
 defineExpose({ openDrawer, closeDrawer });
 </script>

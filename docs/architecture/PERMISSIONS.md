@@ -40,10 +40,30 @@ Authentication and authorization meet only in `src/app/bootstrap.ts`, which hand
    - backend-derived: `createAsyncPermissionSource('id', async (ctx) => (await http.get('<endpoint>')).data)`
    The provisional source reads `resource_access.VOSOOL.roles`, the location used before this infrastructure. It is not a production contract.
 2. **What each page requires** — `PAGE_REQUIRED_PERMISSION` in `src/config/pageAccess.ts`, or `meta.permission` on a route record (the deepest non-empty value wins).
-3. **When permissions refresh** — today permissions are loaded once per session (bootstrap) and cleared on session end. If roles can change during a session, call `useAccessStore().load()` from the relevant event (for example the session-changed callback in `src/app/bootstrap.ts`).
+3. **Permission refresh** — bootstrap compares the claim source revision (sorted, normalized effective list) after token renewal. Duplicate events and order-only changes do not reload. A changed revision resets the snapshot before ensureLoaded. Loading denies protected requirements, stale generations cannot publish, and a failed source may retry on the next renewal. Sources without a revision (including static demo) retain their initial load behavior. A future remote source needs an explicit refresh trigger.
 4. **UI visibility default** — `UI_VISIBILITY_POLICY` in `src/access/policy.ts` (see deferred decision above).
 5. **UI Kit** — receives only a generic `(permission: string) => boolean` evaluator in `src/app/plugins.ts`. Note that UI Kit treats a permission **array** as "all", while this application's arrays mean "any"; use UI Kit's explicit `{ any }` / `{ all }` form.
 
 ## Legacy path
 
 The older menu-role model (`src/stores/permissions.ts`, `v-permission`, `usePermissions`, `useRouteGuard`, hard-coded `SMP_*` roles) was removed on 2026-12-21 (remediation A7): it had no template or runtime consumers. All authorization goes through `src/access/` and the access store described above.
+
+## Current route on renewal
+
+The application registers watchRouteAccess after installing the router and detaches it on unmount. Once access settles, an active route with a denied requirement is replaced with the existing forbidden route. Public routes and error pages remain unaffected. The provisional mapping and both access policies are unchanged. Both v-can and AccessGate re-evaluate the current UI policy as the snapshot or requirement changes.
+
+## Reactive visibility
+
+Import AccessGate from `@/components/common/AccessGate.vue` for protected content that must be unmounted. Supply an existing requirement. The default slot exists only when allowed. The optional fallback slot is rendered otherwise.
+
+```vue
+<AccessGate :requirement="requirement">
+  <Editor />
+  <template #fallback><ReadOnlySummary /></template>
+</AccessGate>
+<button v-can="requirement">{{ label }}</button>
+```
+
+The globally registered v-can directive preserves component instances and their state. A denied element stays in the DOM with display:none and inert. Granting access restores its previous inline display and inert values. The effect stops on unmount. Use one HTML root and avoid competing display directives on that root. For sensitive slot contents prefer AccessGate or a reactive v-if.
+
+Both paths call the same store evaluator as the rest of the UI. Arrays use any-match, missing requirements are public, and protected content is denied during loading, failure or a cleared session under the normal policy. No new permission codes are defined. UI visibility does not authorize requests.

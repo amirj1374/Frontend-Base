@@ -1,3 +1,6 @@
+import { readResponseMessage } from '@/errors/responseMessage';
+import { validationMessages } from './messages';
+
 /**
  * Mapping of backend validation responses (HTTP 400/422) to form errors.
  *
@@ -29,7 +32,9 @@ export interface ServerValidationErrors {
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const asMessages = (value: unknown): string[] =>
-  (Array.isArray(value) ? value : [value]).filter((item): item is string => typeof item === 'string' && item.trim() !== '');
+  (Array.isArray(value) ? value : [value])
+    .map((message) => readResponseMessage({ message }))
+    .filter((message): message is string => !!message);
 
 function addFieldMessage(target: ServerFieldErrors, field: unknown, messageValue: unknown): void {
   if (typeof field !== 'string' || field === '') return;
@@ -46,7 +51,7 @@ function collectFromList(target: ServerFieldErrors, list: unknown): void {
 }
 
 export function extractServerValidationErrors(details: unknown): ServerValidationErrors {
-  const fields: ServerFieldErrors = {};
+  const fields: ServerFieldErrors = Object.create(null);
   const form: string[] = [];
   if (!isRecord(details)) return { fields, form };
 
@@ -61,4 +66,19 @@ export function extractServerValidationErrors(details: unknown): ServerValidatio
   if (Object.keys(fields).length === 0) form.push(...asMessages(formMessage));
 
   return { fields, form };
+}
+
+/** Route only renderable keys to inputs. Never surface technical field paths as messages. */
+export function resolveServerValidationErrors(
+  details: unknown,
+  knownFields?: readonly string[],
+  extract = extractServerValidationErrors
+): ServerValidationErrors {
+  const { fields, form } = extract(details);
+  const visible = Object.entries(fields).filter(([key]) => !knownFields || knownFields.includes(key));
+  const needsSummary = !visible.length || visible.length !== Object.keys(fields).length;
+  return {
+    fields: Object.fromEntries(visible),
+    form: needsSummary && !form.length ? [readResponseMessage(details) ?? validationMessages.serverRejected] : form
+  };
 }

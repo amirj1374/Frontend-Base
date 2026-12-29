@@ -164,7 +164,7 @@ describe('useFormValidation', () => {
           release = resolve;
         })
     );
-    await vi.waitFor(() => expect(api().isSubmitting.value).toBe(true));
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
     await expect(api().submit(vi.fn())).resolves.toEqual({ ok: false, reason: 'busy' });
     release();
     await expect(first).resolves.toMatchObject({ ok: true });
@@ -213,5 +213,44 @@ describe('useFormValidation', () => {
     expect(form.errorsFor('collateralGroupTypeId')).toEqual(['شناسه نامعتبر است.']);
     form.reset();
     expect(resetValidation).toHaveBeenCalledOnce();
+  });
+});
+
+describe('submit lifecycle', () => {
+  it('locks before validating, rejects overlapping calls and unlocks after completion', async () => {
+    const form = useFormValidation();
+    const validate = vi.fn(async () => true);
+    form.formRef.value = { validate, resetValidation: vi.fn() };
+    const handler = vi.fn(() => 123);
+    const first = form.submit(handler);
+    expect(form.isSubmitting.value).toBe(true);
+    await expect(form.submit(handler)).resolves.toEqual({ ok: false, reason: 'busy' });
+    await expect(first).resolves.toEqual({ ok: true, value: 123 });
+    expect(validate).toHaveBeenCalledOnce();
+    expect(handler).toHaveBeenCalledOnce();
+    expect(form.isSubmitting.value).toBe(false);
+  });
+
+  it('releases after validator and handler exceptions without masking either', async () => {
+    const form = useFormValidation();
+    const error = new Error('test');
+    form.formRef.value = { validate: vi.fn().mockRejectedValueOnce(error).mockResolvedValue(true), resetValidation: vi.fn() };
+    const handler = vi.fn().mockRejectedValueOnce(error).mockResolvedValue('done');
+    for (let i = 0; i < 2; i++) {
+      await expect(form.submit(handler)).rejects.toBe(error);
+      expect(form.isSubmitting.value).toBe(false);
+    }
+    await expect(form.submit(handler)).resolves.toEqual({ ok: true, value: 'done' });
+  });
+
+  it('keeps mapped fields and a visible summary together', async () => {
+    const form = useFormValidation({ knownFields: ['name'] });
+    form.formRef.value = { validate: async () => true, resetValidation: vi.fn() };
+    await form.submit(() => {
+      throw validationError({ message: 'summary', errors: { name: 'required', 'items[0].code': 'invalid' } });
+    });
+    expect(form.serverErrors.value).toEqual({ name: ['required'] });
+    expect(form.formErrors.value).toEqual(['summary']);
+    expect(form.isSubmitting.value).toBe(false);
   });
 });

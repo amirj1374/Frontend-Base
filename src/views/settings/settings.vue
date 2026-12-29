@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+defineOptions({ name: 'SettingsPage' });
 import { computed, ref } from 'vue';
 import { messages } from '@/messages';
-import { BaseBreadcrumb, CustomDataTable } from '@amirjalili1374/ui-kit';
+import { BaseBreadcrumb, CustomDataTable as AtlasTable } from '@amirjalili1374/ui-kit';
 import Settings from '@/components/sections/settings/settings.vue';
-import axiosInstance from '@/services/axiosInstance';
-// Use dynamic imports for heavy components
-const localAxiosInstance = axiosInstance;
+import { useTableTransport } from '@/app/tableClient';
+const transport = useTableTransport();
 
 const page = computed(() => ({ title: messages.settings.title }));
 const error = ref<string | null>(null);
@@ -43,9 +43,10 @@ const headers = computed(() => [
 <template>
   <BaseBreadcrumb :title="page.title" :breadcrumbs="breadcrumbs"></BaseBreadcrumb>
   <div class="primary-section">
-    <CustomDataTable
+    <AtlasTable
       ref="dataTableRef"
       :headers="headers"
+      data-mode="server"
       api-resource="services/postservice/api/post-configuration"
       :auto-fetch="false"
       :show-pagination="true"
@@ -53,7 +54,7 @@ const headers = computed(() => [
       :filter-component="Settings"
       :actions="['filter']"
       :global-fetch="true"
-      :axiosInstance="localAxiosInstance"
+      v-bind="transport"
     />
   </div>
   <v-snackbar v-model="showError" color="error" timeout="5500">

@@ -53,6 +53,7 @@ production-build:
   script:
     - bun run build:live
     - bun run verify:release live
+    - bun run perf:check
   artifacts:
     expire_in: 7 days
     paths:
@@ -63,3 +64,4 @@ prelive-build:
   script:
     - bun run build:prelive
     - bun run verify:release prelive
+    - bun run perf:check

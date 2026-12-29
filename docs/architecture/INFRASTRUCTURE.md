@@ -57,6 +57,6 @@ There are no deployment, publication, tagging, or release jobs in this foundatio
 ## Known limitations
 
 - Authentication, Router, HTTP errors, permissions, and bootstrap are implemented and described in their focused architecture documents.
-- The currently consumed UI Kit version retains known DataTable request-race and remote-sorting limitations.
+- The pinned UI Kit and the local working copy can differ. The local table supports cancellable reads and explicit refresh outcomes. Check both using the [local link](../development/UI_KIT_LOCAL_LINK.md) before upgrading. The local library also supports explicit client/server ordering and pagination, and resets stale state on resource or client changes. See [UI Kit usage](../UI_KIT.md).
 - Real-browser and deployment validation are not part of the current unit-test pipeline.
 - No SSR support is claimed.

@@ -60,6 +60,11 @@ function writeTsconfig(uiKit) {
       paths: {
         '@/*': ['./src/*'],
         [PACKAGE]: [rel(path.join(uiKit, 'dist/index.d.ts'))],
+        ...Object.fromEntries(
+          ['runtime', 'chat', 'pdf-viewer', 'stepper', 'utils']
+            .filter((name) => existsSync(path.join(uiKit, 'dist', name + '.d.ts')))
+            .map((name) => [PACKAGE + '/' + name, [rel(path.join(uiKit, 'dist', name + '.d.ts'))]])
+        ),
         ...Object.fromEntries(SINGLETONS.map((name) => [name, [`./node_modules/${name}`]]))
       }
     }

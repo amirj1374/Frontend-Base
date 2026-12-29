@@ -4,6 +4,24 @@ import { getAuthenticationService } from '@/auth/service';
 import type { AuthenticationService } from '@/auth/contracts';
 import { normalizeAppError } from '@/errors/appError';
 
+export type AuthRetryPolicy = 'never' | 'safe' | 'idempotent';
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** Omitted preserves historical one-time replay. idempotent requires a verified endpoint contract. */
+    authRetryPolicy?: AuthRetryPolicy;
+  }
+}
+function canReplay(request: InternalAxiosRequestConfig) {
+  switch (request.authRetryPolicy) {
+    case undefined:
+    case 'idempotent':
+      return true;
+    case 'safe':
+      return ['get', 'head', 'options'].includes(request.method?.toLowerCase() ?? 'get');
+    default:
+      return false;
+  }
+}
 /** Per-request bookkeeping for the 401 recovery flow. */
 type AuthenticatedRequest = InternalAxiosRequestConfig & {
   /** The access token this request was sent with (null when sent without one). */
@@ -88,11 +106,14 @@ export function createHttpClient(dependencies: HttpClientDependencies = defaultD
       const auth = dependencies.getAuth();
       if (!request || request._retry || !auth.usesBearerToken) return Promise.reject(error);
 
+      if (request.signal?.aborted) throw new axios.CanceledError();
       request._retry = true;
       const current = auth.getAccessToken();
       const token = current && current !== request._authToken ? current : await freshToken(auth);
 
+      if (request.signal?.aborted) throw new axios.CanceledError();
       if (token) {
+        if (!canReplay(request) || auth !== dependencies.getAuth() || !auth.isAuthenticated()) throw error;
         request._authToken = token;
         request.headers.set('Authorization', `Bearer ${token}`);
         return instance(request);

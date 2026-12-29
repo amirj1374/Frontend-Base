@@ -1,7 +1,7 @@
 <template>
   <RouterView></RouterView>
   <!-- The single application-level blocking loader (docs/development/LOADING.md). -->
-  <AppBlockingLoader />
+  <AppBlockingLoader :theme="customizer.actTheme" :font="customizer.fontTheme" />
 </template>
 
 <script setup lang="ts">
@@ -9,7 +9,7 @@ import { watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import { messages } from '@/messages';
 import { ROUTE_NAMES } from '@/router/names';
-import { useCustomizerStore, useUiKit } from '@amirjalili1374/ui-kit';
+import { useCustomizerStore, useUiKit } from '@/app/uiKitRuntime';
 import AppBlockingLoader from '@/components/loading/AppBlockingLoader.vue';
 
 const customizer = useCustomizerStore();

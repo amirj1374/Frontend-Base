@@ -69,3 +69,72 @@ Start `bun run dev` (Demo auth, no Keycloak). Check:
    required-field error. Apply each of the four form layouts and verify values and errors are retained.
    In step mode, verify an invalid section prevents advancing. Check dependent province/city fields,
    successful demo submission and reset.
+
+## Session, retry and list regression tests
+
+Run `bunx vitest run src/app/bootstrap.spec.ts src/router/watchRouteAccess.spec.ts src/services/axiosInstance.spec.ts src/services/modules/collateral.spec.ts src/views/collateral/BasicInformation.spec.ts`. These cover changed and duplicate claims, revocation on an active route, mixed replay policies, cancellation, invalid payloads and a successful POST followed by a failing GET. Run the full suite with the pinned package, then use [local linking](UI_KIT_LOCAL_LINK.md) to verify types and rerun tests against fresh UI Kit dist. Restore the original link state. Release builds use the pinned version.
+
+## Reactive UI and lookup sources
+
+Run `bunx vitest run src/directives/v-can.spec.ts src/components/common/LookupField.spec.ts`. Verify pending, granted, revoked and failed access, changing requirements, teardown, protected slot lifecycle and a lookup URL change before confirmation. Run against both the pinned package and the local library. Table mode and source race tests live in UI Kit under tests/data-table-v2/modes-and-source.spec.ts.
+
+## Startup budget
+
+After a prelive or live build run bun run perf:check (optional first argument is the output directory). Validation and both GitLab builds run the check. It counts HTML scripts and preloads plus bootstrap and their static JS imports once, and CSS linked in HTML. The legacy budgets are 395,000 JS and 82,000 CSS bytes compressed with Bun gzip. See the runtime split limits below. The picker must remain a dynamic import outside that graph. Recheck the scanner when changing Vite output names or paths.
+
+On the same prelive build with the installed UI Kit, phase 3.1 moved startup JS from 518,797 to about 452,540 bytes. CSS stayed at 90,839 bytes. These figures exclude later layout and route chunks, fonts and API responses. The picker still downloads when rendered. See BasicInformation.spec.ts for the separate collateral paging and option reuse checks.
+
+### Vuetify imports
+
+With the registry UI Kit installed, using the existing vite-plugin-vuetify auto-imports instead of registering the whole component and directive catalog reduced prelive startup gzip from 453,779 to 370,383 JS bytes and from 90,839 to 76,484 CSS bytes. The budgets allow headroom while catching a return to the previous totals. TableExamples.spec.ts exercises the real application Vuetify plugin and the table examples. Run both installed and linked tests after changing framework imports.
+
+### بازآزمایی جدول با اتصال محلی
+
+با bun run uikit:status و bun run uikit:verify اتصال و تایپ‌ها را بررسی کنید. در /components الگوی «فرم و ثبت اختصاصی» را باز کنید. ورودی خالی باید خطا بدهد و ثبت عنوان معتبر باید یک ردیف اضافه کند. Console نباید هشدار مربوط به fieldErrors داشته باشد. در تست کنترل‌شدهٔ وثیقه یک پاسخ 422 برای هر دو شناسه شبیه‌سازی کنید، شناسهٔ گروه را ویرایش کنید و بعد از پایان انیمیشن فقط خطای نوع وثیقه باید باقی بماند. برای این تست هیچ ثبت واقعی لازم نیست.
+
+برای تست صفحه‌بندی سمت سرور و حافظه از bun run perf:table در مخزن UI Kit و بخش Browser regression در docs/development/BUILD_AND_RELEASE.md همان مخزن استفاده کنید. در وثیقه برای ۳۱ ردیف، دو درخواست با size=25 و page برابر ۰ و ۱ و نمایش ۲۵ و ۶ ردیف را بررسی کنید.
+
+## بررسی تغییر تایپ‌های کتابخانه
+
+ابتدا در UI Kit دستور bun run validate را اجرا کنید تا تایپ‌های خروجی و پروژهٔ نمونهٔ مصرف‌کننده بررسی شوند. در فرانت با bun run uikit:status از فعال بودن لینک و تازه بودن dist مطمئن شوید. سپس bun run uikit:verify را برای بررسی مستقیم تایپ‌های محلی و bun run validate را برای تست‌ها و بیلد prelive اجرا کنید. موفقیت بیلد عادی به‌تنهایی سازگاری برنامه با تایپ‌های محلی را تضمین نمی‌کند.
+
+### بررسی AtlasTable
+
+در وثیقه عرض فرم دسکتاپ حداکثر ۷۲۰ پیکسل است. در عرض ۳۹۰ پیکسل فیلدها باید زیر هم و دکمه‌ها کنار هم باشند. انصراف نباید درخواست ثبت ایجاد کند. در نمونه‌ها ایجاد استاندارد، فرم اختصاصی و ثبت مدیریت‌شده را جدا بررسی کنید. تست‌های BasicInformation.spec.ts و TableExamples.spec.ts و تست atlas-forms.spec.ts در کتابخانه را اجرا کنید.
+
+### بررسی وسط‌چینی Adaptive Form
+
+در نسخهٔ متصل به UI Kit محلی، فرم ایجاد وثیقه، چهار عملیات اطلس در هر چهار چیدمان و فرم مستقل در /dev/adaptive-form را بررسی کنید. در عرض ۱۴۴۰ و ۳۹۰ پیکسل مرکز هر ردیف دکمه‌ها را با مرکز بخش عملیات مقایسه کنید. در فرم مرحله‌ای نشانگر مرحله را هم در نظر بگیرید. در موبایل شکستن ردیف مجاز است و نباید اسکرول افقی ایجاد شود.
+
+## CSS integration regression
+
+`bun run perf:check` checks the HTML-linked CSS for one PerfectScrollbar base and both rails. The check relies on the current vendor's overflow-anchor declaration. Review the marker if upgrading that dependency. The app still registers the plugin. Check sidebar and notification scrolling, hover, keyboard focus, light/dark themes and RTL at desktop and mobile widths. Compare collateral and table examples including pagination and all form modes.
+
+Phase 1 initial gzip CSS was 76,484 → 76,476 bytes with the installed package in prelive. A separate temporary Vite prelive comparison with exact aliases for the local library entry and CSS gave 78,130 → 77,888 bytes. Do not add these savings together. In that experiment startup JS exceeded the 395,000 byte limit both before and after (401,417 → 401,419). The experimental aliases are not part of release configuration. Repeat the packed-package integration check before upgrading the dependency. The normal local link applies to dev and tests only.
+
+## Startup JS and local UI Kit
+
+The startup checker warns at 95% of the applicable JS budget. JS 1 with Bun 1.4.0 measured 401,079 → 377,361 bytes in an isolated prelive comparison with exact aliases to sibling dist. The same source packed and extracted into a temporary consumer measured 377,112 bytes. Initial CSS was 77,888 bytes in both new builds. These are comparison measurements, not fixed test thresholds.
+
+For same-version tests move the installed UI Kit directory out of the temporary consumer before extracting the archive, so hard-linked cache files are never overwritten. Compare the extracted JS to the library dist, run the consumer tests, prelive build, release verification and perf:check. Keep release aliases disabled in the real checkout. A browser smoke test should also cover RTL sidebar scrolling and table requests with the app client.
+
+## Modular CSS acceptance
+
+On Bun 1.4.0 the prelive consumer with the newly packed library went from 77,888 to 74,827 initial CSS gzip bytes. With the old registry version the same application still loads 76,476 bytes. The performance check verifies the core markers and rejects eager optional styles when the installed package exports core.css. Keep optional CSS in lazy features. Check both the current locked dependency and the packed library before an upgrade.
+
+For a visual review compare identical RTL fixtures in light and dark themes. Check AtlasTable headers, actions, pagination, selection, the four Adaptive Form modes including steps, and the sidebar rails. For optional features verify the Chat bounce animation, PDF viewer dark-mode header, and the standalone stepper's mobile actions. Selector checks alone do not measure rendered pixels.
+
+## Startup and route budgets after the runtime split
+
+The normal prelive build still consumes the locked package. Packages exposing `./runtime` use a startup ceiling of 320,000 bytes and a 380,000 byte ceiling for each monitored route. The legacy fallback retains 395,000 and uses 420,000 per route. Initial CSS stays capped at 82,000. Run `bun run perf:check` from the consumer matching the built dist. The scanner follows static JS imports, includes bootstrap and adds FullLayout plus the requested page for each route. It rejects eager optional chunks and an eager highlight theme on the optimized path.
+
+| Bun gzip bytes, same packed consumer setup | Before | After |
+| --- | ---: | ---: |
+| Startup JS | 377,103 | 288,213 |
+| Startup plus layout and Dashboard | 393,259 | 351,951 |
+| Startup plus layout and BasicInformation | 394,464 | 353,141 |
+| Initial CSS linked in HTML | 74,827 | 73,859 |
+| All JS assets | 1,189,698 | 1,149,694 |
+| All CSS assets | 80,475 | 79,507 |
+
+These are separate-file compressed sizes. Page totals include startup, exclude later dynamic imports such as charts, Excel, animated loading, fonts and API responses. They do not measure render time, heap or total page traffic. The startup JS file count grew from eight to ten. Compare both bytes and real browser waterfalls before further chunk splitting. Keep the Vuetify group, which measured better on the two route graphs than removing it in the local trial.

@@ -1,12 +1,13 @@
+import { handleDateRangeFields, hasDateBound, type FilterModel } from '@/utils/helpers/filterHelpers';
 export interface CriteriaFieldConfig {
   field?: string;
   operator?: 'equals' | 'contains' | 'in' | 'notIn' | 'greaterThan' | 'lessThan' | 'greaterThanOrEqual' | 'lessThanOrEqual';
-  transform?: (value: any) => any; // UI → API
-  parse?: (value: any) => any; // API → UI
+  transform?: (value: unknown) => unknown; // UI → API
+  parse?: (value: unknown) => unknown; // API → UI
 
   /** برای فیلدهای پیچیده */
-  build?: (model: Record<string, any>) => Record<string, any> | undefined;
-  parseCriteria?: (criteria: Record<string, any>) => any;
+  build?: (model: FilterModel) => FilterModel | undefined;
+  parseCriteria?: (criteria: FilterModel) => unknown;
 }
 
 export type CriteriaConfig = Record<string, CriteriaFieldConfig>;
@@ -15,8 +16,8 @@ export function useCriteriaBuilder(config: CriteriaConfig) {
   /**
    * UI → API
    */
-  const buildCriteria = (filters: Record<string, any>) => {
-    const criteria: Record<string, any> = {};
+  const buildCriteria = (filters: FilterModel) => {
+    const criteria: FilterModel = {};
 
     Object.keys(config).forEach((key) => {
       const fieldConfig = config[key];
@@ -53,8 +54,8 @@ export function useCriteriaBuilder(config: CriteriaConfig) {
   /**
    * API → UI
    */
-  const parseCriteria = (criteria: Record<string, any>) => {
-    const filters: Record<string, any> = {};
+  const parseCriteria = (criteria: FilterModel) => {
+    const filters: FilterModel = {};
 
     Object.keys(config).forEach((key) => {
       const fieldConfig = config[key];
@@ -73,7 +74,7 @@ export function useCriteriaBuilder(config: CriteriaConfig) {
 
       if (value === undefined) return;
 
-      let parsedValue = value;
+      let parsedValue: unknown = value;
 
       if (operator === 'in' || operator === 'notIn') {
         parsedValue = typeof value === 'string' ? value.split(',') : value;
@@ -92,13 +93,13 @@ export function useCriteriaBuilder(config: CriteriaConfig) {
   /**
    * تبدیل API → UI برای فیلدهای تاریخ
    */
-  const parseDateRanges = (criteria: Record<string, any>, fields: string[]) => {
-    const parsed: Record<string, any> = {};
+  const parseDateRanges = (criteria: FilterModel, fields: string[]) => {
+    const parsed: FilterModel = {};
 
     fields.forEach((f) => {
       const start = criteria[`${f}.greaterThanOrEqual`];
       const end = criteria[`${f}.lessThanOrEqual`];
-      if (start || end) parsed[f] = [start ?? null, end ?? null];
+      if (hasDateBound(start) || hasDateBound(end)) parsed[f] = [start ?? null, end ?? null];
     });
 
     return parsed;
@@ -107,19 +108,8 @@ export function useCriteriaBuilder(config: CriteriaConfig) {
   /**
    * تبدیل UI → API برای فیلدهای تاریخ
    */
-  const buildDateRanges = (filters: Record<string, any>, fields: string[]) => {
-    const criteria: Record<string, any> = {};
-
-    fields.forEach((f) => {
-      const val = filters[f];
-      if (!Array.isArray(val) || val.length !== 2) return;
-
-      const [start, end] = val;
-      if (start) criteria[`${f}.greaterThanOrEqual`] = start;
-      if (end) criteria[`${f}.lessThanOrEqual`] = end;
-    });
-
-    return criteria;
+  const buildDateRanges = (filters: FilterModel, fields: string[]) => {
+    return handleDateRangeFields({}, filters, fields);
   };
 
   return { buildCriteria, parseCriteria, buildDateRanges, parseDateRanges };

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Alias } from 'vite';
@@ -63,4 +65,47 @@ export function resolveUiKitLink({ projectRoot, command, env = process.env }: Re
       { find: new RegExp(`^${PACKAGE}$`), replacement: entry }
     ]
   };
+}
+
+// The installed 1.12.0 predates core.css. Keep the compatibility import at the
+// same position in the Sass entry, and never reach into a sibling repo for releases.
+export function uiKitCssAliases(link: UiKitLink | null): Alias[] {
+  const find = /^@amirjalili1374\/ui-kit\/core\.css$/;
+  if (link) {
+    const dist = path.join(link.root, 'dist');
+    const core = path.join(dist, 'core.css');
+    return [
+      { find, replacement: existsSync(core) ? core : path.join(dist, 'style.css') },
+      { find: /^@amirjalili1374\/ui-kit\/styles\/(chat|pdf-viewer|stepper)\.css$/, replacement: path.join(dist, 'styles', '$1.css') }
+    ];
+  }
+  const resolve = createRequire(import.meta.url).resolve;
+  try {
+    resolve(PACKAGE + '/core.css');
+    return [];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
+    return [{ find, replacement: resolve(PACKAGE + '/dist/style.css') }];
+  }
+}
+
+// Keep optional feature modules out of the initial graph. Old packages use the
+// typed source fallback at src/app/uiKitRuntime.ts.
+export function uiKitRuntimeAliases(link: UiKitLink | null): Alias[] {
+  const find = /^@\/app\/uiKitRuntime$/;
+  if (link) {
+    const file = path.join(link.root, 'dist', 'runtime.es.js');
+    if (!existsSync(file)) return [];
+    return [
+      { find, replacement: file },
+      { find: /^@amirjalili1374\/ui-kit\/(runtime|chat|pdf-viewer|stepper|utils)$/, replacement: path.join(link.root, 'dist', '$1.es.js') }
+    ];
+  }
+  try {
+    const entry = import.meta.resolve(PACKAGE + '/runtime');
+    return [{ find, replacement: fileURLToPath(entry) }];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
+    return [];
+  }
 }

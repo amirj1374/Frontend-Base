@@ -108,7 +108,8 @@ export function installGlobalErrorHandlers(app: App, options: GlobalErrorHandler
   // A broken reporter must never turn one error into a crash loop.
   const report = (error: unknown, context: ErrorContext) => {
     try {
-      reporter.report(normalizeAppError(error), context);
+      const normalized = normalizeAppError(error);
+      if (normalized.kind !== 'cancelled') reporter.report(normalized, context);
     } catch {
       /* reporting is best-effort */
     }

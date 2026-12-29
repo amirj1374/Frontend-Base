@@ -104,14 +104,93 @@ which shows conditional and dependent fields, money and date inputs, reset and s
 In that example `MoneyInput` uses a small typed bridge for `null` because its declared prop type is
 `number | undefined` under this project's strict template checking.
 `useFormValidation` accepts both the boolean result of `AppForm.validate()` and Vuetify's validation result;
-the adaptive form reveals and focuses its first invalid field. For a table-owned dialog, an independent custom form can emit its validated payload through the table `form-submit` event. Pass normal data and error props via `formProps`; the page owns persistence and closes the dialog after success, as in `CollateralGroupForm`.
+the adaptive form reveals and focuses its first invalid field. For a table-owned dialog, an independent custom form can emit its validated payload through the table `form-submit` event. Pass normal data and error props via `formProps`; the page owns persistence and closes the dialog after success in this parent-owned mode.
 The estimated installment appears after entering an amount, term and valid annual rate. An explicit
 zero rate uses straight-line repayment.
+
+## Submission lifetime
+
+Each useFormValidation instance acquires its own lock before validation starts. A concurrent submit returns
+the busy result without validating or invoking the handler. Invalid inputs, thrown validators, rejected
+requests and successful submissions all release the lock. Return the persistence promise from the handler
+so the lock covers the full operation. A Vue event does not await its parent listener. For independent
+table forms, keep the page's saving guard and pass formSubmitting while persistence is pending.
 
 ## Backend validation errors
 
 `extractServerValidationErrors` (`src/forms/serverErrors.ts`) recognises the common payload shapes (`fieldErrors`, `errors`, `violations`, field maps, `message`/`detail`/`title`). The backend contract is not formally specified yet; when it is, adjust that single function. Forms do not change.
 
+Pass the input names via `useFormValidation({ knownFields: ['name', 'code'] })` and render both
+field messages and formErrors. Without knownFields the existing unrestricted mapping is retained.
+For a page-owned request use `resolveServerValidationErrors(details, knownFields)`. The optional third
+argument maps DTO paths before filtering. The shared extractor checks message length and control
+characters with readResponseMessage. Recognized fields retain their messages. An unknown key, even
+alongside a known key, also produces a form summary using the accepted backend message or the Persian
+serverRejected fallback. Do not render unknown field names as labels.
+
 ## Testing
 
 `src/forms/useFormValidation.spec.ts` shows how to mount a real `v-form` with `v-text-field`s in Vitest and assert error state (`.v-input--error`), messages, focus and backend mapping. New rules need a case in `src/forms/rules.spec.ts`.
+
+## Async parent-owned forms
+
+Bind loading to AppForm and formSubmitting to the table while handling submit. Guard the handler before its first await even if the controls are disabled. Keep a failed validation inside the editor. After a successful write close the editor and retry only the list read if needed. The collateral page demonstrates both UI Kit generations. Cancellation is separate from network failure.
+
+## Table-managed submissions
+
+For the new UI Kit use tableSubmit(write, visibleFieldNames, failureMessage) from @/forms as submitHandler. The async write receives unknown input, validates the service DTO and resolves true only on confirmed success. A rejected request is normalized with the existing error layer. Cancellation is silent. Unknown validation fields produce a summary alongside any recognized field errors.
+
+The custom form accepts modelValue, loading, fieldErrors and formError and emits update:modelValue and submit. Keep AppForm validation in the form. Do not add a second useFormValidation submit lock, formOwnsSubmit, a second POST listener or a manual GET. See CollateralGroupForm and useCollateralTable. With the registry version lacking submitHandler, keep the parent-owned flow described above.
+
+The write function can also accept a second argument with action and the captured edit key. Use the key from the context for edit identity, including numeric zero. A direct invocation without a context defaults to create.
+
+## Immutable model fields
+
+Use useFormFields with defineModel when a form edits several properties of one object. Register each field once in setup. The setter replaces the model, preserves sibling fields including IDs, and clears only that input's displayed server error. A new fieldErrors object from the parent replaces the error map. The original model and error map remain unchanged. The second argument is optional.
+
+~~~ts
+import { useFormFields } from '@/forms'
+import type { ServerFieldErrors } from '@/forms'
+
+const props = defineProps<{ fieldErrors: ServerFieldErrors }>()
+const model = defineModel<{ title?: string }>({ required: true })
+const { field, errors } = useFormFields(model, () => props.fieldErrors)
+const title = field('title')
+~~~
+
+~~~vue
+<v-text-field v-model="title" :error-messages="errors.title" />
+~~~
+
+Validation and normalization stay in the form. See CollateralGroupForm for Persian digits and ExampleEditor for an editor without server errors. Use a single replacement when changing several properties programmatically in one event.
+
+### خطای فیلد در فرم اختصاصی جدول
+
+در فرم اختصاصی مانند ExampleEditor.vue، ورودی اختیاری fieldErrors را در defineProps تعریف کنید و منبع آن را به useFormFields بدهید. برای عنوان، خطای همان فیلد اولویت دارد و در نبود آن formError نمایش داده می‌شود. در فرم وثیقه خطای عمومی مستقل از دو فیلد است. تغییر ورودی فقط خطای همان فیلد را از نسخهٔ محلی پاک می‌کند. در مرورگر، پیام در حال خروج Vuetify ممکن است تا پایان انیمیشن هنوز در DOM باشد. پایان انیمیشن و باقی ماندن خطای فیلد دوم را بررسی کنید. تست‌ها در CollateralGroupForm.spec.ts و TableExamples.spec.ts ورودی واقعی و پاسخ جدید سرور را پوشش می‌دهند.
+
+### انتخاب و جست‌وجو
+
+مدل LookupField یک ردیف یا null است. نوع ردیف را روی مدل والد تعریف کنید تا رویدادهای change و update:modelValue همان نوع را داشته باشند. دادهٔ انتخابی جدول باید با مدل سرویس صفحه سازگار باشد. این تایپ جای اعتبارسنجی پاسخ سرویس را نمی‌گیرد. انصراف و تغییر آدرس، انتخاب موقت را کنار می‌گذارند. پاک کردن فیلد مقدار null می‌فرستد و شناسهٔ صفر یک انتخاب معتبر است.
+
+در useCriteriaBuilder ورودی‌های پویای فیلتر از نوع unknown هستند. برای تبدیل مقادیر اختصاصی ابتدا نوع را بررسی کنید. عملگرهای in و notIn آرایه را با ویرگول ترکیب می‌کنند. مقدار صفر و false در فیلتر باقی می‌مانند. ساخت بازهٔ تاریخ از handleDateRangeFields استفاده می‌کند و بازه‌های یک‌طرفه با زمان صفر را نیز می‌پذیرد.
+
+## فرم‌های AtlasTable
+
+برای هر فرم اختصاصی یک AppForm و برای هر بخش یک FormSection بسازید. فرم دیگری دور آن‌ها قرار ندهید. عنوان بخش تکی در دیالوگ به‌صورت بصری پنهان می‌شود و برای صفحه‌خوان باقی می‌ماند. فرم چندبخشی همچنان از تنظیمات پیوسته، آکاردئونی، تب و مرحله‌ای پیروی می‌کند.
+
+- در ایجاد و ویرایش، بعد از اعتبارسنجی submit را ارسال کنید. برای ثبت پیش‌فرض مدل را هم به‌روز نگه دارید. در حالت submitHandler همان دادهٔ ارسالی فرم به سرویس می‌رسد.
+- در فرم فیلتر اختصاصی بعد از اعتبارسنجی، apply را با معیارهای جست‌وجو بفرستید. پاک‌سازی با دکمهٔ مستقل انجام می‌شود. بستن دیالوگ نتیجهٔ جست‌وجوی خودکار قبلی را برنمی‌گرداند.
+- فرم مشاهده داده را از modelValue می‌خواند. اشیای تو‌در‌تو را تغییر ندهید.
+- در نسخهٔ محلی دکمه‌های انصراف و ثبت در بخش عملیات AppForm کنار هم قرار می‌گیرند. دکمهٔ تکراری نسازید. نمونه‌های مرجع CollateralGroupForm.vue و ExampleEditor.vue هستند.
+
+### چیدمان دکمه‌های فرم
+
+در نسخهٔ محلی UI Kit، خود AppForm دکمه‌های پایین فرم را در هر چهار حالت وسط‌چین می‌کند. در حالت مرحله‌ای نشانگر مرحله و دکمه‌های قبلی و بعدی هم در همین گروه قرار می‌گیرند. در صفحات باریک هر ردیف جداگانه وسط‌چین می‌شود. در وثیقه و نمونهٔ اطلس نیازی به کلاس اختصاصی نیست.
+
+در اسلات actions دکمه‌ها را مستقیم قرار دهید. اگر از UiFormActions داخل اسلات استفاده می‌کنید، align="center" بدهید. تنظیمات مستقل UiFormActions بیرون از AppForm تغییر نکرده است. تا زمان ارتقای وابستگی، بیلد مبتنی بر نسخهٔ قفل‌شده ظاهر همان نسخه را دارد.
+
+### ظاهر حالت‌های فرم تطبیقی
+
+در UI Kit محلی، فرم پیوسته بخش‌ها را در قاب‌های جدا نشان می‌دهد. در آکاردئون، رنگ سربرگ و جهت فلش وضعیت باز و بسته را مشخص می‌کنند. در حالت زبانه‌ای زیر زبانهٔ انتخاب‌شده خط می‌آید. در فرم مرحله‌ای دور مرحلهٔ جاری حلقه می‌بینید و مراحل قبلی علامت تیک دارند. تیک فقط نشان‌دهندهٔ پیشروی در فرم است. شمارندهٔ قرمز نشانهٔ خطاهای اعتبارسنجی است.
+
+برای بررسی به /components و نمونهٔ «جدول اطلس | چهار فرم مستقل» بروید. در /dev/adaptive-form نیز می‌توانید فرم چندبخشی را با تنظیمات پوسته امتحان کنید. نیازی به بازنویسی استایل‌ها در صفحات نیست. فرم تک‌بخشی وثیقه عنوان و قاب تکراری ندارد.

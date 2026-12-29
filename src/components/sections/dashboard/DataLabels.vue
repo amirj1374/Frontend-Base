@@ -42,9 +42,8 @@ const fetchChartData = async () => {
       percentages.value = data.map((item) => Number(item.percentages));
       numbers.value = data.map((item) => Number(item.numbers));
     }
-  } catch (err: unknown) {
-    const message = (err as { message?: string })?.message || messages.dashboard.dataLoadError;
-    loadError.value = message;
+  } catch {
+    loadError.value = messages.dashboard.dataLoadError;
     labels.value = [];
     percentages.value = [];
     numbers.value = [];
@@ -126,13 +125,13 @@ const chartOptions = computed(() => ({
             </div>
           </template>
           <template v-else>
-            <apexchart
+            <BaseApexChart
               type="radialBar"
               height="380"
               :options="chartOptions"
               :series="series"
               :key="`chart-${percentages.length}-${labels.length}`"
-            ></apexchart>
+            ></BaseApexChart>
             <v-alert v-if="loadError" type="warning" class="mt-4" :text="loadError" variant="tonal" />
           </template>
         </div>

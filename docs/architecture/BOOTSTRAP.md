@@ -37,3 +37,19 @@ Business preload implementations and data contracts remain business-owned and ar
   protected routes deny access. It does not prevent the application shell from mounting.
 - The application installs the router and the remaining plugins after initialization. The route guard
   awaits access readiness for protected routes. Tests live in `src/app/` and `src/router/guard.spec.ts`.
+
+## On-demand components
+
+registerApplicationPlugins registers Vue3PersianDatetimePicker under its existing global name. Vue loads the picker at first render. Keep the import dynamic like the chart wrapper. The print directive still installs synchronously. The release performance check expects the picker in a separate chunk.
+
+The local UI Kit remembers an early calendar icon click while the chunk loads. The older registry implementation can require another click on a cold connection. Test both initial load and reuse with src/app/plugins.spec.ts and the asynchronous icon cases with the UI Kit ShamsiDatePicker tests.
+
+registerApplicationPlugins calls installTableClient for the current app before router installation. This leaves other Vue applications and the global Axios fallback untouched. The registry fallback is documented in [HTTP and errors](HTTP_AND_ERRORS.md#table-transport).
+
+## Vuetify registration
+
+The application and test Vite configurations import statically referenced Vuetify tags and directives on demand. The plugin still supplies themes, defaults, SVG aliases and RTL settings. Import a component explicitly for runtime dynamic component selection. A tag name composed at runtime is invisible to the template auto-import pass. Avoid registering entire component or directive namespaces.
+
+## UI Kit runtime
+
+App.vue, plugin installation and table client injection share the small surface at `@/app/uiKitRuntime`. Vite resolves it to the package runtime entry when available. The file itself re-exports from the root for older packages and supplies the compatible TypeScript surface. Keep components and optional renderers out of this module. Components continue using the same UI Kit context, Pinia store and table client key.

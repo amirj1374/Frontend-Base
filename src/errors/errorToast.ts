@@ -29,7 +29,7 @@ export function showResponseToast(response: { status: number; data: unknown }): 
 /** Normalize an error and explicitly show its message; returns it for status/code handling. */
 export function showErrorToast(error: unknown): AppError {
   const normalized = normalizeAppError(error);
-  showToast(normalized.message, 'error');
+  if (normalized.kind !== 'cancelled') showToast(normalized.message, 'error');
   return normalized;
 }
 

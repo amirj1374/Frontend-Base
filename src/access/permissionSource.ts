@@ -28,6 +28,8 @@ export interface PermissionSource {
    * production sources must never set it.
    */
   readonly grantsAll?: boolean;
+  /** Stable representation of the facts this source consumes across token renewals. */
+  revision?(context: PermissionSourceContext): string;
   /** Resolves the permission list. Rejection moves the access store to `error` (deny). */
   load(context: PermissionSourceContext): Promise<readonly string[]>;
 }
@@ -49,13 +51,11 @@ export function createStaticPermissionSource(id: string, permissions: readonly s
  * missing or malformed claims produce an empty list (no access granted by the source).
  */
 export function createClaimPermissionSource(id: string, select: (claims: Readonly<Record<string, unknown>>) => unknown): PermissionSource {
-  return {
-    id,
-    load: async (context) => {
-      const claims = context.getTokenClaims();
-      return claims ? normalizePermissionList(select(claims)) : [];
-    }
-  };
+  function read(context: PermissionSourceContext) {
+    const claims = context.getTokenClaims();
+    return claims ? normalizePermissionList(select(claims)) : [];
+  }
+  return { id, revision: (context) => JSON.stringify(read(context).sort()), load: async (context) => read(context) };
 }
 
 /**

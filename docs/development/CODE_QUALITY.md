@@ -30,17 +30,17 @@ and the blocked ESLint change: UI Kit `docs/decisions/0002-lint-format-toolchain
 `bun run validate` = lint → `format:check` → typecheck → coverage → prelive build → release check. CI runs the
 same gates (`.gitlab-ci.yml`; the `lint` job also runs `format:check`).
 
-## Current state (2026-12-21)
+## Current state (2026-12-28)
 
-- Lint: 0 errors, 29 warnings: 25 `@typescript-eslint/no-explicit-any` (replace with real types when the
-  code is touched), 4 `vue/multi-word-component-names` (route views `Dashboard`, `settings`, global
-  `apexchart`; renaming touches routes).
-- Prettier: `src/` has zero drift (formatting-only commit; production build output proven unchanged).
+- ESLint reports zero errors and zero warnings. TypeScript handles unused names in TypeScript and Vue.
+- DashboardPage, SettingsPage and SettingsSection declare names without changing routes or filenames.
+- Dashboard charts use BaseApexChart. The previous apexchart tag remains a compatibility alias with a single documented naming exception. Both names reference the same async component.
+- Keep the registered alias test in src/app/plugins.spec.ts and run the local UI Kit typecheck as well as the production build.
 
 ## Pending decision
 
 Shared ESLint rule block: `no-console` becomes `'error'` in every environment (today it depends on
 `NODE_ENV`; stricter, never weaker). The protection hook stays enabled and has no approval path, so a
 human applies the verified patch: `git apply docs/decisions/patches/eslint-shared-rules.patch`, then
-`bun run lint:check` (expected: 0 errors / 29 warnings, unchanged). Rationale and measurements: UI Kit
+`bun run lint:check` (expected: 0 errors / 0 warnings). Rationale and measurements: UI Kit
 ADR 0002 (`docs/decisions/0002-lint-format-toolchain.md`).

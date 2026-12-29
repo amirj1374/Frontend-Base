@@ -1,8 +1,6 @@
 import { createVuetify } from 'vuetify';
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
 import { icons } from './mdi-icon'; // Import icons from separate file
-import * as components from 'vuetify/components';
-import * as directives from 'vuetify/directives';
 
 // Light Themes
 import { ModernTheme } from '@/theme/lightThemes/ModernTheme';
@@ -40,9 +38,14 @@ import { CottonCandyMagentaTheme } from '@/theme/lightThemes/CottonCandyMagentaT
 import { DarkCottonCandyMagentaTheme } from '@/theme/darkThemes/DarkCottonCandyMagentaTheme';
 import { DarkGoldenLuxuryTheme } from '@/theme/darkThemes/DarkGoldenLuxuryTheme';
 
+import { LapisCopperTheme } from '@/theme/lightThemes/LapisCopperTheme';
+import { DarkLapisCopperTheme } from '@/theme/darkThemes/DarkLapisCopperTheme';
+import { JadePlumTheme } from '@/theme/lightThemes/JadePlumTheme';
+import { DarkJadePlumTheme } from '@/theme/darkThemes/DarkJadePlumTheme';
+
 export default createVuetify({
-  components,
-  directives,
+  // SFC tags and directives are imported on demand by vite-plugin-vuetify.
+  // Keep runtime-only components explicit if a dynamic name is introduced.
   icons: {
     defaultSet: 'mdi',
     aliases: {
@@ -89,7 +92,11 @@ export default createVuetify({
       CottonCandyMagentaTheme,
       DarkCottonCandyMagentaTheme,
       GoldenLuxuryTheme,
-      DarkGoldenLuxuryTheme
+      DarkGoldenLuxuryTheme,
+      LapisCopperTheme,
+      DarkLapisCopperTheme,
+      JadePlumTheme,
+      DarkJadePlumTheme
     }
   },
   defaults: {

@@ -41,14 +41,31 @@ export async function initializeSession(app: VueApp): Promise<void> {
   const authStore = useAuthStore();
   const access = useAccessStore();
 
+  const source = createApplicationPermissionSource(runtimeConfig.authMode, import.meta.env.VITE_DEMO_PERMISSIONS);
+  const context = { getAccessToken: () => auth.getAccessToken(), getTokenClaims: () => auth.getTokenClaims() };
+  let initialized = false;
+  let ended = false;
+  let revision: string | undefined;
   await auth.initialize(app, {
-    onSessionChanged: (claims) => authStore.setSession(claims),
-    onSessionEnded: () => authStore.clearSession()
+    onSessionChanged: (claims) => {
+      if (ended) return;
+      authStore.setSession(claims);
+      if (!initialized || !source.revision) return;
+      const next = source.revision(context);
+      if (next === revision && access.status !== 'error') return;
+      revision = next;
+      access.reset();
+      void access.ensureLoaded();
+    },
+    onSessionEnded: () => {
+      ended = true;
+      authStore.clearSession();
+    }
   });
-  access.configure(createApplicationPermissionSource(runtimeConfig.authMode, import.meta.env.VITE_DEMO_PERMISSIONS), {
-    getAccessToken: () => auth.getAccessToken(),
-    getTokenClaims: () => auth.getTokenClaims()
-  });
+  if (ended) return;
+  access.configure(source, context);
+  revision = source.revision?.(context);
+  initialized = true;
   // Never rejects: a failing source leaves the store in `error`, which denies.
   await access.ensureLoaded();
 }

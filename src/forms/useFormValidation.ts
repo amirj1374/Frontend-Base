@@ -1,7 +1,11 @@
 import { nextTick, readonly, ref, shallowRef } from 'vue';
 import { normalizeAppError, type AppError } from '@/errors/appError';
-import { extractServerValidationErrors, type ServerFieldErrors, type ServerValidationErrors } from './serverErrors';
-import { validationMessages } from './messages';
+import {
+  resolveServerValidationErrors,
+  extractServerValidationErrors,
+  type ServerFieldErrors,
+  type ServerValidationErrors
+} from './serverErrors';
 
 /** The validation methods used from Vuetify VForm or UI Kit AppForm. */
 export interface ValidatableForm {
@@ -11,6 +15,8 @@ export interface ValidatableForm {
 }
 
 export interface UseFormValidationOptions {
+  /** Only fields rendered by this form. Unknown server keys receive a form summary. */
+  knownFields?: readonly string[];
   /** Maps a backend validation payload to field/form errors. Defaults to the shared adapter. */
   extractErrors?: (details: unknown) => ServerValidationErrors;
   /** Move keyboard focus to the first invalid field after a failed submit. Default `true`. */
@@ -76,25 +82,26 @@ export function useFormValidation(options: UseFormValidationOptions = {}) {
     const form = formRef.value;
     if (!form) throw new Error('useFormValidation: bind `formRef` to an <AppForm> or <v-form>.');
 
-    clearServerErrors();
-    const result = await form.validate();
-    const valid = typeof result === 'boolean' ? result : result.valid;
-    if (!valid) {
-      if (typeof result !== 'boolean') await focusField(result.errors[0]?.id);
-      return { ok: false, reason: 'invalid' };
-    }
-
     isSubmitting.value = true;
     try {
-      return { ok: true, value: await handler() };
-    } catch (error) {
-      const appError = normalizeAppError(error);
-      if (appError.kind !== 'validation') throw error;
-      const extracted = extractErrors(appError.details);
-      serverErrors.value = extracted.fields;
-      formErrors.value =
-        extracted.form.length || Object.keys(extracted.fields).length ? extracted.form : [validationMessages.serverRejected];
-      return { ok: false, reason: 'server-validation', error: appError };
+      clearServerErrors();
+      const result = await form.validate();
+      const valid = typeof result === 'boolean' ? result : result.valid;
+      if (!valid) {
+        if (typeof result !== 'boolean') await focusField(result.errors[0]?.id);
+        return { ok: false, reason: 'invalid' };
+      }
+
+      try {
+        return { ok: true, value: await handler() };
+      } catch (error) {
+        const appError = normalizeAppError(error);
+        if (appError.kind !== 'validation') throw error;
+        const extracted = resolveServerValidationErrors(appError.details, options.knownFields, extractErrors);
+        serverErrors.value = extracted.fields;
+        formErrors.value = extracted.form;
+        return { ok: false, reason: 'server-validation', error: appError };
+      }
     } finally {
       isSubmitting.value = false;
     }

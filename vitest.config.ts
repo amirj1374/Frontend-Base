@@ -1,8 +1,9 @@
+import { sharedDependencies } from './build/sharedDependencies.ts';
 import { defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
 import path from 'node:path';
 import vuetify from 'vite-plugin-vuetify';
-import { resolveUiKitLink } from './build/uiKitLink.ts';
+import { resolveUiKitLink, uiKitCssAliases, uiKitRuntimeAliases } from './build/uiKitLink.ts';
 
 // Same machine-local UI Kit link as the dev server (never in CI); see docs/development/UI_KIT_LOCAL_LINK.md.
 const uiKitLink = resolveUiKitLink({ projectRoot: import.meta.dirname, command: 'serve' });
@@ -10,7 +11,13 @@ const uiKitLink = resolveUiKitLink({ projectRoot: import.meta.dirname, command: 
 export default defineConfig({
   plugins: [vue(), vuetify({ autoImport: true })],
   resolve: {
-    alias: [...(uiKitLink?.aliases ?? []), { find: '@', replacement: path.resolve(import.meta.dirname, './src') }]
+    dedupe: sharedDependencies,
+    alias: [
+      ...uiKitRuntimeAliases(uiKitLink),
+      ...uiKitCssAliases(uiKitLink),
+      ...(uiKitLink?.aliases ?? []),
+      { find: '@', replacement: path.resolve(import.meta.dirname, './src') }
+    ]
   },
   test: {
     globals: true,

@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+defineOptions({ name: 'DashboardPage' });
 import { useCustomerInfoStore } from '@/stores/customerInfo';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit';
 import DataLabels from '@/components/sections/dashboard/DataLabels.vue';

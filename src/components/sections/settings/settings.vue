@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'SettingsSection' });
 import { messages } from '@/messages';
 </script>
 <template>

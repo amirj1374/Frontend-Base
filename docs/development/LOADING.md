@@ -29,6 +29,12 @@ async function confirmTransfer() {
 
 Never toggle `customizer.SET_LOADING` (UI Kit) in this application, and never add another overlay.
 
+## Theme and legibility
+
+App.vue passes the active Customizer theme and font into AppBlockingLoader. The overlay is teleported to body, outside the themed v-app and the inert application root. Keep the matching Vuetify theme class on the overlay. The label uses the opaque surface and on-surface pair. The backdrop uses 70% surface with a 5px blur, or 90% surface when blur is unavailable. The fallback ring uses on-surface and primary.
+
+On /components, trigger the loader in light and dark modes. Check that the overlay and v-app theme classes match, the text is legible over the table, and the application becomes interactive after dismissal. Verify the animation is reused when switching themes.
+
 ## Behaviour guarantees
 
 - **Concurrent operations** share one overlay; it hides after the last one finishes (reference counted).

@@ -16,8 +16,8 @@
 
 @use './pages/dashboards';
 
-@import 'vue3-perfect-scrollbar/style.css';
-@import '@amirjalili1374/ui-kit/dist/style.css';
+// UI Kit includes the baseline PerfectScrollbar styles before its overrides.
+@import '@amirjalili1374/ui-kit/core.css';
 
 // The tonal ("flat") surface treatment intentionally lightens generic cards.
 // Keep the dashboard's primary summary card primary, otherwise its white

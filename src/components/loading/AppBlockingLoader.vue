@@ -13,6 +13,9 @@ const props = withDefaults(
   defineProps<{
     /** Element made `inert` while blocking (keyboard and pointer cannot reach it). */
     appRootSelector?: string;
+    /** Teleport leaves the themed v-app subtree. */
+    theme?: string;
+    font?: string;
   }>(),
   { appRootSelector: '#app' }
 );
@@ -89,6 +92,7 @@ onBeforeUnmount(() => {
       <div
         v-show="store.visible"
         class="app-blocking-loader"
+        :class="[theme && `v-theme--${theme}`, font]"
         role="status"
         aria-live="polite"
         :aria-hidden="!store.visible"

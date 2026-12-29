@@ -195,3 +195,65 @@ describe('HTTP client authentication', () => {
     expect(instance.login).not.toHaveBeenCalled();
   });
 });
+
+describe('per-request replay policy', () => {
+  it.each([
+    ['get', 'safe', 2],
+    ['head', 'safe', 2],
+    ['post', 'safe', 1],
+    ['delete', 'never', 1],
+    ['get', 'never', 1],
+    ['post', 'idempotent', 2],
+    ['post', undefined, 2]
+  ] as const)('handles %s with %s', async (method, authRetryPolicy, expected) => {
+    const { auth } = fakeAuth();
+    const client = createHttpClient({ getAuth: () => auth });
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) =>
+      bearer(config) === 'Bearer token-1' ? unauthorized(config) : ok(config)
+    );
+    const response = client.request({ method, url: '/test', headers: { 'Idempotency-Key': 'test-key' }, authRetryPolicy, adapter });
+    if (expected === 2) await expect(response).resolves.toMatchObject({ status: 200 });
+    else await expect(response).rejects.toMatchObject({ response: { status: 401 } });
+    expect(adapter).toHaveBeenCalledTimes(expected);
+    for (const [request] of adapter.mock.calls) expect(request.headers.get('Idempotency-Key')).toBe('test-key');
+  });
+  it('does not resume cancelled reads and still recovers a sibling request', async () => {
+    const { auth, state } = fakeAuth();
+    let finish!: () => void;
+    auth.refreshAccessToken = vi.fn(
+      () =>
+        new Promise<string>((resolve) => {
+          finish = () => {
+            state.token = 'token-2';
+            resolve(state.token);
+          };
+        })
+    );
+    const client = createHttpClient({ getAuth: () => auth });
+    const controller = new AbortController();
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) =>
+      bearer(config) === 'Bearer token-1' ? unauthorized(config) : ok(config)
+    );
+    const result = Promise.allSettled([
+      client.get('/first', { adapter, signal: controller.signal }),
+      client.get('/second', { adapter }),
+      client.post('/third', {}, { adapter, authRetryPolicy: 'safe' })
+    ]);
+    await vi.waitFor(() => expect(auth.refreshAccessToken).toHaveBeenCalledTimes(1));
+    controller.abort();
+    finish();
+    expect(await result).toMatchObject([
+      { status: 'rejected', reason: { code: 'ERR_CANCELED' } },
+      { status: 'fulfilled' },
+      { status: 'rejected', reason: { response: { status: 401 } } }
+    ]);
+    expect(adapter).toHaveBeenCalledTimes(4);
+  });
+  it('does not replay after logout', async () => {
+    const { auth } = fakeAuth({ isAuthenticated: () => false });
+    const client = createHttpClient({ getAuth: () => auth });
+    const adapter = vi.fn(unauthorized);
+    await expect(client.get('/test', { adapter })).rejects.toMatchObject({ response: { status: 401 } });
+    expect(adapter).toHaveBeenCalledTimes(1);
+  });
+});

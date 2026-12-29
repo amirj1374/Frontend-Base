@@ -32,10 +32,10 @@ Keycloak URL, realm and public client ID come from typed runtime configuration. 
 ## Lifecycle
 
 1. **Startup** — `initializeSession` purges tokens persisted by earlier versions (`authToken`, `user`, `claims` in localStorage), initializes the auth service (Keycloak redirects to login when there is no session), mirrors claims into the auth store, then loads authorization. Only afterwards are the router and plugins installed, so no protected navigation happens before authentication.
-2. **Background refresh** — the Keycloak wrapper renews the token every 10 s when it expires within 60 s. Renewals update the auth store claims.
+2. **Background refresh** — the Keycloak wrapper renews the token every 10 s when it expires within 60 s. Renewals update the auth store claims. Changed effective permissions refresh the access snapshot. Notifications after session end are ignored until the next bootstrap.
 3. **HTTP 401** — the client retries each request at most once:
    - if the token changed since the request was sent, it retries with the current token;
-   - otherwise all concurrent 401s share **one** forced refresh (`updateToken(-1)`) and retry;
+   - otherwise all concurrent 401s share **one** forced refresh (`updateToken(-1)`) and eligible requests retry under the [HTTP replay policy](HTTP_AND_ERRORS.md#replay-and-cancellation);
    - if refresh fails, `endSession('refresh-failed')` runs once: Pinia session state is cleared and Keycloak login starts, returning to the current page. The original `AxiosError` is rejected.
    In demo mode a 401 is passed through unchanged (no refresh, no redirect).
 4. **Session expiry** — a failed background refresh or Keycloak clearing the session triggers the same single-flight `endSession`.

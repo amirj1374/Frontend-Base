@@ -1,26 +1,48 @@
-import type { DirectiveBinding } from 'vue';
+import { shallowRef, watchEffect, type ObjectDirective } from 'vue';
+import type { AccessRequirement } from '@/access/policy';
 import { useAccessStore } from '@/stores/access';
 
-/**
- * v-can — render an element only if the user holds the given permission(s).
- *
- *   <v-btn v-can="'<permission>'">…</v-btn>
- *   <div v-can="['<permission-a>', '<permission-b>']">…</div>
- *
- * A single string requires that permission; an array passes if ANY is held.
- * When not allowed the element is removed from the DOM. Undefined requirements
- * are public. Decisions use UI_VISIBILITY_POLICY (docs/architecture/PERMISSIONS.md).
- */
-function allowed(value: string | string[] | undefined): boolean {
+// Keep the element in Vue's tree. AccessGate is preferable for content that must unmount.
+function bindVisibility(el: HTMLElement, value: AccessRequirement) {
   const access = useAccessStore();
-  access.ensureLoaded();
-  return Array.isArray(value) ? access.canAccessAny(value) : access.canAccessApi(value);
-}
-
-export default {
-  mounted(el: HTMLElement, binding: DirectiveBinding<string | string[]>) {
-    if (!allowed(binding.value)) {
-      el.remove();
+  const requirement = shallowRef(value);
+  let saved: { display: string; priority: string; inert: boolean } | undefined;
+  function apply() {
+    if (access.evaluate(requirement.value)) {
+      if (saved) {
+        el.style.setProperty('display', saved.display, saved.priority);
+        el.inert = saved.inert;
+        saved = undefined;
+      }
+      return;
     }
+    if (!saved || el.style.display !== 'none' || el.style.getPropertyPriority('display') !== 'important') {
+      saved = { display: el.style.display, priority: el.style.getPropertyPriority('display'), inert: saved?.inert ?? el.inert };
+    }
+    el.inert = true;
+    el.style.setProperty('display', 'none', 'important');
+  }
+  void access.ensureLoaded();
+  const stop = watchEffect(apply, { flush: 'sync' });
+  return {
+    stop,
+    update(next: AccessRequirement) {
+      requirement.value = next;
+      apply();
+    }
+  };
+}
+const bindings = new WeakMap<HTMLElement, ReturnType<typeof bindVisibility>>();
+const vCan: ObjectDirective<HTMLElement, AccessRequirement> = {
+  beforeMount(el, binding) {
+    bindings.set(el, bindVisibility(el, binding.value));
+  },
+  updated(el, binding) {
+    bindings.get(el)?.update(binding.value);
+  },
+  beforeUnmount(el) {
+    bindings.get(el)?.stop();
+    bindings.delete(el);
   }
 };
+export default vCan;

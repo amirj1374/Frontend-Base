@@ -23,6 +23,24 @@
   padding-top: 0 !important;
 }
 
+// The executive theme paints the workspace on .page-wrapper in both modes.
+// Keep its canvas fluid and constrain only the content inside its 32px gutters.
+.surface-premium-executive .v-main > .page-wrapper {
+  min-height: 100%;
+  border-radius: 0 !important;
+}
+
+@media (min-width: 1280px) {
+  :root[data-content-width='compact'] .surface-premium-executive .v-main > .page-wrapper {
+    max-width: 100%;
+
+    > div {
+      max-width: calc(1120px - 2 * 32px);
+      margin-inline: auto;
+    }
+  }
+}
+
 .v-application {
   --app-header-height: 80px;
 }

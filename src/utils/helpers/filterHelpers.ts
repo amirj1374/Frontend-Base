@@ -1,6 +1,8 @@
+export type FilterModel = Record<string, unknown>;
+export const hasDateBound = (value: unknown) => value === 0 || Boolean(value);
 export const handleDateRangeFields = (
-  criteria: Record<string, any>,
-  filters: Record<string, any>,
+  criteria: FilterModel,
+  filters: FilterModel,
   dateRangeFields: string[] = ['grantDate', 'dueDate']
 ) => {
   dateRangeFields.forEach((field) => {
@@ -10,9 +12,9 @@ export const handleDateRangeFields = (
 
     const [start, end] = value;
 
-    if (start) criteria[`${field}.greaterThanOrEqual`] = start;
+    if (hasDateBound(start)) criteria[`${field}.greaterThanOrEqual`] = start;
 
-    if (end) criteria[`${field}.lessThanOrEqual`] = end;
+    if (hasDateBound(end)) criteria[`${field}.lessThanOrEqual`] = end;
   });
 
   return criteria;

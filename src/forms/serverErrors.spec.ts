@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { extractServerValidationErrors } from './serverErrors';
+import { validationMessages } from './messages';
+import { resolveServerValidationErrors, extractServerValidationErrors } from './serverErrors';
 
 // Synthetic payloads covering the recognized shapes (see the integration-point note in serverErrors.ts).
 describe('extractServerValidationErrors', () => {
@@ -37,5 +38,25 @@ describe('extractServerValidationErrors', () => {
     for (const value of [undefined, null, 'text', 42, [], { fieldErrors: 'x' }, { errors: [{ message: 'no field' }] }]) {
       expect(extractServerValidationErrors(value)).toEqual({ fields: {}, form: [] });
     }
+  });
+});
+
+describe('renderable validation messages', () => {
+  it.each([
+    undefined,
+    {},
+    { errors: { other: 'unknown' } },
+    { message: 'x'.repeat(501) },
+    { message: 'bad\ntext' },
+    { errors: { name: 'x'.repeat(501) } },
+    { fieldErrors: [{ field: 'constructor', message: 'bad' }] }
+  ])('always provides feedback for %j', (details) => {
+    expect(resolveServerValidationErrors(details, ['name'])).toEqual({ fields: {}, form: [validationMessages.serverRejected] });
+  });
+  it('allows a custom DTO mapper and does not repeat known-only messages', () => {
+    expect(resolveServerValidationErrors({}, ['name'], () => ({ fields: { name: ['required'] }, form: [] }))).toEqual({
+      fields: { name: ['required'] },
+      form: []
+    });
   });
 });

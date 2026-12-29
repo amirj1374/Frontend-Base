@@ -19,7 +19,7 @@ import { useAccessStore } from '@/stores/access';
  *     ...allowedActions({ edit: 'gt:edit', delete: 'gt:delete' }),
  *   ]);
  *
- *   <CustomDataTable
+ *   <AtlasTable
  *     :actions="tableActions"
  *     :enable-export="can('gt:paid:export')"
  *     :custom-buttons-fn="getCustomButtons"

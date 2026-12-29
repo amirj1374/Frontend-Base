@@ -49,7 +49,9 @@ export class KeycloakAuthenticationService implements AuthenticationService {
   async initialize(app: App, events: AuthenticationEvents = {}): Promise<void> {
     this.events = events;
     await this.dependencies.setup(app, {
-      onTokenRefreshed: () => this.events.onSessionChanged?.(this.getTokenClaims()),
+      onTokenRefreshed: () => {
+        if (!this.loggingOut && !this.sessionEnding) this.events.onSessionChanged?.(this.getTokenClaims());
+      },
       onRefreshFailed: () => {
         void this.endSession('refresh-failed');
       },
@@ -72,6 +74,7 @@ export class KeycloakAuthenticationService implements AuthenticationService {
     const minValidity = options.force ? -1 : (options.minValiditySeconds ?? DEFAULT_MIN_VALIDITY_SECONDS);
     try {
       const refreshed = await instance.updateToken(minValidity);
+      if (this.loggingOut || this.sessionEnding) return null;
       if (refreshed) this.events.onSessionChanged?.(this.getTokenClaims());
       return instance.token ?? null;
     } catch {
@@ -81,7 +84,7 @@ export class KeycloakAuthenticationService implements AuthenticationService {
 
   isAuthenticated(): boolean {
     const instance = this.dependencies.resolveInstance();
-    return Boolean(instance?.authenticated && instance.token);
+    return !this.loggingOut && !this.sessionEnding && Boolean(instance?.authenticated && instance.token);
   }
 
   getTokenClaims(): TokenClaims | null {

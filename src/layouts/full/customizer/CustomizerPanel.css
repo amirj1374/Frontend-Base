@@ -1,25 +1,358 @@
+.app-customizer-panel .app-customizer-panel__scroll,
+.app-customizer-panel .app-customizer-panel__card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-customizer-panel .app-customizer-panel__card {
+  flex: 1 1 auto;
+}
+
+.app-customizer-panel .app-customizer-panel__card > .v-tabs {
+  flex: none;
+}
+
+.app-customizer-panel .app-customizer-panel__card > .v-card-text {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .app-customizer-panel .app-customizer-panel__header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  flex: none;
   background: rgb(var(--v-theme-surface));
   box-shadow: 0 2px 12px rgba(var(--v-theme-on-surface), 0.06);
 }
 
-.app-customizer-panel .sidebar-preview,
-.app-customizer-panel .header-preview {
-  border: 1px solid rgba(var(--v-theme-primary), 0.3);
-  border-radius: 5px;
-  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 6%, rgb(var(--v-theme-surface)));
+.app-customizer-panel :is(.app-customizer-panel__direction, .app-customizer-panel__content-width, .app-customizer-controls__row) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
 }
 
-.app-customizer-panel .sidebar-preview::before,
+.app-customizer-panel
+  :is(
+    .app-customizer-panel__direction-options,
+    .app-customizer-panel__width-options,
+    .app-customizer-controls__toggle,
+    .app-customizer-panel__menu-orientation > .d-flex
+  ),
+.app-customizer-panel .custom-font .v-selection-control-group {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.app-customizer-panel .app-customizer-panel__content .app-customizer-controls__toggle {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.app-customizer-panel .app-customizer-controls__appearance {
+  gap: 24px;
+}
+
+.app-customizer-panel .app-customizer-panel__content .v-btn,
+.app-customizer-panel .custom-font .font-option,
+.app-customizer-panel .surface-preview {
+  border: 2px solid rgba(var(--v-theme-on-surface), 0.16);
+  border-radius: 10px;
+  color: rgb(var(--v-theme-on-surface)) !important;
+  background-color: rgb(var(--v-theme-surface)) !important;
+}
+
+.app-customizer-panel .app-customizer-panel__content .v-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  padding: 10px 6px 8px;
+}
+
+.app-customizer-panel .app-customizer-panel__content .v-btn[aria-label]::after {
+  content: attr(aria-label);
+  position: static;
+  border: 0;
+  opacity: 1;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: normal;
+}
+
+.app-customizer-panel .app-customizer-panel__content .v-btn:focus-visible,
+.app-customizer-panel .font-option:focus-within,
+.app-customizer-panel .surface-preview:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.app-customizer-panel .app-customizer-panel__content .v-btn .v-btn__content {
+  width: 100%;
+}
+
+.app-customizer-panel .app-customizer-controls__toggle .v-btn__content {
+  height: 42px;
+}
+
+.app-customizer-panel .app-customizer-controls__toggle .v-btn .v-btn__content > span {
+  width: 84%;
+  color: rgb(var(--v-theme-primary));
+}
+
+.app-customizer-panel .app-customizer-controls__toggle .v-btn .filled span {
+  border-color: rgb(var(--v-theme-surface));
+}
+
+.app-customizer-panel .app-customizer-controls__height-preview span {
+  width: 100%;
+}
+
+.app-customizer-panel .custom-font .font-option {
+  grid-area: auto;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 6px 2px;
+}
+
+.app-customizer-panel .custom-font .font-option .v-label {
+  opacity: 1;
+  font-size: 0.875rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-customizer-panel :is(.app-customizer-controls__section, .theme-toggle-container, .custom-theme-colors) {
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.app-customizer-panel .theme-toggle-container {
+  display: grid;
+  place-items: center;
+}
+
+.app-customizer-panel .custom-theme-colors {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 379px) {
+  .app-customizer-panel .custom-theme-colors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.app-customizer-panel .custom-theme-colors .color-option {
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  transform: none;
+}
+
+.app-customizer-panel .custom-theme-colors .color-option.selected::after {
+  transform: translate(-50%, -50%);
+  text-shadow: 0 1px 3px #000;
+}
+
+.app-customizer-panel [data-form-presentation] .v-btn__content {
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.app-customizer-panel [data-form-presentation] .v-btn__content::before {
+  content: '';
+  width: min(100%, 112px);
+  height: 58px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
+  border-radius: 6px;
+  --accent: rgb(var(--v-theme-primary));
+  --muted: rgba(var(--v-theme-on-surface), 0.16);
+  --bar: linear-gradient(var(--accent) 0 0);
+  --field: linear-gradient(var(--muted) 0 0);
+  background-color: rgb(var(--v-theme-surface));
+  background-repeat: no-repeat;
+}
+
+.app-customizer-panel [data-form-presentation='continuous'] .v-btn__content::before {
+  background-image: var(--bar), var(--field), var(--bar), var(--field);
+  background-position:
+    90% 6px,
+    center 14px,
+    90% 31px,
+    center 39px;
+  background-size:
+    35% 4px,
+    84% 10px,
+    35% 4px,
+    84% 10px;
+}
+
+.app-customizer-panel [data-form-presentation='accordion'] .v-btn__content::before {
+  background-image: var(--bar), var(--field), var(--field), var(--field);
+  background-position:
+    center 5px,
+    center 17px,
+    center 31px,
+    center 43px;
+  background-size:
+    88% 9px,
+    76% 10px,
+    88% 8px,
+    88% 8px;
+}
+
+.app-customizer-panel [data-form-presentation='tabs'] .v-btn__content::before {
+  background-image: var(--bar), var(--field), var(--field), var(--bar), var(--field), var(--field);
+  background-position:
+    92% 6px,
+    center 6px,
+    8% 6px,
+    center 16px,
+    center 25px,
+    center 39px;
+  background-size:
+    26% 10px,
+    26% 10px,
+    26% 10px,
+    88% 2px,
+    82% 9px,
+    82% 9px;
+}
+
+.app-customizer-panel [data-form-presentation='stepper'] .v-btn__content::before {
+  --step: radial-gradient(circle, var(--muted) 5px, transparent 5.5px);
+  background-image:
+    radial-gradient(circle, var(--accent) 5px, transparent 5.5px), var(--step), var(--step), var(--field), var(--field), var(--field),
+    var(--bar);
+  background-position:
+    88% 5px,
+    center 5px,
+    12% 5px,
+    center 11px,
+    center 23px,
+    center 34px,
+    10% 45px;
+  background-size:
+    14px 14px,
+    14px 14px,
+    14px 14px,
+    66% 2px,
+    82% 7px,
+    82% 7px,
+    23% 6px;
+}
+
+.app-customizer-panel .menu-orientation-option .sidebar-preview {
+  --bar: rgb(var(--v-theme-primary));
+  --line: rgba(var(--v-theme-on-surface), 0.18);
+  width: min(100%, 112px);
+  height: 58px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
+  border-radius: 6px;
+  background: rgb(var(--v-theme-surface));
+  overflow: hidden;
+}
+
+.app-customizer-panel .menu-orientation-option .sidebar-preview::before {
+  inset: 3px 3px auto auto;
+  width: 22%;
+  height: calc(100% - 6px);
+  border-radius: 3px;
+  background: repeating-linear-gradient(white 0 2px, transparent 2px 9px) center 7px / 60% 30px no-repeat var(--bar);
+}
+
+.app-customizer-panel .menu-orientation-option .sidebar-preview.open::before {
+  width: calc(100% - 6px);
+  height: 13px;
+  background: repeating-linear-gradient(to left, white 0 12px, transparent 12px 18px) right 6px center / 60% 2px no-repeat var(--bar);
+}
+
+.app-customizer-panel .sidebar-preview::after {
+  content: '';
+  position: absolute;
+  inset: 6px 30% 6px 6px;
+  background:
+    linear-gradient(var(--line) 0 0) top right / 55% 5px,
+    linear-gradient(var(--line) 0 0) right bottom / 48% 65%,
+    linear-gradient(var(--line) 0 0) left bottom / 48% 65%;
+  background-repeat: no-repeat;
+}
+
+.app-customizer-panel .sidebar-preview.open::after {
+  inset: 21px 6px 6px;
+}
+
+.app-customizer-panel .v-btn :is(.header-preview, .direction-preview, .content-width-preview) {
+  width: min(100%, 112px);
+  height: 58px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
+  border-radius: 6px;
+  color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-surface));
+  opacity: 1;
+}
+
 .app-customizer-panel .header-preview::before {
-  background: rgb(var(--v-theme-primary));
+  background: currentColor;
   border-radius: 2px;
+  inset-inline: 4px;
+  top: 4px;
 }
 
-.app-customizer-panel .menu-orientation-option.active {
+.app-customizer-panel .header-preview--standard::before {
+  height: 16px;
+}
+
+.app-customizer-panel .header-preview--compact::before {
+  height: 8px;
+}
+
+.app-customizer-panel .header-preview::after {
+  content: '';
+  position: absolute;
+  inset: 25px 5px 5px;
+  background: rgba(var(--v-theme-on-surface), 0.14);
+  border-radius: 3px;
+}
+
+.app-customizer-panel .header-preview--compact::after {
+  top: 17px;
+}
+
+.app-customizer-panel .direction-preview::before {
+  width: 20%;
+  border-radius: 3px;
+  opacity: 1;
+}
+
+.app-customizer-panel .direction-preview::after {
+  width: 66%;
+  top: 9px;
+  bottom: 9px;
+  border: 0;
+  background: repeating-linear-gradient(rgba(var(--v-theme-on-surface), 0.32) 0 5px, transparent 5px 11px);
+}
+
+.app-customizer-panel .content-width-preview::after {
+  inset: 6px;
+  border-block: 5px solid currentColor;
+  background: rgba(var(--v-theme-primary), 0.14);
+  opacity: 1;
+}
+
+.app-customizer-panel .content-width-preview--compact::after {
+  inset-inline: 23%;
+}
+
+.app-customizer-panel .custom-font .font-option:has(input:checked),
+.app-customizer-panel .surface-preview.active,
+.app-customizer-panel .app-customizer-panel__content .v-btn:is(.active, .v-btn--variant-flat) {
   color: rgb(var(--v-theme-primary)) !important;
   border: 2px solid rgb(var(--v-theme-primary)) !important;
   background: color-mix(in srgb, rgb(var(--v-theme-primary)) 14%, rgb(var(--v-theme-surface))) !important;

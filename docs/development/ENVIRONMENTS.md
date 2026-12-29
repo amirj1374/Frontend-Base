@@ -82,3 +82,9 @@ No application code changes are needed. Do not branch on environment names in co
 - Real URLs, Keycloak realm/client IDs per environment (kept in `.env.<mode>` or CI variables — this repository does not invent them).
 - Whether deployments need **runtime** configuration (one artifact promoted across environments). That requires a deployment contract (e.g. a `config.json` served beside `index.html`); until it exists, one artifact per environment is built.
 - A safe development backend (or mock service) for Demo mode data.
+
+### نمودارهای داشبورد در توسعهٔ محلی
+
+در اجرای bun run dev با احراز هویت demo و مرورگر روی localhost یا 127.0.0.1، فقط دو درخواست خواندنی نمودارها از مسیر هم‌مبدأ /__demo_dashboard در Vite عبور می‌کنند. مقدار پیش‌فرض مقصد همان VITE_API_BASE_URL است. اگر این محیط سرویس پست را ندارد، در .env.dev.local مقدار DASHBOARD_API_BASE_URL را برابر آدرس پایهٔ تأییدشدهٔ سرویس توسعه، بدون مسیر services/postservice، قرار دهید و Vite را دوباره راه‌اندازی کنید. این گزینه در کد مرورگر قرار نمی‌گیرد. نشانی محیط عملیاتی یا اطلاعات ورود را وارد نکنید.
+
+در تست محلی هر دو مسیر بالادستی پاسخ 404 دادند. این وضعیت یعنی مسیر یا سرویس در مقصد فعلی موجود نیست. برای تأیید نهایی، در Network باید برای هر دو نمودار پاسخ 200 با JSON معتبر ببینید. نسخه‌های ساخته‌شده، Keycloak، اتصال از شبکه و درخواست‌های وثیقه از مسیر قبلی استفاده می‌کنند.
