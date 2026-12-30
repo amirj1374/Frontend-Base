@@ -210,6 +210,7 @@ Use UI Kit `AppForm` with one `FormSection` per section, including single-sectio
 kept across switches. Fields remain explicit Vue templates with field-level rules (no schema-driven
 rendering). The DEV-only reference is `/dev/adaptive-form` (`src/components/sections/showcase/AdaptiveFormShowcase.vue`),
 which shows conditional and dependent fields, money and date inputs, reset and submit without a backend call.
+Reset clears the model, submission and validation. In stepper mode the showcase also calls `AppForm.goTo` to return to the customer section. Other layouts keep their current section.
 In that example `MoneyInput` uses a small typed bridge for `null` because its declared prop type is
 `number | undefined` under this project's strict template checking.
 `useFormValidation` accepts both the boolean result of `AppForm.validate()` and Vuetify's validation result;

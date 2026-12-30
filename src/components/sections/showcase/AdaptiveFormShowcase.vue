@@ -13,7 +13,8 @@ import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { messages } from '@/messages';
 
 const customizer = useCustomizerStore();
-const formRef = ref<{ resetValidation: () => void } | null>(null);
+const firstSection = 'customer';
+const formRef = ref<InstanceType<typeof AppForm> | null>(null);
 const submitted = ref<string | null>(null);
 
 const initialModel = () => ({
@@ -124,7 +125,9 @@ function onSubmit() {
 function reset() {
   Object.assign(model, initialModel());
   submitted.value = null;
-  formRef.value?.resetValidation();
+  const form = formRef.value;
+  form?.resetValidation();
+  if (form?.mode === 'stepper') void form.goTo(firstSection);
 }
 const layoutNames: Record<string, string> = { continuous: 'پیوسته', accordion: 'آکاردئونی', tabs: 'زبانه‌ای', stepper: 'مرحله‌ای' };
 </script>
@@ -141,7 +144,7 @@ const layoutNames: Record<string, string> = { continuous: 'پیوسته', accord
 
     <v-card class="pa-5">
       <AppForm ref="formRef" submit-label="ثبت درخواست" @submit="onSubmit">
-        <FormSection id="customer" title="مشخصات مشتری">
+        <FormSection :id="firstSection" title="مشخصات مشتری">
           <v-row>
             <v-col cols="12" md="4">
               <v-select
@@ -332,8 +335,8 @@ const layoutNames: Record<string, string> = { continuous: 'پیوسته', accord
           />
         </FormSection>
 
-        <template #actions="{ submit, canSubmit }">
-          <v-btn variant="tonal" data-test="form-reset" @click="reset">بازنشانی فرم</v-btn>
+        <template #actions="{ submit, canSubmit, loading }">
+          <v-btn variant="tonal" data-test="form-reset" :disabled="loading" @click="reset">بازنشانی فرم</v-btn>
           <v-btn v-if="canSubmit" color="primary" data-test="app-form-submit" @click="submit">ثبت درخواست</v-btn>
         </template>
       </AppForm>
