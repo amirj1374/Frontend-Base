@@ -55,6 +55,9 @@ function checkUiKit(uiKit) {
     'dist/forms.es.js',
     'dist/layout.es.js',
     'dist/form-tools.es.js',
+    'dist/inputs.es.js',
+    'dist/shared.es.js',
+    'dist/loading.es.js',
     'dist/index.d.ts'
   ]) {
     if (!existsSync(path.join(uiKit, file))) fail(`${file} missing in ${uiKit}. Run "bun run build:lib" or "bun run dev:link" there.`);
@@ -72,7 +75,7 @@ function writeTsconfig(uiKit) {
         '@/*': ['./src/*'],
         [PACKAGE]: [rel(path.join(uiKit, 'dist/index.d.ts'))],
         ...Object.fromEntries(
-          ['layout', 'table', 'forms', 'form-tools', 'runtime', 'chat', 'pdf-viewer', 'stepper', 'utils']
+          ['inputs', 'shared', 'loading', 'layout', 'table', 'forms', 'form-tools', 'runtime', 'chat', 'pdf-viewer', 'stepper', 'utils']
             .filter((name) => existsSync(path.join(uiKit, 'dist', name + '.d.ts')))
             .map((name) => [PACKAGE + '/' + name, [rel(path.join(uiKit, 'dist', name + '.d.ts'))]])
         ),

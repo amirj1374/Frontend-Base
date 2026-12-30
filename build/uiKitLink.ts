@@ -85,7 +85,7 @@ export function uiKitRuntimeAliases(link: UiKitLink | null): Alias[] {
   if (!link) return [];
   return [
     {
-      find: /^@amirjalili1374\/ui-kit\/(layout|table|forms|runtime|chat|pdf-viewer|stepper|utils|form-tools)$/,
+      find: /^@amirjalili1374\/ui-kit\/(inputs|shared|loading|layout|table|forms|runtime|chat|pdf-viewer|stepper|utils|form-tools)$/,
       replacement: path.join(link.root, 'dist', '$1.es.js')
     }
   ];

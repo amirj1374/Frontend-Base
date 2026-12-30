@@ -5,6 +5,8 @@ here; the reusable behavior and UI come from UI Kit (`@amirjalili1374/ui-kit` na
 
 ## Where things live
 
+The authenticated collateral group includes `/collateral/register` and `/collateral/assign`. Each route owns its breadcrumb and starts a fresh draft. No customer or file identifiers are passed in the URL.
+
 The lending menu links to `/lending/products` and `/lending/facility-basic-info`. The latter uses the WPF title «مدیریت مطالبات» and search alias «اطلاعات پایه تسهیلات». Both follow the authenticated business layout. No lending-specific action permissions have been supplied. The existing due/overdue report mappings under `/facilities` do not establish product-management permissions. Backend authorization remains necessary.
 
 
@@ -27,6 +29,8 @@ page heading and breadcrumb card at a consistent height. FullLayout resets the w
 When a DataTable action bar follows this card directly, the layout adds spacing above and below the bar.
 
 ## Adding migrated WPF menus
+
+The lending menu includes `lending.approval` at `/lending/approval-request`. Its page owns the breadcrumb and uses the navigation trail.
 
 Add explicit `NavNode` entries to `productionNavigation`:
 
@@ -68,7 +72,7 @@ be static Persian labels and must not contain customer data. Search results curr
   icons; choosing one widens the drawer. Below 1280px the drawer is a temporary overlay that closes on
   navigation.
 - **Adaptive sidebar width:** the drawer follows the deepest *visible* level (`AppNavPanel` emits
-  `depth-change`): 280 / 320 / 360 / 400 / 440px for levels 1–5. The width is capped at 30% of the viewport
+  `depth-change`): base widths of 280 / 320 / 360 / 400 / 440px for levels 1–5. On desktop, the shell subtracts 48px (88px for precision), with a 232px minimum. Overlay widths keep the full base values. The width is capped at 30% of the viewport
   on desktop (≥1280px, where the drawer pushes the content), 60% on tablets and 90% on phones (overlay
   drawers). It shrinks again when groups collapse. Vuetify animates the drawer width and `v-main` padding
   and turns both off for `prefers-reduced-motion`.
@@ -106,6 +110,12 @@ development builds.
 
 ## Release dependency
 
-The application pins UI Kit 1.14.0 from npm, which provides the navigation and Adaptive Form
+The application pins UI Kit 1.15.0 from npm, which provides the navigation and Adaptive Form
 exports used by the application. The [local UI Kit link](../development/UI_KIT_LOCAL_LINK.md) is available
 for development; CI and release builds use the version pinned in `package.json` and `bun.lock`.
+
+### باز شدن منوی فشرده
+
+در دسکتاپ، `VerticalSidebar` عرض مقصد را از `adaptiveSidebarWidth` به `--drawer-width` می‌دهد. حداقل عرض درخت با کسر خط کناری و فاصلهٔ قاب تعیین می‌شود. به این ترتیب هنگام تغییر عرض کشو متن فارسی دوباره حرف‌به‌حرف شکسته نمی‌شود. شکست طبیعی عنوان‌های بلند حفظ می‌شود. محوشدن تدریجی فقط با اجازهٔ حرکت فعال است.
+
+برای بررسی، در عرض ۱۲۸۰ پیکسل و بالاتر منو را چند بار سریع باز و بسته کنید. ارتفاع هر عنوان هنگام باز شدن نباید از ارتفاع نهایی آن بیشتر شود. جای نشانگر مسیر، قاب ۲۰ پیکسلی سبک گرد و شیشه‌ای و باز شدن از طریق آیکن منو را هم بررسی کنید. در موبایل کشو همچنان روی محتوا باز می‌شود.

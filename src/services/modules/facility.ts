@@ -20,6 +20,16 @@ export const facilityTableClient = axios.create({
   }
 });
 const m = messages.lending;
+export const lendingCollateralUrl = root + 'collateral/get-all-active-collateral-type-list-for-lending-msg';
+export const profilesUrl = root + 'vouchermanagement/get-financial-profile-list';
+export interface FinancialProfile {
+  id: number;
+  title: string;
+  code?: number;
+}
+export function isMurabaha(code?: string) {
+  return code === '008' || code === '009';
+}
 export const factoringCode = '200';
 export interface ProductRow extends Record<string, unknown> {
   facilityCode: string;
@@ -155,9 +165,12 @@ function businessDay(value: unknown) {
   if (date.toISOString().slice(0, 10) !== day) throw Error(m.invalid);
   return date;
 }
-export async function financialYear() {
+export async function currentBusinessDay() {
   const { data } = await http.get(root + 'system/load-current-business-date-msg');
-  const date = businessDay(data?.currentBusinessDate);
+  return businessDay(data?.currentBusinessDate);
+}
+export async function financialYear() {
+  const date = await currentBusinessDay();
   const year = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', { timeZone: 'UTC', year: 'numeric' })
     .formatToParts(date)
     .find((p) => p.type === 'year');

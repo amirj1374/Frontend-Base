@@ -13,7 +13,7 @@ import { useAccessStore } from '@/stores/access';
 import { installGlobalErrorHandlers } from '@/errors/globalHandlers';
 
 /**
- * Charts are heavy (~1.9 MB raw). Loading the global `<apexchart>` wrapper on
+ * Keep the browser chart engine lazy. Loading the global `<apexchart>` wrapper on
  * demand keeps ApexCharts out of the startup bundle for pages without charts.
  */
 const AsyncApexChart = defineAsyncComponent(() => import('@/components/common/BaseApexChart.vue'));

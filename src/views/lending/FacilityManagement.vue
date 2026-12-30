@@ -62,6 +62,10 @@ const submitHandler = tableSubmit(
     'commissionCalculationMethodId',
     'commissionReceiptMethodId',
     'minRatioOfAdvancePayFor',
+    'discountFactorRate',
+    'notReceiptCommission',
+    'fieldBankShareInterestPercent',
+    'interestCalculationMethodIdList',
     ...factoringFields.map((f) => f.key),
     ...ranges.flatMap((range) => [...range.keys])
   ],

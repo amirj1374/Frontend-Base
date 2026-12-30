@@ -48,6 +48,23 @@
 .sidebar-tree {
   position: relative;
 }
+/* Lay out Persian labels at the destination width while Vuetify reveals the drawer.
+   The 1px inline-end border and the optional frame are outside the tree. */
+@media (min-width: 1280px) {
+  .rightSidebar:not(.v-navigation-drawer--rail) .sidebar-tree {
+    min-inline-size: calc(var(--drawer-width) - var(--drawer-inset, 0px) - 1px);
+  }
+}
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .rightSidebar:not(.v-navigation-drawer--rail) .sidebar-tree {
+    animation: sidebar-reveal 150ms ease-out 90ms backwards;
+  }
+}
+@keyframes sidebar-reveal {
+  from {
+    opacity: 0;
+  }
+}
 .rightSidebar .app-nav-panel__row:not([data-depth='0'])::before {
   display: none;
 }
@@ -61,13 +78,13 @@
 }
 .sidebar-active-path path {
   fill: none;
-  stroke: rgba(var(--v-theme-primary), 0.75);
+  stroke: var(--nav-guide, var(--shell-accent));
   stroke-width: 1.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .sidebar-active-path circle {
-  fill: rgb(var(--v-theme-primary));
+  fill: var(--nav-guide, var(--shell-accent));
   stroke: rgba(var(--v-theme-primary), 0.3);
   stroke-width: 3;
   paint-order: stroke fill;

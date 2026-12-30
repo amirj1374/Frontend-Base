@@ -1,5 +1,5 @@
 import { it, expect, describe } from 'vitest';
-import { toFacility, maximum } from './facilityModel';
+import { validateNewFacility, toFacility, maximum } from './facilityModel';
 import { decimal, amountRule } from '@/forms/facility';
 describe('facility form constraints', () => {
   it('converts factoring periods and shares with WPF precision', () => {
@@ -23,4 +23,45 @@ describe('facility form constraints', () => {
     expect(maximum('۳۰')('۲۹')).not.toBe(true);
     expect(amountRule(Number.MAX_SAFE_INTEGER + 1)).not.toBe(true);
   });
+});
+describe('new product contract', () => {
+  const product = {
+    contractId: 12,
+    contractCode: '009',
+    currencyCode: 'IRR',
+    financialProfileId: 8,
+    fundsFlag: false,
+    instalmentFlag: true,
+    loanInterestModelId: 9,
+    interestCalculationMethodIdList: [3],
+    penaltyCalculationBaseId: 7,
+    amountMin: 10,
+    amountMax: 500,
+    penaltyRateMin: '۰',
+    penaltyRateMax: '۶٫۵',
+    interestRateMin: '۱۰',
+    interestRateMax: '۲۲',
+    notReceiptCommission: '۰',
+    fieldBankShareInterestPercent: '۹۵',
+    discountFactorRate: '۱٫۲۵',
+    minRatioOfAdvancePayFor: '۰'
+  };
+  it('keeps numeric zeroes and converts rates', () => {
+    const dto = toFacility(product, {});
+    expect(dto).toMatchObject({ penaltyRateMin: 0, penaltyRateMax: 6.5, discountFactorRate: 1.25, notReceiptCommission: 0 });
+    expect(() => validateNewFacility(dto)).not.toThrow();
+  });
+  it.each([
+    { instalmentFlag: false },
+    { penaltyCalculationBaseId: 0 },
+    { notReceiptCommission: null },
+    { discountFactorRate: undefined },
+    { interestCalculationMethodIdList: [] },
+    { amountMin: 0 },
+    { interestRateMin: 0 },
+    { penaltyRateMin: 9 },
+    { loanInterestModelId: undefined }
+  ])('rejects invalid required values %o', (patch) =>
+    expect(() => validateNewFacility(toFacility({ ...product, ...patch }, {}))).toThrow()
+  );
 });

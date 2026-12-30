@@ -1,0 +1,423 @@
+// The page and drawer are owned by the application. AtlasTable reads the shared kit tokens.
+.v-application[class*='surface-'] {
+  --shell-ink: #101725;
+  --shell-accent: color-mix(in srgb, rgb(var(--v-theme-primary)) 38%, var(--shell-ink));
+  --shell-page: #f1f4f8;
+  .app-nav-search__input::placeholder {
+    color: var(--shell-ink);
+    opacity: 0.74;
+  }
+  .app-nav-search__kbd {
+    opacity: 0.85;
+  }
+  .data-table-container .pagination-wrapper .atlas-count svg {
+    color: var(--shell-accent);
+  }
+  .app-nav-breadcrumbs__segment {
+    color: color-mix(in srgb, var(--shell-ink) 86%, transparent);
+  }
+  .app-nav-breadcrumbs__current,
+  .app-nav-breadcrumbs__link:hover {
+    color: var(--shell-accent);
+  }
+  .page-breadcrumb .text-secondary {
+    color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 40%, var(--shell-ink)) !important;
+  }
+  .app-header.topbar .v-btn--icon {
+    &.text-primary,
+    &.text-secondary {
+      --action-color: var(--v-theme-primary);
+      color: color-mix(in srgb, rgb(var(--action-color)) 45%, var(--shell-ink)) !important;
+      background: color-mix(in srgb, rgb(var(--action-color)) 12%, rgb(var(--v-theme-surface))) !important;
+    }
+    &.text-secondary {
+      --action-color: var(--v-theme-secondary);
+    }
+  }
+  &:not(.surface-premium-executive, .surface-monochrome) .rightSidebar {
+    .app-nav-panel__item--active {
+      color: var(--active-nav-text, var(--shell-accent));
+    }
+    :is(.app-nav-panel__item--ancestor, .app-nav-panel__rail-item--active) {
+      color: var(--shell-accent);
+    }
+    .app-nav-panel__count {
+      color: var(--shell-ink);
+    }
+  }
+  --ui-row: 48px;
+  --ui-cell-space: clamp(12px, 1.5vw, 24px);
+  --ui-stripe: transparent;
+  .data-table-container .desktop-data-table .v-table__wrapper {
+    border-start-start-radius: var(--ui-shell-radius);
+    border-start-end-radius: var(--ui-shell-radius);
+  }
+  .data-table-container .desktop-data-table td {
+    font-size: 0.96rem;
+  }
+  .page-breadcrumb .v-breadcrumbs-item--disabled {
+    opacity: 0.82;
+  }
+  .page-breadcrumb .v-breadcrumbs-item {
+    color: rgb(var(--v-theme-on-surface));
+  }
+  .app-header.topbar .v-btn--icon:not(.rounded-circle) {
+    border-radius: var(--ui-button-radius, 8px);
+  }
+
+  .app-nav-panel__item {
+    min-height: 46px;
+    font-size: 0.94rem;
+  }
+  --shell-card: #fff;
+  --shell-line: #e1e7ef;
+  --shell-nav: var(--shell-card);
+  --shell-gutter: clamp(16px, 2.2vw, 32px);
+  --shell-shadow: 0 4px 14px #1a2e4610;
+  --shell-create: #10785c;
+  &[class*='v-theme--Dark'] {
+    --shell-ink: #fff;
+    --shell-page: #0e1621;
+    --shell-card: #192434;
+    --shell-line: #314055;
+    --shell-shadow: 0 7px 18px #0002;
+  }
+  background: var(--shell-page);
+  .v-main {
+    background: transparent;
+  }
+  .v-main > .page-wrapper {
+    min-height: 100%;
+    border-radius: 0 !important;
+    background: transparent;
+    padding: clamp(12px, 2.6vh, 26px) var(--shell-gutter);
+  }
+  .rightSidebar {
+    background: var(--shell-nav) !important;
+    border-inline-end: 1px solid var(--shell-line);
+  }
+  .app-header.topbar {
+    background: var(--shell-card) !important;
+    border-bottom: 1px solid var(--shell-line);
+  }
+  .page-breadcrumb .app-breadcrumb-card {
+    background: var(--shell-title, var(--shell-card)) !important;
+    box-shadow: var(--shell-shadow) !important;
+    border: var(--shell-title-border, 1px solid var(--shell-line)) !important;
+    border-radius: var(--ui-shell-radius) !important;
+  }
+  .atlas-toolbar > .v-btn:not(.v-btn--icon) {
+    border-radius: var(--ui-button-radius, 8px);
+    &.atlas-create {
+      background: var(--shell-create) !important;
+      color: var(--shell-create-text, white) !important;
+    }
+    &.atlas-refresh {
+      background: var(--shell-card);
+      border: 1px solid var(--shell-line);
+      .v-btn__underlay {
+        opacity: 0;
+      }
+    }
+  }
+  .data-table-container .desktop-data-table {
+    overflow: clip;
+    border-end-start-radius: 0 !important;
+    border-end-end-radius: 0 !important;
+  }
+  @media (max-width: 600px) {
+    --shell-gutter: 10px;
+  }
+}
+
+.v-application.surface-premium-executive {
+  --ui-head-text: var(--shell-accent);
+  --nav-guide: #c2cedd;
+  --shell-nav: linear-gradient(160deg, #192c46, #101b2d);
+  &[class*='v-theme--Dark'] {
+    --shell-nav: linear-gradient(160deg, #101d31, #08111f);
+  }
+  .page-breadcrumb .app-breadcrumb-card:before {
+    content: '';
+    position: absolute;
+    inset-block: 28%;
+    inset-inline-start: 5px;
+    width: 4px;
+    background: rgb(var(--v-theme-primary));
+    border-radius: 3px;
+  }
+}
+.v-application:is(.surface-minimal, .surface-tonal, .surface-monochrome, .surface-precision, .surface-glass) {
+  --shell-title: transparent;
+  --shell-title-border: 0;
+  .page-breadcrumb .app-breadcrumb-card {
+    box-shadow: none !important;
+    padding-inline: 0 !important;
+  }
+}
+.v-application:is(.surface-minimal, .surface-monochrome) {
+  --shell-create: rgb(var(--v-theme-primary));
+  --shell-create-text: rgb(var(--v-theme-on-primary));
+}
+.v-application.surface-minimal {
+  --shell-page: #fff;
+  --shell-nav: #f8fafc;
+  &[class*='v-theme--Dark'] {
+    --shell-page: #15191e;
+    --shell-card: #15191e;
+    --shell-nav: #11151a;
+    --shell-line: #2c333b;
+  }
+  --ui-table-surface: var(--shell-card);
+}
+.v-application.surface-precision {
+  .page-wrapper > div > .atlas-toolbar + .data-table-container .desktop-data-table .v-table__wrapper {
+    max-height: 430px;
+  }
+  --shell-gutter: 16px;
+  --ui-row: 38px;
+  --ui-stripe: rgba(var(--v-theme-on-surface), 0.03);
+  --ui-cell-space: 16px;
+  --shell-nav: #f8fafc;
+  &[class*='v-theme--Dark'] {
+    --shell-nav: #17202c;
+  }
+  .v-main > .page-wrapper {
+    padding-block: 12px;
+  }
+  .app-nav-panel__item {
+    min-height: 38px;
+    padding-block: 6px;
+  }
+  // Only combine adjacent page title and short toolbar, never unrelated page content.
+  @media (min-width: 1280px) {
+    .page-wrapper > div:has(> .page-breadcrumb:first-child + .atlas-toolbar:nth-last-child(2) + .data-table-container:last-child) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 24px;
+      > .atlas-toolbar {
+        margin-block: 0 !important;
+        max-width: 32vw;
+        flex-wrap: wrap;
+      }
+      > .data-table-container {
+        grid-column: 1/-1;
+        min-width: 0;
+      }
+    }
+  }
+}
+.v-application.surface-elevated {
+  --shell-page: #e9eef6;
+  --shell-shadow: var(--ui-depth);
+  --shell-title-border: 0;
+  .app-header.topbar,
+  .rightSidebar,
+  .atlas-toolbar > .v-btn {
+    box-shadow: var(--ui-depth) !important;
+  }
+  --active-nav-text: rgb(var(--v-theme-on-primary));
+  .app-nav-panel__item--active {
+    background: rgb(var(--v-theme-primary));
+  }
+}
+.v-application.surface-rounded {
+  --shell-page: #f4f1ed;
+  &[class*='v-theme--Dark'] {
+    --shell-page: #17181d;
+    --shell-card: #25272f;
+  }
+  --ui-table-surface: var(--shell-card);
+  .app-nav-panel__item {
+    border-radius: 24px;
+  }
+  .page-breadcrumb .app-breadcrumb-card {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+}
+.v-application.surface-tonal {
+  --shell-create: #616940;
+  &,
+  &[class*='v-theme--Dark'] {
+    --shell-card: var(--ui-table-surface);
+    --shell-page: color-mix(in srgb, rgb(var(--v-theme-surface)) 92%, rgb(var(--v-theme-primary)));
+    --shell-nav: color-mix(in srgb, rgb(var(--v-theme-surface)) 86%, rgb(var(--v-theme-primary)));
+    --shell-line: rgba(var(--v-theme-primary), 0.15);
+  }
+  .app-header.topbar {
+    background: transparent !important;
+  }
+  .atlas-toolbar > .atlas-refresh {
+    color: var(--shell-accent);
+  }
+}
+.v-application.surface-monochrome {
+  --shell-page: #f4f4f4;
+  --nav-guide: #ddd;
+  --shell-nav: #191919;
+  --shell-line: #dedede;
+  &[class*='v-theme--Dark'] {
+    --shell-page: #111;
+    --shell-nav: #090909;
+    --shell-card: #1b1b1b;
+    --shell-line: #353535;
+  }
+  .page-breadcrumb .app-breadcrumb-card {
+    border-bottom: 2px solid currentColor !important;
+    border-radius: 0 !important;
+  }
+  .atlas-pages .v-pagination__item--is-active .v-btn {
+    color: var(--shell-card);
+    background: var(--ui-grid-text);
+  }
+}
+.v-application.surface-glass {
+  --glass-base: #f6f8fc;
+  --glass-tint: 26%;
+  &,
+  &[class*='v-theme--Dark'] {
+    --shell-page:
+      radial-gradient(ellipse at 86% 20%, color-mix(in srgb, rgb(var(--v-theme-primary)) var(--glass-tint), transparent), transparent 54%),
+      radial-gradient(ellipse at 2% 91%, color-mix(in srgb, rgb(var(--v-theme-secondary)) var(--glass-tint), transparent), transparent 55%),
+      linear-gradient(
+        125deg,
+        color-mix(in srgb, rgb(var(--v-theme-secondary)) 9%, var(--glass-base)),
+        color-mix(in srgb, rgb(var(--v-theme-primary)) 6%, var(--glass-base))
+      );
+  }
+  --shell-nav: #ffffff70;
+  --shell-card: #ffffffb8;
+  --shell-line: #ffffff90;
+  &[class*='v-theme--Dark'] {
+    --glass-base: #0e1626;
+    --glass-tint: 32%;
+    --shell-nav: #13223499;
+    --shell-card: #142134dc;
+    --shell-line: #ffffff28;
+  }
+  .rightSidebar,
+  .app-header.topbar {
+    backdrop-filter: blur(14px);
+  }
+  .rightSidebar.v-navigation-drawer--temporary {
+    background: rgb(var(--v-theme-surface)) !important;
+  }
+}
+@media (min-width: 1280px) {
+  .v-application:is(.surface-rounded, .surface-glass) {
+    --header-inset: 6px;
+    --header-offset: calc(var(--frame-gap) - var(--header-inset));
+
+    .app-header.topbar {
+      // Keep search results outside the painted frame.
+      margin-top: var(--header-offset);
+      padding-inline: calc(var(--frame-gap) + 10px);
+      background: transparent !important;
+      border: 0;
+      backdrop-filter: none;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: var(--header-inset) var(--frame-gap);
+        border-radius: var(--ui-shell-radius);
+        background: var(--shell-card);
+        border: 1px solid var(--shell-line);
+        pointer-events: none;
+      }
+    }
+
+    .v-main {
+      margin-top: calc(var(--app-header-height) + var(--header-offset));
+      height: calc(100vh - var(--app-header-height) - var(--header-offset));
+    }
+
+    .rightSidebar {
+      // Leave the inner edge flush with the drawer slot. The header supplies the gap between panels.
+      padding-block: var(--frame-gap);
+      --drawer-inset: var(--frame-gap);
+      padding-inline-start: var(--drawer-inset);
+      clip-path: inset(var(--frame-gap) var(--frame-gap) var(--frame-gap) 0 round var(--ui-shell-radius));
+      &:dir(ltr) {
+        clip-path: inset(var(--frame-gap) 0 var(--frame-gap) var(--frame-gap) round var(--ui-shell-radius));
+      }
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .v-application.surface-glass {
+    .rightSidebar,
+    .app-header.topbar {
+      backdrop-filter: none;
+      background: rgb(var(--v-theme-surface)) !important;
+    }
+    .data-table-container {
+      background: rgb(var(--v-theme-surface));
+    }
+  }
+}
+.v-application.surface-premium-executive,
+.v-application.surface-tonal {
+  td[data-column='collateralGroupTypeName'] .data-table-preview-text::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--v-theme-primary));
+    margin-inline-end: 8px;
+    vertical-align: middle;
+  }
+}
+.v-application.surface-rounded tr:not(.is-selected) td[data-column='collateralGroupTypeName'] .data-table-preview-text {
+  background: rgba(var(--v-theme-primary), 0.11);
+  border-radius: 24px;
+  padding: 3px 14px;
+  font-size: 0.9rem;
+}
+.data-table-container .desktop-data-table .v-table__wrapper tbody tr.data-row:hover:not(.is-selected) td:first-child {
+  box-shadow: inset -3px 0 rgb(var(--v-theme-primary));
+  &:dir(ltr) {
+    box-shadow: inset 3px 0 rgb(var(--v-theme-primary));
+  }
+}
+
+// Dialogs are teleported outside .v-application. Derive their ink locally from Vuetify.
+.v-dialog {
+  --shell-ink: rgb(var(--v-theme-on-surface));
+  --shell-accent: color-mix(in srgb, rgb(var(--v-theme-primary)) 38%, var(--shell-ink));
+}
+
+:is(.page-wrapper, .v-dialog) {
+  .v-btn:not(:disabled):is(.v-btn--variant-tonal, .v-btn--variant-text, .v-btn--variant-outlined).text-primary,
+  .app-form__step--done .app-form__step-number,
+  .app-adaptive-section--accordion:not(.app-adaptive-section--open, .app-adaptive-section--invalid) .app-adaptive-section__indicator {
+    color: var(--shell-accent) !important;
+  }
+  .app-form__tab--active:not(.app-form__tab--invalid)::after {
+    background: var(--shell-accent);
+  }
+  .app-page-header p,
+  .app-empty-state p {
+    color: color-mix(in srgb, var(--shell-ink) 76%, transparent);
+  }
+  .app-empty-state__icon {
+    background: rgba(var(--v-theme-primary), 0.1);
+    color: var(--shell-accent);
+  }
+  .app-status-badge {
+    color: color-mix(in srgb, var(--status-color) 36%, var(--shell-ink));
+  }
+  .v-alert--variant-tonal :is(.v-alert__content, .v-alert__prepend) {
+    color: var(--shell-ink);
+  }
+  .v-input--error:not(.v-input--disabled) .v-messages {
+    color: color-mix(in srgb, rgb(var(--v-theme-error)) 56%, var(--shell-ink));
+    opacity: 1;
+  }
+  .v-input:not(.v-input--disabled, .v-input--error) .v-messages {
+    opacity: 0.8;
+  }
+}

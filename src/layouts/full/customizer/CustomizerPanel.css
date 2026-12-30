@@ -99,7 +99,7 @@
 
 .app-customizer-panel .app-customizer-controls__toggle .v-btn .v-btn__content > span {
   width: 84%;
-  color: rgb(var(--v-theme-primary));
+  color: var(--shell-accent);
 }
 
 .app-customizer-panel .app-customizer-controls__toggle .v-btn .filled span {
@@ -293,7 +293,7 @@
   height: 58px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
   border-radius: 6px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--shell-accent);
   background: rgb(var(--v-theme-surface));
   opacity: 1;
 }
@@ -353,9 +353,30 @@
 .app-customizer-panel .custom-font .font-option:has(input:checked),
 .app-customizer-panel .surface-preview.active,
 .app-customizer-panel .app-customizer-panel__content .v-btn:is(.active, .v-btn--variant-flat) {
-  color: rgb(var(--v-theme-primary)) !important;
-  border: 2px solid rgb(var(--v-theme-primary)) !important;
+  color: var(--shell-accent) !important;
+  border: 2px solid var(--shell-accent) !important;
   background: color-mix(in srgb, rgb(var(--v-theme-primary)) 14%, rgb(var(--v-theme-surface))) !important;
   box-shadow: 0 0 0 2px rgba(var(--v-theme-primary), 0.12) !important;
   font-weight: 700;
+}
+
+.app-customizer-panel .app-customizer-panel__card .v-tabs .v-tab,
+.app-customizer-panel .v-chip.text-primary,
+.app-customizer-panel .app-customizer-submit__hint,
+.app-customizer-panel .surface-preview small {
+  color: var(--shell-accent) !important;
+}
+
+.app-customizer-panel .app-customizer-panel__card .v-tabs .v-tab {
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 6%, rgb(var(--v-theme-surface))) !important;
+}
+
+.app-customizer-panel .color-option.selected::after {
+  color: white;
+  background: #192434;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
 }

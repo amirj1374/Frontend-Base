@@ -9,7 +9,7 @@ import { messages } from '@/messages';
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/services/axiosInstance', () => ({ default: http }));
 vi.mock('@/navigation/useAppNavigation', () => ({ useAppNavigation: () => ({ trail: ref([]) }) }));
-vi.mock('@amirjalili1374/ui-kit', () => ({ MoneyInput: { template: '<input />' }, ShamsiDatePicker: { template: '<input />' } }));
+vi.mock('@amirjalili1374/ui-kit/inputs', () => ({ MoneyInput: { template: '<input />' }, ShamsiDatePicker: { template: '<input />' } }));
 const rows = [
   {
     contractId: 101,
@@ -79,12 +79,27 @@ describe('Lending product lookup', () => {
       expect(wrapper.getComponent({ name: 'FacilityForm' }).props('mode')).toBe('create');
       expect(wrapper.getComponent({ name: 'FormNotice' }).text()).toContain(messages.lending.catalogHint);
       const form = wrapper.getComponent({ name: 'FacilityForm' });
+      const profile = form.getComponent({ name: 'LookupField' });
+      expect(profile.props()).toMatchObject({ apiUrl: '/api/v1/lending/vouchermanagement/get-financial-profile-list', browseOnly: true });
+      profile.vm.$emit('update:modelValue', { id: 17, title: 'selected', code: 5 });
+      await flushPromises();
+      expect(profile.props('modelValue')).toMatchObject({ id: 17, title: 'selected' });
       const add = form.findAll('button').find((btn) => btn.text() === messages.lending.add)!;
       await add.trigger('click');
       const coverage = () => form.findAll('.v-text-field').filter((field) => field.text().includes(messages.lending.principalRatio));
       const input = coverage()[0].get('input').element;
       await add.trigger('click');
       expect(coverage()).toHaveLength(2);
+      expect(
+        form
+          .findAllComponents({ name: 'LookupField' })
+          .filter((f) => f.props('apiUrl') === '/api/v1/lending/collateral/get-all-active-collateral-type-list-for-lending-msg')
+      ).toHaveLength(2);
+      const highlighted = form.findAll('[data-new-collateral]');
+      expect(highlighted).toHaveLength(1);
+      expect(highlighted[0].text()).toContain(messages.lending.collateralHint);
+      expect(highlighted[0].get('input').element).toBe(document.activeElement);
+      expect(highlighted[0].element.contains(coverage()[0].element)).toBe(true);
       expect(coverage()[1].get('input').element).toBe(input);
       const body = input.closest<HTMLElement>('.adaptive-dialog > .v-card-text')!;
       Object.defineProperties(body, { clientHeight: { value: 300 }, scrollHeight: { value: 1400 } });

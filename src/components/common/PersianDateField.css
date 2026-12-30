@@ -1,0 +1,4 @@
+/* Only Vuetify owns the visible input and its validation. */
+.persian-date-field :deep(.vpd-input-group) {
+  display: none;
+}

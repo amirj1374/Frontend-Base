@@ -12,11 +12,16 @@ it('updates an open notice with the surface style and keeps the error action', a
   const customizer = useCustomizerStore(pinia);
   for (const [style, variant, radius, elevation] of [
     ['premium-executive', 'flat', 'lg', 1],
+    ['minimal', 'flat', 'lg', 0],
+    ['precision', 'flat', 'sm', 0],
+    ['monochrome', 'flat', 'sm', 0],
+    ['glass', 'tonal', 'lg', 1],
     ['rounded', 'tonal', 'xl', 1],
     ['tonal', 'tonal', 'lg', 0],
     ['elevated', 'elevated', 'lg', 3]
   ] as const) {
-    customizer.SET_SURFACE_STYLE(style);
+    // Isolate presentation from the installed kit's supported preset list.
+    Object.assign(customizer, { surfaceStyle: style });
     await nextTick();
     expect(wrapper.getComponent({ name: 'VAlert' }).props()).toMatchObject({ variant, rounded: radius, elevation, borderColor: 'error' });
   }

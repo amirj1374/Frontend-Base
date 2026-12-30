@@ -52,6 +52,24 @@ function routeFile(name) {
   if (!match) throw new Error('Missing route chunk: ' + name);
   return 'assets/' + match;
 }
+// Budget the deferred payloads independently of the initial page graph.
+const player = routeFile('lottie_light');
+const animation = routeFile('persian');
+const charts = routeFile('charts');
+for (const [label, entries, limit] of [
+  ['Browser charts', [charts], 300000],
+  ['Lottie SVG', [player], 60000],
+  ['Loader including animation', [player, animation], 70000]
+]) {
+  const bytes = entries.reduce((sum, file) => sum + gzipSync(read(file)).length, 0);
+  console.log(label, bytes, 'gzip bytes, budget', limit);
+  if (bytes > limit) process.exitCode = 1;
+  if (entries.some((file) => initial.has(file))) throw new Error(label + ' must stay lazy');
+}
+for (const file of assets.filter((name) => name.endsWith('.js'))) {
+  if (/\beval\s*\(|scoped_bm_rt|_expression_function/.test(read('assets/' + file).toString()))
+    throw new Error('Unexpected eval or Lottie expression engine in ' + file);
+}
 const tableStyle = '.data-table-container .v-table';
 if (initialCss.includes(tableStyle)) throw new Error('Table CSS in startup');
 if (

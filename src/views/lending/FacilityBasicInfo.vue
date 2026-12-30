@@ -3,7 +3,7 @@ import FormNotice from '@/components/common/FormNotice.vue';
 import { computed, ref } from 'vue';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { AppForm, FormSection } from '@amirjalili1374/ui-kit/forms';
-import { MoneyInput } from '@amirjalili1374/ui-kit';
+import { MoneyInput } from '@amirjalili1374/ui-kit/inputs';
 import { useFormValidation, rules } from '@/forms';
 import { amountRule, decimal, digits, required } from '@/forms/facility';
 import {

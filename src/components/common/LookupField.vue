@@ -3,6 +3,8 @@
     <v-text-field
       :model-value="displayValue"
       :label="label"
+      :rules="rules"
+      :error-messages="errorMessages"
       :placeholder="placeholder"
       :disabled="disabled"
       :density="density"
@@ -10,6 +12,8 @@
       :clearable="clearable"
       readonly
       @click="openDrawer"
+      @keydown.enter.prevent="openDrawer"
+      @click:append-inner="openDrawer"
       @click:clear="clearSelection"
       :append-inner-icon="icons.magnify"
       icon-color="primary"
@@ -27,6 +31,12 @@
 
             <div class="drawer-main">
               <div>
+                <div v-if="browseOnly" class="d-flex align-center justify-space-between mb-3">
+                  <h3 class="text-subtitle-1">{{ title }}</h3>
+                  <v-btn :disabled="pendingSelection.length !== 1" color="primary" @click="confirmSelection">{{
+                    messages.common.select
+                  }}</v-btn>
+                </div>
                 <AtlasTable
                   :title="props.title"
                   ref="dataTableRef"
@@ -35,10 +45,12 @@
                   data-mode="server"
                   :page-size="PAGE_SIZE"
                   :api-resource="props.apiUrl"
-                  :auto-fetch="false"
+                  :axios-instance="client"
+                  :auto-fetch="browseOnly"
+                  :multi-select="false"
                   :show-pagination="true"
                   :height="tableHeight"
-                  inlineFilter
+                  :inline-filter="!browseOnly"
                   :uniqueKey="props.uniqueKey"
                   selectable
                   @selection-change="onSelectionChange"
@@ -63,6 +75,7 @@
 </template>
 
 <script setup lang="ts" generic="TRow extends object = Record<string, unknown>">
+import type { AxiosInstance } from 'axios';
 import { PAGE_SIZE } from '@/config/pagination';
 import { shallowRef, ref, computed, watch } from 'vue';
 import { messages } from '@/messages';
@@ -78,6 +91,8 @@ type HeaderItem = Header & { searchable?: boolean };
 interface Props {
   modelValue?: TRow | null;
   label?: string;
+  rules?: Array<(value: unknown) => boolean | string>;
+  errorMessages?: readonly string[];
   title?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -86,6 +101,8 @@ interface Props {
   variant?: 'outlined';
   valueField?: string;
   apiUrl: string;
+  client?: AxiosInstance;
+  browseOnly?: boolean;
   header: HeaderItem[];
   displayField?: string;
   uniqueKey?: string;
@@ -158,9 +175,10 @@ const clearSelection = () => {
 
 // The previously published table binds its client at mount. Reset the unconfirmed draft as well.
 watch(
-  () => props.apiUrl,
-  () => {
+  () => [props.apiUrl, props.client, props.disabled] as const,
+  ([, client, disabled], [, previous]) => {
     pendingSelection.value = [];
+    if (disabled || client !== previous) closeDrawer();
   }
 );
 const onSelectionChange = (items: object[]) => {
@@ -169,6 +187,7 @@ const onSelectionChange = (items: object[]) => {
 };
 
 const applyFilter = async () => {
+  pendingSelection.value = [];
   const filters = dataTableRef.value?.getFilters?.() || {};
   const criteria = buildCriteria(filters);
   dataTableRef.value?.setCriteria?.(criteria);

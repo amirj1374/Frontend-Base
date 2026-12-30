@@ -36,6 +36,14 @@ export const productionNavigation: NavNode[] = [
         icon: menuIcons.information,
         to: '/lending/facility-basic-info',
         order: 1
+      },
+      {
+        id: 'lending.approval',
+        title: messages.approval.title,
+        aliases: [messages.approval.loanSelect],
+        icon: menuIcons.information,
+        to: '/lending/approval-request',
+        order: 2
       }
     ]
   },
@@ -51,7 +59,9 @@ export const productionNavigation: NavNode[] = [
         icon: menuIcons.information,
         to: '/collateral/basic-information',
         order: 0
-      }
+      },
+      { id: 'collateral.register', title: messages.pledge.register, to: '/collateral/register', order: 1 },
+      { id: 'collateral.assign', title: messages.pledge.assign, to: '/collateral/assign', order: 2 }
     ]
   }
 ];

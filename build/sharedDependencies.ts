@@ -7,6 +7,10 @@ export function checkSharedModules(ids: Iterable<string>) {
   for (const id of ids) {
     const path = id.replaceAll('\\', '/').split('?')[0];
     if (path.startsWith('\0')) continue;
+    // Inspect emitted modules, not build-time type imports or discarded dependencies.
+    if (/\/apexcharts\/dist\/apexcharts\.ssr\./.test(path)) throw new Error('Chart SSR runtime in browser bundle: ' + path);
+    if (/\/(vue3-lottie\/|lottie-web\/build\/player\/lottie(?:\.min)?\.js$)/.test(path))
+      throw new Error('Full Lottie runtime in browser bundle: ' + path);
     const match = /^(.*\/node_modules\/)(axios|vue3-perfect-scrollbar|perfect-scrollbar)\//.exec(path);
     if (!match) continue;
     const [, root, name] = match;

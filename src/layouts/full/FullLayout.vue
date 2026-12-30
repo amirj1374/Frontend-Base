@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import { useDisplay } from 'vuetify';
 import { AppNavBreadcrumbs } from '@amirjalili1374/ui-kit/layout';
+import { SHELL_FRAME_GAP } from '@/navigation/sidebarWidth';
 import { provideAppNavigation } from '@/navigation/useAppNavigation';
 import { messages } from '@/messages';
 import { dismissErrorToast, errorToast } from '@/errors/errorToast';
@@ -62,12 +63,13 @@ watch(() => customizer.actTheme, syncPageScrollbarColor, { flush: 'post' });
   <v-locale-provider :rtl="customizer.direction === 'rtl'">
     <v-app
       :theme="customizer.actTheme"
+      :style="{ '--frame-gap': SHELL_FRAME_GAP + 'px' }"
       :class="[
         customizer.fontTheme,
         `surface-${customizer.surfaceStyle}`,
         customizer.mini_sidebar ? 'mini-sidebar' : '',
         customizer.inputBg ? 'inputWithbg' : '',
-        customizer.compactHeader ? 'compact-header' : ''
+        customizer.compactHeader || String(customizer.surfaceStyle) === 'precision' ? 'compact-header' : ''
       ]"
     >
       <Customizer />

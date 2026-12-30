@@ -1,4 +1,4 @@
-import { computed, ref, onBeforeUnmount } from 'vue';
+import { computed, ref } from 'vue';
 import {
   accountTypes,
   contractForms,
@@ -8,19 +8,13 @@ import {
   type Choice,
   type ProductContract
 } from '@/services/modules/facility';
-import { fetchCollateralTypes } from '@/services/modules/collateral';
-import { messages } from '@/messages';
-const m = messages.lending;
 export function useFacilityOptions(original: Facility) {
   const accounts = ref<Choice[]>([]),
     systems = ref<Choice[]>([]),
-    forms = ref<Choice[]>([]),
-    collateral = ref<Choice[]>([]);
+    forms = ref<Choice[]>([]);
   const loading = ref(false),
     failed = ref(false),
     records = ref<Facility[]>([original]);
-  const controller = new AbortController();
-  onBeforeUnmount(() => controller.abort());
   const warn = () => {
     failed.value = true;
   };
@@ -29,13 +23,6 @@ export function useFacilityOptions(original: Facility) {
     .catch(warn);
   void fundsSystems()
     .then((v) => (systems.value = v))
-    .catch(warn);
-  void fetchCollateralTypes(controller.signal)
-    .then((rows) => {
-      collateral.value = [
-        ...new Map(rows.map((r) => [r.collateralTypeId, { id: r.collateralTypeId, description: r.collateralTypeName }])).values()
-      ];
-    })
     .catch(warn);
   // Only expose real code/description pairs returned for this contract. Never accept a raw ID from a text field.
   function choices(key: string, description: string, code?: string) {
@@ -56,7 +43,6 @@ export function useFacilityOptions(original: Facility) {
     activity: choices('economicSectionId', 'economicSectionDescription', 'economicSectionCode'),
     penalty: choices('penaltyCalculationBaseId', 'penaltyCalculationBaseDescription', 'penaltyCalculationBaseCode'),
     model: choices('loanInterestModelId', 'loanInterestModelDescription', 'loanInterestModelCode'),
-    profile: choices('financialProfileId', 'financialProfileId').map((p) => ({ ...p, title: m.financialCode + ' ' + p.title })),
     commission: choices('commissionCalculationMethodId', 'commissionCalculationMethodId'),
     receipt: choices('commissionReceiptMethodId', 'commissionReceiptMethodId'),
     methods: [...new Set(records.value.flatMap((r) => r.interestCalculationMethodIdList ?? []))],
@@ -79,5 +65,5 @@ export function useFacilityOptions(original: Facility) {
       loading.value = false;
     }
   }
-  return { accounts, systems, forms, collateral, loading, failed, lookups, resolve };
+  return { accounts, systems, forms, loading, failed, lookups, resolve };
 }

@@ -1,16 +1,26 @@
 <script setup lang="ts">
+import LookupField from '@/components/common/LookupField.vue';
 import FormNotice from '@/components/common/FormNotice.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import { mdiPlus } from '@mdi/js';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { AppForm, FormSection } from '@amirjalili1374/ui-kit/forms';
-import { MoneyInput, ShamsiDatePicker } from '@amirjalili1374/ui-kit';
+import PersianDateField from '@/components/common/PersianDateField.vue';
+import { MoneyInput } from '@amirjalili1374/ui-kit/inputs';
 import { rules, useFormFields, type ServerFieldErrors } from '@/forms';
 import { required, decimal, amountRule } from '@/forms/facility';
 import { messages } from '@/messages';
-import { factoringCode, type Facility, type ProductContract } from '@/services/modules/facility';
+import {
+  lendingCollateralUrl,
+  profilesUrl,
+  type FinancialProfile,
+  isMurabaha,
+  factoringCode,
+  type Facility,
+  type ProductContract
+} from '@/services/modules/facility';
 import { useFacilityOptions } from './useFacilityOptions';
-import { ranges, maximum, toFacility, factoringFields } from './facilityModel';
+import { validateNewFacility, isRialProduct, ranges, maximum, toFacility, factoringFields } from './facilityModel';
 const props = defineProps<{
   facility: Facility;
   saving?: boolean;
@@ -30,8 +40,40 @@ const { field, errors } = useFormFields(form, () => props.fieldErrors);
 const productTitle = field('title'),
   connectedAccounts = field('connectedAccountTypeIdList'),
   contractTypes = field('contractFormTypeIdList'),
-  profile = field('financialProfileId');
-const { lookups, resolve, accounts, forms, systems, failed, loading, collateral } = useFacilityOptions(props.facility);
+  profileId = field('financialProfileId');
+const profileTitle = ref('');
+const profile = computed<FinancialProfile | null>({
+  get: () =>
+    profileId.value
+      ? {
+          id: profileId.value,
+          title: profileTitle.value || String(form.value.financialProfileTitle || m.financialCode + ' ' + profileId.value)
+        }
+      : null,
+  set: (value) => {
+    profileId.value = value?.id;
+    profileTitle.value = value?.title ?? '';
+  }
+});
+const collateralHeaders = [
+  { key: 'collateralTypeCode', title: messages.collateral.code, sortable: false },
+  { key: 'description', title: m.collateral, sortable: false }
+];
+const profileHeaders = [
+  { key: 'code', title: m.financialCode, sortable: false },
+  { key: 'title', title: m.profile, sortable: false }
+];
+const creating = !view && !edit;
+const rial = computed(() => creating && isRialProduct(form.value));
+const murabaha = computed(() => creating && isMurabaha(form.value.contractCode));
+const positive = (v: unknown) => Number(v) > 0 || m.positive;
+const positiveId = (v: unknown) => (Number.isSafeInteger(v) && Number(v) > 0) || m.positive;
+const factors = [
+  ['fieldBankShareInterestPercent', m.bankShare],
+  ['notReceiptCommission', m.uncollected],
+  ['discountFactorRate', m.discountRate]
+] as const;
+const { lookups, resolve, accounts, forms, systems, failed, loading } = useFacilityOptions(props.facility);
 const error = ref('');
 const locked = computed(() => view || loading.value || props.saving);
 
@@ -41,7 +83,10 @@ async function selectContract(code: string) {
   error.value = '';
   if (!edit && !view && form.value.contractCode !== code) {
     if (form.value.contractCode && !window.confirm(m.confirmClose)) return;
+    profileTitle.value = '';
     form.value = {
+      fundsFlag: false,
+      instalmentFlag: isMurabaha(c.code),
       contractCode: c.code,
       contractDescription: c.description,
       title: form.value.title,
@@ -100,14 +145,24 @@ function collateralKey(row: object) {
   rowKeys.set(row, key);
   return key;
 }
-function addCollateral() {
+const collateralRows = ref<HTMLElement>();
+const addedKey = ref<symbol>();
+async function addCollateral() {
+  if (locked.value) return;
   const list = (form.value.collateralTypeAllocatedList ??= []);
   list.unshift({ collateralType: { id: null } });
+  addedKey.value = collateralKey(form.value.collateralTypeAllocatedList![0]);
+  await nextTick();
+  const row = collateralRows.value?.querySelector<HTMLElement>('[data-new-collateral]');
+  row?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+  row?.querySelector('input')?.focus({ preventScroll: true });
 }
 function save() {
   if (locked.value) return;
   try {
-    emit('submit', toFacility(form.value, props.facility));
+    const dto = toFacility(form.value, props.facility);
+    if (creating) validateNewFacility(dto);
+    emit('submit', dto);
   } catch {
     error.value = m.invalid;
   }
@@ -146,9 +201,8 @@ function save() {
               v-bind="server('title')"
           /></v-col>
           <v-col v-for="key in ['startDate', 'endDate'] as const" :key="key" cols="12" md="6">
-            <ShamsiDatePicker
+            <PersianDateField
               :model-value="form[key] ?? undefined"
-              output-format="date-only"
               :label="key === 'startDate' ? m.start : m.end"
               :disabled="locked"
               :clearable="key === 'endDate'"
@@ -165,7 +219,7 @@ function save() {
               :items="lookups[source]"
               :label="label"
               :no-data-text="m.unavailable"
-              :rules="key === 'currencyCode' ? [] : mandatory"
+              :rules="mandatory"
               :readonly="locked || (edit && key === 'subLedgerId')"
               v-bind="server(key)"
               @update:model-value="changeLookup(key, $event)"
@@ -196,7 +250,11 @@ function save() {
               v-bind="server('contractFormTypeIdList')"
           /></v-col>
           <v-col v-for="[key, label] in flags" :key="key" cols="12" sm="6" lg="3"
-            ><v-checkbox v-model="form[key]" :label="label" :readonly="locked || (edit && special.includes(key))" hide-details="auto"
+            ><v-checkbox
+              v-model="form[key]"
+              :label="label"
+              :readonly="locked || (edit && special.includes(key)) || (murabaha && key === 'instalmentFlag')"
+              hide-details="auto"
           /></v-col>
           <v-col v-if="form.fundsFlag" cols="12" md="6"
             ><v-autocomplete
@@ -233,7 +291,12 @@ function save() {
               @update:model-value="form[key] = $event"
               :label="(i ? m.maximum : m.minimum) + ' ' + m.principal"
               :readonly="locked"
-              :rules="[...(edit ? mandatory : []), amountRule, ...(i ? [maximum(form.amountMin)] : [])]"
+              :rules="[
+                ...(edit || rial ? mandatory : []),
+                () => amountRule(form[key]),
+                () => !rial || positive(form[key]),
+                () => !i || maximum(form.amountMin)(form[key])
+              ]"
               v-bind="server(key)"
             />
           </v-col>
@@ -246,7 +309,11 @@ function save() {
                 :maxlength="range.length"
                 :inputmode="range.places ? 'decimal' : 'numeric'"
                 :rules="[
-                  ...(edit && key.startsWith('duration') ? mandatory : []),
+                  ...((edit && key.startsWith('duration')) ||
+                  (creating && (key.startsWith('interestRate') || key.startsWith('penaltyRate')))
+                    ? mandatory
+                    : []),
+                  ...(rial && key.startsWith('interestRate') ? [rules.min(0.01)] : []),
                   ...(key === 'durationMax' ? [rules.min(1)] : []),
                   decimal(range.places, range.places ? 99.99 : undefined),
                   ...(i ? [maximum(form[range.keys[0]])] : [])
@@ -266,7 +333,7 @@ function save() {
               :no-data-text="m.unavailable"
               :label="label"
               :readonly="locked"
-              :rules="edit && key === 'penaltyCalculationBaseId' ? mandatory : []"
+              :rules="key === 'penaltyCalculationBaseId' || (rial && key === 'loanInterestModelId') ? [required, positiveId] : []"
               v-bind="server(key)"
               @update:model-value="changeLookup(key, $event)"
           /></v-col>
@@ -275,6 +342,8 @@ function save() {
               v-model="form.interestCalculationMethodIdList"
               multiple
               :items="lookups.methods"
+              :rules="rial ? mandatory : []"
+              v-bind="server('interestCalculationMethodIdList')"
               :label="m.methods"
               :readonly="locked"
           /></v-col>
@@ -284,18 +353,20 @@ function save() {
               :label="m.advance"
               inputmode="decimal"
               maxlength="5"
-              :rules="[...(edit ? mandatory : []), decimal(2)]"
+              :rules="[required, decimal(2)]"
               :readonly="locked"
               v-bind="server('minRatioOfAdvancePayFor')"
           /></v-col>
-          <v-col v-if="form.fieldBankShareInterestPercent != null" cols="12" md="6"
-            ><v-text-field
-              v-model="form.fieldBankShareInterestPercent"
-              :label="m.bankShare"
-              maxlength="5"
-              :rules="[decimal(2)]"
+          <v-col v-for="[key, label] in factors" :key="key" cols="12" md="6">
+            <v-text-field
+              v-model="form[key]"
+              :label="label"
+              inputmode="decimal"
+              :rules="[...(creating ? mandatory : []), decimal(2, key === 'fieldBankShareInterestPercent' ? 100 : undefined)]"
               :readonly="locked"
-          /></v-col>
+              v-bind="server(key)"
+            />
+          </v-col>
         </v-row>
         <h3 class="text-subtitle-1 my-4">{{ m.redemption }}</h3>
         <v-row dense>
@@ -337,47 +408,67 @@ function save() {
             >{{ m.add }}</v-btn
           >
         </div>
-        <v-row v-for="(a, index) in form.collateralTypeAllocatedList" :key="collateralKey(a)">
-          <v-col cols="12" md="4"
-            ><v-autocomplete
-              :model-value="a.collateralType.id"
-              :items="collateral"
-              item-title="description"
-              item-value="id"
-              :label="m.collateral"
-              :readonly="locked"
-              :rules="[
-                required,
-                (v: unknown) => form.collateralTypeAllocatedList?.filter((x) => x.collateralType.id === v).length === 1 || m.duplicate
-              ]"
-              @update:model-value="a.collateralType = { id: $event }"
-          /></v-col>
-          <v-col v-for="key in ['principleRatioPercentile', 'interestRatioPercentile'] as const" :key="key" cols="12" md="3">
-            <v-text-field
-              v-model="a[key]"
-              :label="key === 'principleRatioPercentile' ? m.principalRatio : m.interestRatio"
-              :readonly="locked"
-              inputmode="decimal"
-              maxlength="6"
-              :rules="[decimal(2, 999.99)]"
-            />
-          </v-col>
-          <v-col v-if="!view" cols="auto"
-            ><v-btn color="error" variant="text" :disabled="locked" @click="form.collateralTypeAllocatedList?.splice(index, 1)">{{
-              m.remove
-            }}</v-btn></v-col
+        <div ref="collateralRows">
+          <v-row
+            v-for="(a, index) in form.collateralTypeAllocatedList"
+            :key="collateralKey(a)"
+            :data-new-collateral="collateralKey(a) === addedKey ? '' : undefined"
+            :class="collateralKey(a) === addedKey ? 'bg-lightprimary rounded-lg border-s-lg border-primary mb-3' : undefined"
           >
-        </v-row>
+            <v-col v-if="collateralKey(a) === addedKey" cols="12" role="status" class="d-flex flex-wrap align-center ga-2 pb-0">
+              <v-chip color="primary" variant="flat" size="small">{{ m.newCollateral }}</v-chip>
+              <span class="text-body-2">{{ m.collateralHint }}</span>
+            </v-col>
+            <v-col cols="12" md="4"
+              ><LookupField
+                :model-value="
+                  a.collateralType.id == null
+                    ? null
+                    : { id: a.collateralType.id, description: a.collateralType.description || String(a.collateralType.id) }
+                "
+                :api-url="lendingCollateralUrl"
+                :header="collateralHeaders"
+                :title="m.collateral"
+                :label="m.collateral"
+                display-field="description"
+                browse-only
+                :disabled="locked"
+                :rules="[
+                  required,
+                  () =>
+                    form.collateralTypeAllocatedList?.filter((x) => x.collateralType.id === a.collateralType.id).length === 1 || m.duplicate
+                ]"
+                @update:model-value="a.collateralType = $event ? { id: $event.id, description: $event.description } : { id: null }"
+            /></v-col>
+            <v-col v-for="key in ['principleRatioPercentile', 'interestRatioPercentile'] as const" :key="key" cols="12" md="3">
+              <v-text-field
+                v-model="a[key]"
+                :label="key === 'principleRatioPercentile' ? m.principalRatio : m.interestRatio"
+                :readonly="locked"
+                inputmode="decimal"
+                maxlength="6"
+                :rules="[decimal(2, 999.99)]"
+              />
+            </v-col>
+            <v-col v-if="!view" cols="auto"
+              ><v-btn color="error" variant="text" :disabled="locked" @click="form.collateralTypeAllocatedList?.splice(index, 1)">{{
+                m.remove
+              }}</v-btn></v-col
+            >
+          </v-row>
+        </div>
       </FormSection>
       <FormSection id="special" :title="m.special">
-        <v-autocomplete
+        <LookupField
           v-model="profile"
-          :items="lookups.profile"
+          :header="profileHeaders"
+          :api-url="profilesUrl"
           :label="m.profile"
-          :no-data-text="m.unavailable"
-          :readonly="locked"
+          :title="m.profile"
+          :disabled="locked"
           :rules="mandatory"
-          v-bind="server('financialProfileId')"
+          :error-messages="errors.financialProfileId"
+          browse-only
         />
       </FormSection>
     </AppForm>

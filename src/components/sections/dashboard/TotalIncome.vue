@@ -36,7 +36,7 @@ const branchName = computed(() => {
               {{ position }}
               <!-- یا: {{ translatedRoles }} -->
             </h3>
-            <span class="text-subtitle-1 text-disabled font-weight-medium">{{ messages.dashboard.role }}</span>
+            <span class="text-subtitle-1 font-weight-medium">{{ messages.dashboard.role }}</span>
           </div>
         </div>
       </v-card-text>
@@ -46,7 +46,7 @@ const branchName = computed(() => {
     <v-card elevation="0" class="bg-primary overflow-hidden bubble-shape-sm bubble-primary">
       <v-card-text class="pa-5">
         <div class="d-flex align-center ga-4">
-          <v-btn color="darkprimary" icon rounded="sm" variant="flat" class="ti-btn-primary">
+          <v-btn color="primary" icon rounded="sm" variant="flat" class="ti-btn-primary">
             <IconTableShare stroke-width="1.5" width="25" class="ti-icon" />
           </v-btn>
 
@@ -54,7 +54,7 @@ const branchName = computed(() => {
             <h3 class="text-h3">
               {{ displayName }}
             </h3>
-            <span class="text-subtitle-1 text-medium-emphasis text-white">{{ messages.dashboard.fullName }}</span>
+            <span class="text-subtitle-1">{{ messages.dashboard.fullName }}</span>
           </div>
         </div>
       </v-card-text>
@@ -70,7 +70,7 @@ const branchName = computed(() => {
 
           <div>
             <h3 class="text-h3 font-weight-medium">{{ branchCode }} - {{ branchName }}</h3>
-            <span class="text-subtitle-1 text-disabled font-weight-medium">{{ messages.dashboard.branch }}</span>
+            <span class="text-subtitle-1 font-weight-medium">{{ messages.dashboard.branch }}</span>
           </div>
         </div>
       </v-card-text>

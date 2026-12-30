@@ -6,7 +6,9 @@
  */
 import { computed, reactive, ref, watch } from 'vue';
 import { AppForm, FormSection } from '@amirjalili1374/ui-kit/forms';
-import { MoneyInput, ShamsiDatePicker } from '@amirjalili1374/ui-kit';
+import { formatPersianDate } from '@/forms/persianDate';
+import PersianDateField from '@/components/common/PersianDateField.vue';
+import { MoneyInput } from '@amirjalili1374/ui-kit/inputs';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { messages } from '@/messages';
 
@@ -81,7 +83,7 @@ const rules = {
   firstName: [required('نام الزامی است.')],
   lastName: [required('نام خانوادگی الزامی است.')],
   nationalCode: [required('کد ملی الزامی است.'), tenDigits('کد ملی باید ۱۰ رقم باشد.')],
-  birthDate: [required('تاریخ تولد الزامی است.')],
+  birthDate: [required(messages.adaptiveForm.birthDateRequired)],
   companyName: [required('نام شرکت الزامی است.')],
   registrationNumber: [required('شماره ثبت الزامی است.')],
   economicCode: [(value: string) => !value || /^\d{12}$/.test(value) || 'کد اقتصادی باید ۱۲ رقم باشد.'],
@@ -117,7 +119,7 @@ const amountModel = computed<number | undefined>({
 const NO_AMOUNT = null as unknown as number;
 
 function onSubmit() {
-  submitted.value = JSON.stringify(model, null, 2);
+  submitted.value = JSON.stringify({ ...model, birthDate: formatPersianDate(model.birthDate) }, null, 2);
 }
 function reset() {
   Object.assign(model, initialModel());
@@ -170,7 +172,12 @@ const layoutNames: Record<string, string> = { continuous: 'پیوسته', accord
               />
             </v-col>
             <v-col cols="12" md="6">
-              <ShamsiDatePicker id="field-birthDate" v-model="model.birthDate" label="تاریخ تولد" :rules="rules.birthDate" />
+              <PersianDateField
+                id="field-birthDate"
+                v-model="model.birthDate"
+                :label="messages.adaptiveForm.birthDate"
+                :rules="rules.birthDate"
+              />
             </v-col>
           </v-row>
           <v-row v-else-if="model.customerType === 'legal'">

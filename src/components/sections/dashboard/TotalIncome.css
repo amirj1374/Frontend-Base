@@ -6,6 +6,7 @@
 
 .total-income > .v-card {
   min-width: 0;
+  overflow: hidden;
   border-radius: 12px !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08) !important;
 }
@@ -22,26 +23,11 @@
   }
 }
 
-.ti-icon {
-  color: rgb(var(--v-theme-secondary));
-}
-
 .ti-btn-primary .ti-icon {
   color: rgb(var(--v-theme-on-primary));
 }
-.ti-btn-primary:hover {
-  background-color: rgb(var(--v-theme-primary));
-}
-.ti-btn-primary:hover .ti-icon {
-  color: rgb(var(--v-theme-on-primary));
-}
 
-.ti-btn-secondary .ti-icon {
-  color: rgb(var(--v-theme-secondary));
-}
-.ti-btn-secondary:hover {
-  background-color: rgb(var(--v-theme-secondary));
-}
-.ti-btn-secondary:hover .ti-icon {
-  color: rgb(var(--v-theme-on-secondary));
+.ti-btn-secondary {
+  background: color-mix(in srgb, rgb(var(--v-theme-secondary)) 12%, rgb(var(--v-theme-surface))) !important;
+  color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 42%, var(--shell-ink)) !important;
 }

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue';
-import VueApexCharts from 'vue3-apexcharts';
+// Register all browser renderers and features without the server/hydration components.
+import 'apexcharts';
+import VueApexCharts from 'vue3-apexcharts/core';
 
 /**
  * Safe wrapper around vue3-apexcharts.

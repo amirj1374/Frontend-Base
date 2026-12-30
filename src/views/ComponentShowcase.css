@@ -27,3 +27,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.showcase__card :deep(.v-list-item-subtitle) {
+  opacity: 0.8;
+}

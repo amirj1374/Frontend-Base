@@ -5,6 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { uiKitCssAliases, uiKitRuntimeAliases } from '../../build/uiKitLink';
 
 describe('linked CSS selection', () => {
+  it('leaves public package exports to the registry install when unlinked', () => {
+    expect(uiKitRuntimeAliases(null)).toEqual([]);
+    expect(uiKitCssAliases(null)).toEqual([]);
+  });
+
   it('uses exactly one base and resolves optional styles from the same package', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'ui-kit-css-'));
     const dist = path.join(root, 'dist');
@@ -14,7 +19,20 @@ describe('linked CSS selection', () => {
       writeFileSync(path.join(dist, 'shell.css'), '.core{}');
       expect(uiKitRuntimeAliases(link)).toHaveLength(1);
       const [feature] = uiKitRuntimeAliases(link);
-      for (const name of ['table', 'layout', 'forms', 'form-tools', 'chat', 'stepper', 'pdf-viewer', 'runtime', 'utils']) {
+      for (const name of [
+        'inputs',
+        'shared',
+        'loading',
+        'table',
+        'layout',
+        'forms',
+        'form-tools',
+        'chat',
+        'stepper',
+        'pdf-viewer',
+        'runtime',
+        'utils'
+      ]) {
         expect(('@amirjalili1374/ui-kit/' + name).replace(feature.find, feature.replacement)).toBe(path.join(dist, name + '.es.js'));
       }
       const [base, optional] = uiKitCssAliases(link);

@@ -11,7 +11,7 @@ import {
   AppStatusBadge,
   type AppNotification,
   type PreviewFile
-} from '@amirjalili1374/ui-kit';
+} from '@amirjalili1374/ui-kit/shared';
 import TableExamples from '@/components/sections/showcase/TableExamples.vue';
 import { useBlockingLoaderStore } from '@/loading/blockingLoader';
 import ShowcaseForm from '@/components/sections/showcase/ShowcaseForm.vue';

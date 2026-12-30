@@ -22,6 +22,26 @@ const MainRoutes = {
       component: () => import('@/views/lending/FacilityBasicInfo.vue')
     },
     {
+      path: '/lending/approval-request',
+      name: 'LendingApprovalRequest',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.approval.title },
+      component: () => import('@/views/lending/ApprovalRequest.vue')
+    },
+    {
+      path: '/collateral/register',
+      name: 'CollateralRegister',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.pledge.register },
+      props: { mode: 'register' },
+      component: () => import('@/views/collateral/LoanCollateral.vue')
+    },
+    {
+      path: '/collateral/assign',
+      name: 'CollateralAssign',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.pledge.assign },
+      props: { mode: 'assign' },
+      component: () => import('@/views/collateral/LoanCollateral.vue')
+    },
+    {
       path: '/collateral/basic-information',
       name: 'CollateralBasicInformation',
       meta: { requiresAuth: true, pageBreadcrumb: true },

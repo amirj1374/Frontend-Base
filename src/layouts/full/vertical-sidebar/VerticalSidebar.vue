@@ -4,7 +4,7 @@ import { useDisplay } from 'vuetify';
 import { AppNavPanel } from '@amirjalili1374/ui-kit/layout';
 import { useCustomizerStore } from '@amirjalili1374/ui-kit/runtime';
 import { useAppNavigation } from '@/navigation/useAppNavigation';
-import { adaptiveSidebarWidth, DESKTOP_SIDEBAR_BREAKPOINT } from '@/navigation/sidebarWidth';
+import { adaptiveSidebarWidth, DESKTOP_SIDEBAR_BREAKPOINT, sidebarRailWidth } from '@/navigation/sidebarWidth';
 
 import LogoDark from '../logo/LogoDark.vue';
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar';
@@ -16,7 +16,7 @@ const isRailMode = computed(() => !isMobileDrawer.value && customizer.mini_sideb
 // Adaptive width: follows the deepest expanded level (AppNavPanel depth-change), capped by the viewport.
 // Vuetify animates the drawer width and v-main padding (and disables both for prefers-reduced-motion).
 const navDepth = ref(0);
-const drawerWidth = computed(() => adaptiveSidebarWidth(navDepth.value, viewportWidth.value));
+const drawerWidth = computed(() => adaptiveSidebarWidth(navDepth.value, viewportWidth.value, customizer.surfaceStyle));
 
 function closeMobileDrawer() {
   if (isMobileDrawer.value) customizer.SET_SIDEBAR_DRAWER(false);
@@ -81,7 +81,9 @@ onBeforeUnmount(() => {
   observer?.disconnect();
   resizeObserver?.disconnect();
 });
-watch([navigation.trail, isRailMode, drawerWidth, () => customizer.direction], schedulePathUpdate, { flush: 'post' });
+watch([navigation.trail, isRailMode, drawerWidth, () => customizer.surfaceStyle, () => customizer.direction], schedulePathUpdate, {
+  flush: 'post'
+});
 </script>
 
 <template>
@@ -90,13 +92,14 @@ watch([navigation.trail, isRailMode, drawerWidth, () => customizer.direction], s
     :model-value="customizer.Sidebar_drawer"
     @update:model-value="customizer.SET_SIDEBAR_DRAWER"
     elevation="0"
-    rail-width="78"
+    :rail-width="sidebarRailWidth(customizer.surfaceStyle, viewportWidth)"
     mobile-breakpoint="lg"
     app
     :width="drawerWidth"
     :temporary="isMobileDrawer"
     :scrim="isMobileDrawer"
-    :rail="!isMobileDrawer && customizer.mini_sidebar"
+    :rail="isRailMode"
+    :style="{ '--drawer-width': drawerWidth + 'px' }"
     :class="['rightSidebar', { 'sidebar-closed': !customizer.Sidebar_drawer }]"
   >
     <div class="sidebar-logo pa-5"><LogoDark /></div>
@@ -123,7 +126,7 @@ watch([navigation.trail, isRailMode, drawerWidth, () => customizer.direction], s
       </div>
     </PerfectScrollbar>
     <div v-if="customizer.Sidebar_drawer" class="sidebar-footer pa-4 text-center">
-      <v-chip color="inputBorder" size="small">1.0.0</v-chip>
+      <v-chip size="small">1.0.0</v-chip>
     </div>
   </v-navigation-drawer>
 </template>

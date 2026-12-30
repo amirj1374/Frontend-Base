@@ -9,7 +9,9 @@ import FacilityBasicInfo from './FacilityBasicInfo.vue';
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/services/axiosInstance', () => ({ default: http }));
 vi.mock('@/navigation/useAppNavigation', () => ({ useAppNavigation: () => ({ trail: ref([]) }) }));
-vi.mock('@amirjalili1374/ui-kit', () => ({ MoneyInput: { name: 'MoneyInput', props: ['modelValue', 'disabled'], template: '<input />' } }));
+vi.mock('@amirjalili1374/ui-kit/inputs', () => ({
+  MoneyInput: { name: 'MoneyInput', props: ['modelValue', 'disabled'], template: '<input />' }
+}));
 const item = { contractId: 1, contractCode: '200', facilityCode: '11', title: 'محصول' };
 const terms = {
   customerCreditLimitForMOI: 20,

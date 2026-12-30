@@ -1,21 +1,56 @@
 import { decimal, digits, dateForCore } from '@/forms/facility';
 import type { Facility } from '@/services/modules/facility';
+import { isMurabaha } from '@/services/modules/facility';
 import { messages } from '@/messages';
 const m = messages.lending;
 export const ranges = [
   { title: m.duration, keys: ['durationMin', 'durationMax'], length: 3, places: 0 },
   { title: m.interest, keys: ['interestRateMin', 'interestRateMax'], length: 6, places: 2 },
+  { title: m.penaltyRate, keys: ['penaltyRateMin', 'penaltyRateMax'], length: 6, places: 2 },
   { title: m.commission, keys: ['commissionRateMin', 'commissionRateMax'], length: 5, places: 2 },
   { title: m.grace, keys: ['sitDurationMin', 'sitDurationMax'], length: 2, places: 0 },
   { title: m.frequency, keys: ['installmentFrequencyMin', 'installmentFrequencyMax'], length: 2, places: 0 }
 ] as const;
-export const decimalKeys = ['minRatioOfAdvancePayFor', 'fieldBankShareInterestPercent'] as const;
+export const decimalKeys = [
+  'minRatioOfAdvancePayFor',
+  'fieldBankShareInterestPercent',
+  'notReceiptCommission',
+  'discountFactorRate'
+] as const;
 export const factoringFields = [
   { key: 'factoringProductMaxDuration', label: m.goodsMonths, places: 0 },
   { key: 'factoringServiceMaxDuration', label: m.serviceMonths, places: 0 },
   { key: 'factoringProductSharePercent', label: m.goodsPercent, places: 2 },
   { key: 'factoringServiceSharePercent', label: m.servicePercent, places: 2 }
 ] as const;
+export const isRialProduct = (f: Facility) => f.currencyCode === 'IRR' && !f.fundsFlag;
+export function validateNewFacility(dto: Facility) {
+  const validId = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n > 0;
+  if (
+    !dto.currencyCode ||
+    !validId(dto.contractId) ||
+    !validId(dto.financialProfileId) ||
+    !validId(dto.penaltyCalculationBaseId) ||
+    typeof dto.fundsFlag !== 'boolean' ||
+    [...decimalKeys, 'interestRateMin', 'interestRateMax', 'penaltyRateMin', 'penaltyRateMax'].some(
+      (k) => typeof dto[k] !== 'number' || !Number.isFinite(dto[k]) || Number(dto[k]) < 0
+    )
+  )
+    throw Error(m.invalid);
+  if (isMurabaha(dto.contractCode) && dto.instalmentFlag !== true) throw Error(m.invalid);
+  if (
+    isRialProduct(dto) &&
+    (!validId(dto.loanInterestModelId) ||
+      !dto.interestCalculationMethodIdList?.length ||
+      !dto.interestCalculationMethodIdList.every(validId) ||
+      !validId(dto.amountMin) ||
+      !validId(dto.amountMax) ||
+      Number(dto.interestRateMin) <= 0)
+  )
+    throw Error(m.invalid);
+  for (const prefix of ['interestRate', 'penaltyRate', 'amount'])
+    if (Number(dto[prefix + 'Min']) > Number(dto[prefix + 'Max'])) throw Error(m.order);
+}
 export function maximum(min: unknown) {
   return (v: unknown) => !digits(v) || !digits(min) || Number(digits(v)) >= Number(digits(min)) || m.order;
 }

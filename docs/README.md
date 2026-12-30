@@ -26,6 +26,7 @@
 - [ENVIRONMENTS.md](development/ENVIRONMENTS.md) — modeها، Demo، پیکربندی نامعتبر، build و release.
 - [UI_KIT_LOCAL_LINK.md](development/UI_KIT_LOCAL_LINK.md) — اتصال محلی به مخزن UI Kit بدون انتشار.
 - [FORMS.md](development/FORMS.md) — فرم‌ها، قواعد اعتبارسنجی و خطاهای سرور.
+- [گزارش اطلاعات پایه درخواست مصوبه برای بک‌اند](development/LENDING_APPROVAL_LOOKUPS.md)
 - [LOADING.md](development/LOADING.md) — لودینگ مسدودکننده.
 - [TESTING.md](development/TESTING.md) — دستورهای کیفیت، تست یکپارچگی و چک‌لیست مرورگر.
 - [CODE_QUALITY.md](development/CODE_QUALITY.md) — ESLint، Prettier، TypeScript و وضعیت فعلی.

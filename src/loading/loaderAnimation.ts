@@ -5,9 +5,9 @@ import type { AnimationItem } from 'lottie-web';
  *
  * - Uses lottie-web's official `lottie_light` build (SVG renderer only, no
  *   expression engine, no `eval`). The animation has no expressions or images,
- *   so it renders identically to the full build at ~74 KB gzip instead of ~117 KB.
- * - The runtime and the animation JSON live in ONE lazy chunk that is not part
- *   of the startup bundle; `preloadLoaderAnimation()` warms it during idle time
+ *   so it renders identically to the full build without the full player.
+ * - The runtime and the animation JSON are separate lazy imports outside
+ *   the startup bundle; `preloadLoaderAnimation()` warms both during idle time
  *   so the first blocking operation shows the animation immediately.
  */
 type LoaderModules = {

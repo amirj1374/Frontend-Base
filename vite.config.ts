@@ -71,18 +71,13 @@ export default defineConfig(({ mode, command }) => {
       ]
     },
     build: {
-      chunkSizeWarningLimit: 1024, // 1 MB (option is in kB). Restores the diagnostic so a
-      // future >1 MB chunk is flagged; no current chunk exceeds this, so no new noise.
+      chunkSizeWarningLimit: 1024,
       // Skip gzip-size reporting of every emitted chunk: it does not affect the
       // produced bundles (output is byte-identical) and noticeably speeds up the build.
       reportCompressedSize: false,
       rollupOptions: {
         // Silence known third-party Rolldown advisories while preserving all
-        // correctness checks. The direct-`eval` check stays ON. It currently reports
-        // lottie-web's full build, which is still in the module graph because the
-        // UI Kit bundle imports it for its own Loading component; tree-shaking drops
-        // it from the output (verified: no emitted chunk contains `eval`). The real fix
-        // is in UI Kit (tracked as A10); keep this visible until then.
+        // correctness checks. Keep the direct eval diagnostic enabled.
         checks: {
           largeBarrelModules: false,
           pluginTimings: false
@@ -93,21 +88,13 @@ export default defineConfig(({ mode, command }) => {
         // package side-effect-free (scoped to it only; every other module keeps default
         // behavior, so CSS/polyfill side effects are untouched) lets tree-shaking keep
         // only the icons actually used, matching the Vite 5 output size. No source changes.
-        // The same reasoning applies to vue3-lottie and the FULL lottie-web build: the
-        // UI Kit bundle imports them for its own (unused here) Loading component.
-        // Marking them side-effect-free lets Rolldown drop that unused import, which
-        // also removes lottie-web's direct `eval`. The app loader uses lottie_light
-        // through a dynamic import (src/loading/loaderAnimation.ts), unaffected by this.
         treeshake: {
-          moduleSideEffects: (id: string) =>
-            !id.includes('@tabler/icons-vue') &&
-            !/[\\/]vue3-lottie[\\/]/.test(id) &&
-            !/[\\/]lottie-web[\\/]build[\\/]player[\\/]lottie\.js$/.test(id)
+          moduleSideEffects: (id: string) => !id.includes('@tabler/icons-vue')
         },
         output: {
           // Explicit, prioritised vendor groups. With `manualChunks`, Rolldown pulled
           // the dependencies of vue3-apexcharts (the Vue runtime) into `charts`, so the
-          // 1.9 MB charts chunk was preloaded on every page. Priorities make Vue/Pinia/
+          // charts chunk was preloaded on every page. Priorities make Vue/Pinia/
           // router land in `vendor` first, and `charts` contains only ApexCharts.
           codeSplitting: {
             includeDependenciesRecursively: false,
@@ -137,8 +124,6 @@ export default defineConfig(({ mode, command }) => {
       include: [
         // UMD packages reached only through the (excluded) UI Kit or a dynamic import:
         // they must be pre-bundled or the dev server serves them without an ES default export.
-        'vue3-lottie',
-        'lottie-web',
         'lottie-web/build/player/lottie_light',
         'highlight.js/lib/core',
         'highlight.js/lib/languages/bash',

@@ -35,7 +35,7 @@ tests (the package entry imports CSS that Node cannot load); see `Error401Page.s
 ## Integration with a new UI Kit build (without publishing)
 
 1. Quick loop: the local link (`UI_KIT_LOCAL_LINK.md`) + `bun run uikit:verify` + browser check.
-2. Test an unpublished tarball only in a disposable copy. For a released version, verify npm view @amirjalili1374/ui-kit@1.14.0 dist.integrity and run bun add --exact @amirjalili1374/ui-kit@1.14.0 (replace the version for later upgrades). Keep package.json and bun.lock together. Confirm the lock integrity matches npm, then run bun install --frozen-lockfile, bun run uikit:status and bun run validate with the link disabled. Keep archives out of Git.
+2. Test an unpublished tarball only in a disposable copy. For a released version, verify npm view @amirjalili1374/ui-kit@1.15.0 dist.integrity and run bun add --exact @amirjalili1374/ui-kit@1.15.0 (replace the version for later upgrades). Keep package.json and bun.lock together. Confirm the lock integrity matches npm, then run bun install --frozen-lockfile, bun run uikit:status and bun run validate with the link disabled. Keep archives out of Git.
 
 ## Browser verification (manual checklist)
 
@@ -164,3 +164,9 @@ Prelive gzip bytes, same application immediately before removing the 1.13.0 work
 Startup JS grew by 368 bytes. Initial JS plus CSS fell by 1,907 bytes. Table CSS now loads on demand and is excluded from initial CSS. Use bun run validate and inspect scripts/perf-check.mjs for budgets and graph checks. Test the production artifact separately from dev-only sample pages.
 
 Verified with the UI Kit v1.14.0 archive from 1cb7ea5. The dev link was off. On synthetic data, exercise 47 records split across 25 and 22 rows and repeat opening and cancelling the create dialog. The Chrome comparison matched five screenshots exactly. The dark Atlas example differed by at most 2 levels per color channel. The demo dashboard endpoints returned 404 without their upstream, so this comparison covers its fallback state only.
+
+## Browser charts and animation budgets
+
+Keep BaseApexChart lazy and keep its mount guard. Import apexcharts for all browser renderers and vue3-apexcharts/core for the Vue component. The default wrapper also references the SSR renderer. With the chart chunk group this previously put both engines in the browser file. The measured prelive chart fell from 1,804,213 to 903,334 bytes (Bun gzip 514,238 to 258,090). The static dashboard budget excludes this later download.
+
+Run bun run perf:check after prelive. Limits in gzip bytes are 300,000 for charts, 60,000 for lottie_light and 70,000 for player plus animation. The build checks emitted module IDs for SSR and full Lottie. The artifact check also scans for expression engine markers. Do not suppress the bundler diagnostic. Test bar stacking, legend toggling, tooltip, radial values, theme changes and resizing with populated demo data. The 1.15.0 registry build must resolve inputs and shared directly without the 1.14.0 root fallback. Verify that neither the full Lottie eval advisory nor a chart size warning appears in the application build.

@@ -40,6 +40,37 @@ export default [
     }
   },
   {
+    files: ['src/**/*.{ts,vue}'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@amirjalili1374/ui-kit',
+              importNames: ['MoneyInput', 'ShamsiDatePicker'],
+              message: 'Import from @amirjalili1374/ui-kit/inputs to keep the full animation player out of the build.'
+            },
+            {
+              name: '@amirjalili1374/ui-kit',
+              importNames: [
+                'AppPageHeader',
+                'AppFilterBar',
+                'AppEmptyState',
+                'AppStatusBadge',
+                'AppConfirmAction',
+                'AppFilePreview',
+                'AppNotificationCenter'
+              ],
+              message: 'Import from @amirjalili1374/ui-kit/shared.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     // TypeScript already provides the semantic unused-variable rule. Keeping the
     // core rule enabled here produces duplicate diagnostics and inconsistent
     // handling of type-only imports.

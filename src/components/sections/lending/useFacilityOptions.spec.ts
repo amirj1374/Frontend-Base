@@ -18,9 +18,13 @@ describe('useFacilityOptions', () => {
       facilityCode: '1',
       title: 'قدیمی',
       activeFlag: false,
-      financialProfileId: 9
+      financialProfileId: 9,
+      interestCalculationMethodIdList: [12]
     };
-    const rows = [product, { ...product, facilityCode: '2', activeFlag: true, financialProfileId: 8 }];
+    const rows = [
+      product,
+      { ...product, facilityCode: '2', activeFlag: true, financialProfileId: 8, interestCalculationMethodIdList: [25] }
+    ];
     const wrapper = mount(
       defineComponent({
         setup() {
@@ -31,7 +35,8 @@ describe('useFacilityOptions', () => {
     );
     const id = await wrapper.vm.resolve({ description: 'مرابحه', code: '009', facilityDTOS: rows });
     expect(id).toBe(101);
-    expect(wrapper.vm.lookups.profile.map((p) => p.value)).toEqual([8]);
+    expect(wrapper.vm.lookups.methods).toEqual([25]);
+    expect(wrapper.vm.lookups).not.toHaveProperty('profile');
     expect(http.get).toHaveBeenCalledWith('/api/v1/lending/approval/get-bank-contract-type-list', { params: { contractId: 101 } });
     expect(http.post).not.toHaveBeenCalled();
     wrapper.unmount();

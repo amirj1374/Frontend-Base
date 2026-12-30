@@ -54,7 +54,7 @@ On /components, trigger the loader in light and dark modes. Check that the overl
 | `charts` chunk preloaded on every page | yes (558 KB) | no (loaded only with charts) |
 
 - The animation (`src/assets/animations/persian.json`: 1 layer, no images, no expressions) is rendered by lottie-web's official **`lottie_light`** build (SVG only, no expression engine, no `eval`) with identical output.
-- Runtime + animation form one lazy chunk, **prefetched during browser idle time** after the app mounts, so the first blocking operation shows the animation immediately.
+- Runtime and animation are two lazy imports, **requested during browser idle time** after the app mounts, so the first blocking operation shows the animation immediately.
 - One animation instance is created on first use and paused while hidden; it is destroyed on unmount.
 
 ## Files
@@ -67,3 +67,5 @@ On /components, trigger the loader in light and dark modes. Check that the overl
 | `src/assets/animations/persian.json` | The custom animation (unchanged copy of `public/persian.json`) |
 
 `public/persian.json` remains because the UI Kit `Loading` component defaults to that URL.
+
+The app depends directly on lottie-web 5.12.2 and imports only the SVG light player. Keep persian.json free of expressions. The kit's optional Loading component still supports animationLink through vue3-lottie. Avoid importing it for this app. A loader smoke test should show movement, a static frame with reduced motion, and the same accessible label under a script policy without unsafe-eval.
