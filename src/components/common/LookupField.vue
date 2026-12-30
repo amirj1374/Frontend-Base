@@ -33,9 +33,7 @@
               <div>
                 <div v-if="browseOnly" class="d-flex align-center justify-space-between mb-3">
                   <h3 class="text-subtitle-1">{{ title }}</h3>
-                  <v-btn :disabled="pendingSelection.length !== 1" color="primary" @click="confirmSelection">{{
-                    messages.common.select
-                  }}</v-btn>
+                  <v-btn :disabled="!candidate" color="primary" @click="confirmSelection">{{ messages.common.select }}</v-btn>
                 </div>
                 <AtlasTable
                   :title="props.title"
@@ -51,17 +49,23 @@
                   :show-pagination="true"
                   :height="tableHeight"
                   :inline-filter="!browseOnly"
+                  :filter-adapter="buildCriteria"
                   :uniqueKey="props.uniqueKey"
                   selectable
+                  @read-start="discardDraft"
+                  @page-loaded="discardDraft"
+                  @read-error="discardDraft"
                   @selection-change="onSelectionChange"
                 >
-                  <template #inline-filter-actions="{ resetFilter, hasActiveFilters }">
+                  <template #inline-filter-actions="{ applyFilter, resetFilter, hasActiveFilters }">
                     <div class="d-flex ga-2">
-                      <v-btn color="primary" variant="flat" @click="applyFilter">{{ messages.common.search }}</v-btn>
-                      <v-btn :disabled="pendingSelection.length === 0" color="success" variant="flat" @click="confirmSelection">{{
+                      <v-btn color="primary" variant="flat" @click="runSearch(applyFilter)">{{ messages.common.search }}</v-btn>
+                      <v-btn :disabled="!candidate" color="success" variant="flat" @click="confirmSelection">{{
                         messages.common.select
                       }}</v-btn>
-                      <v-btn v-if="hasActiveFilters" color="error" variant="text" @click="resetFilter">{{ messages.common.clear }}</v-btn>
+                      <v-btn v-if="hasActiveFilters" color="error" variant="text" @click="runSearch(resetFilter)">{{
+                        messages.common.clear
+                      }}</v-btn>
                     </div>
                   </template>
                 </AtlasTable>
@@ -129,9 +133,27 @@ const drawer = ref(false);
 const { width: viewportWidth, height: viewportHeight } = useDisplay();
 const drawerWidth = computed(() => Math.min(viewportWidth.value, 1450));
 const tableHeight = computed(() => Math.max(320, viewportHeight.value - 190));
-const dataTableRef = ref();
+const dataTableRef = ref<InstanceType<typeof AtlasTable> | null>(null);
 
 const pendingSelection = shallowRef<TRow[]>([]);
+const candidate = computed(() => {
+  const [row] = pendingSelection.value;
+  return pendingSelection.value.length !== 1 || !row
+    ? undefined
+    : dataTableRef.value?.getItems().some((item) => item === row)
+      ? row
+      : undefined;
+});
+
+function discardDraft() {
+  pendingSelection.value = [];
+  dataTableRef.value?.clearSelection();
+}
+
+function runSearch(action: () => void) {
+  discardDraft();
+  action();
+}
 
 const displayValue = computed(() => {
   if (!props.modelValue) return '';
@@ -161,7 +183,8 @@ function buildCriteria(filters: Record<string, unknown>) {
 }
 
 const confirmSelection = () => {
-  const item = pendingSelection.value?.[0] ?? null;
+  const item = candidate.value;
+  if (!item || props.disabled || !drawer.value) return;
   emit('update:modelValue', item);
   emit('change', item);
   closeDrawer();
@@ -184,14 +207,6 @@ watch(
 const onSelectionChange = (items: object[]) => {
   // The table returns rows from the same API as the lookup model.
   pendingSelection.value = items as TRow[];
-};
-
-const applyFilter = async () => {
-  pendingSelection.value = [];
-  const filters = dataTableRef.value?.getFilters?.() || {};
-  const criteria = buildCriteria(filters);
-  dataTableRef.value?.setCriteria?.(criteria);
-  await dataTableRef.value?.fetchData?.();
 };
 
 defineExpose({ openDrawer, closeDrawer });

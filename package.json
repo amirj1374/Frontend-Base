@@ -45,7 +45,7 @@
     "clean": "rimraf dist node_modules/.vite"
   },
   "dependencies": {
-    "@amirjalili1374/ui-kit": "2.0.1",
+    "@amirjalili1374/ui-kit": "2.1.0",
     "@dsb-norge/vue-keycloak-js": "^3.0.8",
     "@mdi/js": "^7.4.47",
     "@tabler/icons-vue": "^3.49.0",
