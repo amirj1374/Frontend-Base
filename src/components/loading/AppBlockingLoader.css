@@ -27,6 +27,11 @@
   aspect-ratio: 1;
 }
 
+/* Only the black ink tracks the surface foreground. Preserve the copper artwork. */
+.app-blocking-loader__animation :deep(path[fill='rgb(0,0,0)']) {
+  fill: currentColor;
+}
+
 .app-blocking-loader__animation:empty {
   display: none;
 }
