@@ -2,7 +2,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { it, vi, expect } from 'vitest';
 import { createPinia } from 'pinia';
 import { createVuetify } from 'vuetify';
-import { VTextField } from 'vuetify/components';
+import { VTextField, VSelect } from 'vuetify/components';
 import { AppForm } from '@amirjalili1374/ui-kit/forms';
 import { MoneyInput } from '@amirjalili1374/ui-kit';
 import { messages } from '@/messages';
@@ -25,6 +25,7 @@ async function render() {
   http.get.mockImplementation(async (url: string) => {
     if (url.includes('business-date')) return { data: { currentBusinessDate: '2026-03-05 00:00:00.0' } };
     if (url.endsWith('get-facility-info')) return { data: { facilityDTO: { ...product, instalmentFlag: true } } };
+    if (url.endsWith('get-credit-risk-grade')) return { data: { grade: 'B2' } };
     if (url.endsWith('calculate-exp-date')) return { data: { expDate: '2026-04-05' } };
     return { data: { dueDate: '2026-09-10', loanDurationDay: 186 } };
   });
@@ -45,9 +46,11 @@ async function render() {
   wrapper.getComponent({ name: 'ContractFacilitySelector' }).vm.$emit('update:modelValue', product);
   await flushPromises();
   wrapper.getComponent({ name: 'CustomerAccountSelector' }).vm.$emit('update:modelValue', { code: '0012' });
+  wrapper.getComponent(VSelect).vm.$emit('update:modelValue', 'INDIVIDUAL');
   for (const field of wrapper.findAllComponents(VTextField)) {
     if (
       [
+        messages.inquiry.iranScore,
         m.unit,
         m.count,
         m.item,

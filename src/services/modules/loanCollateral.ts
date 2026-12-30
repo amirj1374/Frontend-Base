@@ -2,6 +2,7 @@ import axios from 'axios';
 import http from '@/services/axiosInstance';
 import { PAGE_SIZE } from '@/config/pagination';
 import { asNumber, type Customer } from './approval';
+import { specialistDetails, blankSpecialist, mortgage, type InstrumentKind } from './collateralDetails';
 import { messages } from '@/messages';
 import { dateForCore, digits } from '@/forms/facility';
 
@@ -94,16 +95,67 @@ export interface Instrument {
 export function blankInstrument(): Instrument {
   return { letter: '', series: '', first: '', last: '', number: '', subject: '', date: '', years: '', months: '', days: '' };
 }
-// Codes verified against the collateral catalog. The "other" endpoint includes specialist types.
+// Active catalog codes, grouped by the DTO used by the core translator.
+const kinds: Readonly<Partial<Record<number, InstrumentKind>>> = {
+  1: 'note',
+  18: 'note',
+  100: 'note',
+  10: 'contract',
+  14: 'contract',
+  16: 'estate',
+  19: 'estate',
+  210: 'estate',
+  220: 'estate',
+  230: 'estate',
+  240: 'estate',
+  250: 'estate',
+  271: 'estate',
+  11: 'deposit',
+  20: 'deposit',
+  110: 'deposit',
+  260: 'deposit',
+  270: 'deposit',
+  9: 'guarantee',
+  40: 'guarantee',
+  41: 'guarantee',
+  42: 'guarantee',
+  43: 'guarantee',
+  44: 'guarantee',
+  302: 'guarantee',
+  330: 'guarantee',
+  340: 'guarantee',
+  341: 'guarantee',
+  5: 'bonds',
+  6: 'shares',
+  150: 'zone',
+  170: 'machine',
+  7: 'other',
+  21: 'cheque',
+  120: 'other',
+  131: 'other',
+  273: 'other',
+  274: 'other',
+  276: 'other',
+  278: 'other',
+  320: 'cheque'
+};
 export function instrumentKind(code: unknown) {
+  const key = asNumber(code);
+  return key ? (kinds[key] ?? null) : null;
+}
+export function missingInstrument(code: unknown) {
+  const m = messages.specialist;
   switch (asNumber(code)) {
-    case 1:
-      return 'note';
-    case 10:
-    case 14:
-      return 'contract';
+    case 111:
+      return m.electronicNote;
+    case 112:
+      return m.electronicCheque;
+    case 15:
+      return m.internalBond;
+    case 300:
+      return m.stockInquiry;
     default:
-      return null;
+      return m.unknown;
   }
 }
 export function sheets(fields: Instrument) {
@@ -168,20 +220,21 @@ export function registration(
   rate: number | undefined,
   description: string,
   due: string,
-  fields: Instrument
+  fields: Instrument,
+  specialist = blankSpecialist()
 ) {
   const code = asNumber(type?.collateralTypeCode);
   if (!owner || !asNumber(owner.externalRef) || !type || !asNumber(type.id) || !code || !asNumber(total) || rate == null)
     throw Error(m.choose);
-  // IRR, HALF_UP to a whole rial. Avoid losing units on large amounts.
-  const [whole, fraction = ''] = String(rate).split('.');
-  valid(/^\d+$/.test(whole) && /^\d*$/.test(fraction));
-  const divisor = 100n * 10n ** BigInt(fraction.length);
-  const ableToMortgageAmount = Number((BigInt(total!) * BigInt(whole + fraction) + divisor / 2n) / divisor);
-  valid(Number.isSafeInteger(ableToMortgageAmount));
+  const kind = instrumentKind(code);
+  if (!kind) throw Error(m.choose);
+  const ableToMortgageAmount = mortgage(total!, rate);
+  if (ableToMortgageAmount == null) throw Error(m.choose);
+  const specialized =
+    kind === 'note' || kind === 'contract' ? details(code, fields, due, total!) : specialistDetails(kind, specialist, total!, rate);
   return {
     collateralDTO: {
-      ...details(code, fields, due, total!),
+      ...specialized,
       customerId: owner.externalRef,
       collateralTypeID: type.id,
       collateralTypeCode: code,
@@ -191,7 +244,7 @@ export function registration(
       currencyCode: 'IRR',
       hasCommonCollateral: false,
       description: description.trim() || undefined,
-      dueDate: instrumentKind(code) === 'note' && !fields.demand ? dateForCore(due) : undefined
+      ...(kind === 'note' && !fields.demand ? { dueDate: dateForCore(due) } : {})
     }
   };
 }

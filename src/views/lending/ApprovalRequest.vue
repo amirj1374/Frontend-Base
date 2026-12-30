@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { AppForm, FormSection } from '@amirjalili1374/ui-kit/forms';
 import { BaseBreadcrumb } from '@amirjalili1374/ui-kit/layout';
 import { messages } from '@/messages';
 import { useAppNavigation } from '@/navigation/useAppNavigation';
-import type { LoanFile } from '@/services/modules/approval';
 import ApprovalRegistration from '@/components/sections/lending/approval/ApprovalRegistration.vue';
 import FormNotice from '@/components/common/FormNotice.vue';
-import LoanFileLookup from '@/components/sections/lending/approval/LoanFileLookup.vue';
+import LoanInquiry from '@/components/sections/lending/approval/LoanInquiry.vue';
 const m = messages.approval;
 const navigation = useAppNavigation();
 const breadcrumbs = computed(() =>
@@ -19,12 +17,10 @@ const breadcrumbs = computed(() =>
 );
 const mode = ref('new'),
   revision = ref(0);
-const file = ref<LoanFile | null>(null),
-  busy = ref(false),
+const busy = ref(false),
   registered = ref('');
 function clear() {
   if (busy.value) return;
-  file.value = null;
   registered.value = '';
   revision.value++;
 }
@@ -48,16 +44,5 @@ function clear() {
       busy = false;
     "
   />
-  <AppForm v-else hide-actions :key="'file' + revision">
-    <FormSection id="file" :title="m.loanSelect">
-      <LoanFileLookup v-model="file" />
-      <v-row v-if="file" dense>
-        <v-col cols="12" md="6"><v-text-field readonly :label="m.customerName" :model-value="file.customerTitle" /></v-col>
-        <v-col cols="12" md="6"><v-text-field readonly :label="m.customerNumber" :model-value="file.customerCodes" /></v-col>
-        <v-col cols="12" md="4"><v-text-field readonly :label="messages.lending.contract" :model-value="file.contractTitle" /></v-col>
-        <v-col cols="12" md="4"><v-text-field readonly :label="messages.lending.facility" :model-value="file.facilityTitle" /></v-col>
-        <v-col cols="12" md="4"><v-text-field readonly :label="m.branch" :model-value="file.branchCode" /></v-col>
-      </v-row>
-    </FormSection>
-  </AppForm>
+  <LoanInquiry v-else :key="'file' + revision" />
 </template>

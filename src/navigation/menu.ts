@@ -44,6 +44,34 @@ export const productionNavigation: NavNode[] = [
         icon: menuIcons.information,
         to: '/lending/approval-request',
         order: 2
+      },
+      {
+        id: 'lending.approvalView',
+        title: messages.inquiry.approval,
+        icon: menuIcons.information,
+        to: '/lending/approval-view',
+        order: 3
+      },
+      {
+        id: 'lending.loanFile',
+        title: messages.inquiry.loan,
+        icon: menuIcons.information,
+        to: '/lending/loan-file',
+        order: 4
+      },
+      {
+        id: 'lending.customerObligations',
+        title: messages.customerInquiry.obligations,
+        icon: menuIcons.list,
+        to: '/lending/customer-obligations',
+        order: 5
+      },
+      {
+        id: 'lending.customerGuarantees',
+        title: messages.customerInquiry.guarantees,
+        icon: menuIcons.list,
+        to: '/lending/customer-guarantees',
+        order: 6
       }
     ]
   },

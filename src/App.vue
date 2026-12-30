@@ -12,8 +12,26 @@ import { messages } from '@/messages';
 import { ROUTE_NAMES } from '@/router/names';
 import { useCustomizerStore, useUiKit } from '@amirjalili1374/ui-kit/runtime';
 import AppBlockingLoader from '@/components/loading/AppBlockingLoader.vue';
+import { useAuthStore } from '@/stores/auth';
+import { runtimeConfig } from '@/config/runtime';
+import { api } from '@/services/api';
+import { CustomizerInitializer } from '@/theme/CustomizerInitializer';
 
 const customizer = useCustomizerStore();
+const auth = useAuthStore();
+const initializer = new CustomizerInitializer(customizer);
+watch(
+  [() => auth.isAuthenticated, () => auth.claims?.sub],
+  ([authenticated], _, onCleanup) => {
+    if (!authenticated) return;
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    const read = runtimeConfig.authMode === 'demo' ? undefined : () => api.user.getUserInfo(controller.signal);
+    void initializer.load(controller.signal, read);
+  },
+  { immediate: true }
+);
+
 // Dialogs reset local defaults. Keep the application defaults in sync with UI Kit.
 watch(
   () => [customizer.textFieldVariant, customizer.uiDensity] as const,

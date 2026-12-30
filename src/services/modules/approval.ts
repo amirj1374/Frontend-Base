@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { accountInfo } from './depositCollateral';
 import http from '@/services/axiosInstance';
 import { normalizeDigits } from '@/forms';
 import { messages } from '@/messages';
@@ -91,8 +92,7 @@ export function productClient(contractId: number) {
 }
 
 export async function verifyAccountCurrency(code: string, currency: string, signal: AbortSignal) {
-  const { data } = await http.get(root + 'collateral/get-account-info-msg', { params: { externalRef: code }, signal });
-  const actual = data?.collateralAcountInfoDTO?.currencyCode;
+  const actual = (await accountInfo(code, signal))?.currencyCode;
   if (typeof actual !== 'string' || !actual.trim()) throw Error(messages.registration.currencyUnknown);
   if (actual.trim() !== currency) throw Error(messages.registration.currencyError);
 }

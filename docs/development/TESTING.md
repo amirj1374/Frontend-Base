@@ -35,7 +35,7 @@ tests (the package entry imports CSS that Node cannot load); see `Error401Page.s
 ## Integration with a new UI Kit build (without publishing)
 
 1. Quick loop: the local link (`UI_KIT_LOCAL_LINK.md`) + `bun run uikit:verify` + browser check.
-2. Test an unpublished tarball only in a disposable copy. For a released version, verify npm view @amirjalili1374/ui-kit@1.15.0 dist.integrity and run bun add --exact @amirjalili1374/ui-kit@1.15.0 (replace the version for later upgrades). Keep package.json and bun.lock together. Confirm the lock integrity matches npm, then run bun install --frozen-lockfile, bun run uikit:status and bun run validate with the link disabled. Keep archives out of Git.
+2. Test an unpublished tarball only in a disposable copy. For a released version, verify npm view @amirjalili1374/ui-kit@2.0.0 dist.integrity and run bun add --exact @amirjalili1374/ui-kit@2.0.0 (replace the version for later upgrades). Keep package.json and bun.lock together. Confirm the lock integrity matches npm, then run bun install --frozen-lockfile, bun run uikit:status and bun run validate with the link disabled. Keep archives out of Git.
 
 ## Browser verification (manual checklist)
 
@@ -169,4 +169,18 @@ Verified with the UI Kit v1.14.0 archive from 1cb7ea5. The dev link was off. On 
 
 Keep BaseApexChart lazy and keep its mount guard. Import apexcharts for all browser renderers and vue3-apexcharts/core for the Vue component. The default wrapper also references the SSR renderer. With the chart chunk group this previously put both engines in the browser file. The measured prelive chart fell from 1,804,213 to 903,334 bytes (Bun gzip 514,238 to 258,090). The static dashboard budget excludes this later download.
 
-Run bun run perf:check after prelive. Limits in gzip bytes are 300,000 for charts, 60,000 for lottie_light and 70,000 for player plus animation. The build checks emitted module IDs for SSR and full Lottie. The artifact check also scans for expression engine markers. Do not suppress the bundler diagnostic. Test bar stacking, legend toggling, tooltip, radial values, theme changes and resizing with populated demo data. The 1.15.0 registry build must resolve inputs and shared directly without the 1.14.0 root fallback. Verify that neither the full Lottie eval advisory nor a chart size warning appears in the application build.
+Run bun run perf:check after prelive. Limits in gzip bytes are 300,000 for charts, 60,000 for lottie_light and 70,000 for player plus animation. The build checks emitted module IDs for SSR and full Lottie. The artifact check also scans for expression engine markers. Do not suppress the bundler diagnostic. Test bar stacking, legend toggling, tooltip, radial values, theme changes and resizing with populated demo data. The 2.0.0 registry build must resolve inputs and shared directly without the 1.14.0 root fallback. Verify that neither the full Lottie eval advisory nor a chart size warning appears in the application build.
+
+## UI Kit CSS and consumer regression baseline
+
+Use two disposable copies of one application snapshot and install the baseline and candidate tarballs separately. Run `bun run validate` in each. Check the installed stylesheet hashes against their respective builds. Leave the main workspace on its installed registry dependency. Production builds ignore development links.
+
+With the light loader already present, initial CSS went from 71,869 to 71,051 gzip bytes. Startup JS went from 295,395 to 295,396, dashboard from 330,947 to 330,941 and collateral from 360,980 to 360,976. Keep the optional table import on routes that use it and keep the shell import in the main stylesheet. Do not mix the full compatibility file with shell CSS.
+
+Use the same data and viewport on both sides. Compare desktop and mobile collateral in all eight styles and both modes. Check pagination and collapsed navigation, then create in continuous mode, filter in accordion mode, edit in tabs and view in stepper mode. Exercise all five date field variants and open the calendar at mobile and desktop widths. The kit's 90% notice concerns the full compatibility file. The packed consumer's 500 kB chunk check runs in the kit repository.
+
+## Customizer and surface CSS verification
+
+With the same application snapshot and two local archives, initial gzip CSS fell from 71,051 to 70,908 bytes. Startup JS changed from 298,096 to 298,089, dashboard from 333,209 to 333,199 and collateral from 363,238 to 363,232. Do not compare these numbers to a different snapshot that includes new routes or settings initialization.
+
+Use isolated browser contexts with matching stored preferences. Set the same content width, field radius, field background, density, font, scale, sidebar state and palette before switching surface and theme. Check all eight surface choices, both modes, the header size preview, the collapsed drawer and the five field variants. Compare desktop and mobile separately. Test the optional PDF viewer with its own stylesheet. Keep the local link off for routine registry development.

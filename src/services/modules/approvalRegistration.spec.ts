@@ -14,6 +14,7 @@ const product = {
 const selection = { product, account: { code: '0012' }, customer: { id: 5, externalRef: 43, name: 'A' } };
 const draft = {
   ...emptyRequest(),
+  credit: { ...emptyRequest().credit, personType: 'INDIVIDUAL', iranScore: '۶۱۰' },
   goods: {
     list: true,
     description: '',
@@ -46,6 +47,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   http.get.mockImplementation(async (url: string) => {
     if (url.endsWith('get-facility-info')) return { data: { facilityDTO: { ...product, instalmentFlag: true } } };
+    if (url.endsWith('get-credit-risk-grade')) return { data: { grade: 'B2' } };
     if (url.endsWith('calculate-exp-date')) return { data: { expDate: '2026-04-05' } };
     return { data: { dueDate: '2026-09-10', loanDurationDay: 186 } };
   });
@@ -55,13 +57,18 @@ it('prepares a new request using business dates, external references and indepen
   expect(http.post).not.toHaveBeenCalled();
   expect(p).toMatchObject({
     customerId: 43,
+    payeshInfoDTO: { isPayeshEnabled: false, payeshAccountsList: [] },
     requestNumber: 123,
     registerTemporary: false,
     goodsFlag: true,
     goodsDTOList: [{ goodsType: 'test', unit: 1, count: 2, goodsPrice: 175000, status: 'INSERTED' }],
     buildingDTO: { approvalAmount: 0 },
     requestInfoDTO: { facilityID: 54, contractCode: '009', contractId: 22, requestAmount: 400000, requestId: 2 },
-    approvalDTO: { approvalNumber: 25, expirationDate: '2026-04-05 00:00:00.0' },
+    approvalDTO: {
+      approvalNumber: 25,
+      expirationDate: '2026-04-05 00:00:00.0',
+      sap: { iranCreditRatingScore: 610, iranCreditRatingRating: 'B2' }
+    },
     loanStepsAndOptionDTO: {
       approvalAmount: 350000,
       interestRate: 1.5,

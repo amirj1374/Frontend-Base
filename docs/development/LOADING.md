@@ -68,4 +68,6 @@ On /components, trigger the loader in light and dark modes. Check that the overl
 
 `public/persian.json` remains because the UI Kit `Loading` component defaults to that URL.
 
-The app depends directly on lottie-web 5.12.2 and imports only the SVG light player. Keep persian.json free of expressions. The kit's optional Loading component still supports animationLink through vue3-lottie. Avoid importing it for this app. A loader smoke test should show movement, a static frame with reduced motion, and the same accessible label under a script policy without unsafe-eval.
+The app depends directly on lottie-web 5.12.2 and imports only the SVG light player. Keep persian.json free of expressions. UI Kit 2.0.0 uses lazy lottie_light for its optional Loading overlay. A custom loadPlayer factory is available for advanced assets that require expressions. Keep AppBlockingLoader mounted once and keep using the app's local JSON and idle prefetch. Do not mount a second overlay or inject the full player for this asset. A loader smoke test should show movement, a static frame with reduced motion, and the same accessible label under a script policy without unsafe-eval.
+
+For a production comparison install the local tarball only in a disposable copy of the app. Run the same prelive validation with the registry package and the candidate. The SVG player measured 47,361 gzip bytes and the loader including animation measured 52,754 gzip bytes in both builds. A reduction in the kit consumer fixture does not reduce this already-light app loader.

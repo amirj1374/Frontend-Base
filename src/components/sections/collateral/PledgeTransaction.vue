@@ -42,7 +42,20 @@ async function check() {
     if (current === generation) review.value = result;
   } catch (e) {
     if (current === generation)
-      error.value = e instanceof Error && [m.choose, m.select, m.pending].includes(e.message) ? e.message : messages.approval.fetchFailed;
+      error.value =
+        e instanceof Error &&
+        [
+          m.choose,
+          m.select,
+          m.pending,
+          messages.specialist.invalid,
+          messages.specialist.exceeded,
+          messages.specialist.badAccount,
+          messages.specialist.badLetterDate,
+          messages.specialist.dateOrder
+        ].includes(e.message)
+          ? e.message
+          : messages.approval.fetchFailed;
   } finally {
     checking.value = false;
   }

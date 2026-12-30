@@ -9,6 +9,8 @@ import { useFormValidation } from '@/forms';
 import { amountRule, decimal, digits, required } from '@/forms/facility';
 import { asNumber, type Account, type Customer, type ProductSelection } from '@/services/modules/approval';
 import ApprovalGoods from './ApprovalGoods.vue';
+import ApprovalCredit from './ApprovalCredit.vue';
+import { emptyPayesh } from '@/services/modules/approvalCredit';
 import { emptyGoods } from '@/services/modules/approvalGoods';
 import { currentBusinessDay, isMurabaha } from '@/services/modules/facility';
 import {
@@ -80,6 +82,7 @@ watch(product, () => {
   const d = draft.value;
   d.subject = d.interest = null;
   d.goods = emptyGoods();
+  d.payesh = emptyPayesh();
   d.approvalAmount = undefined;
   d.interestRate = '';
   d.year = d.month = d.day = '';
@@ -132,7 +135,16 @@ async function calculate() {
   } catch (e) {
     if (version === revision)
       error.value =
-        e instanceof Error && [m.invalid, m.limit, m.unsupported, m.goodsRequired, m.goodsMismatch].includes(e.message)
+        e instanceof Error &&
+        [
+          m.invalid,
+          m.limit,
+          m.unsupported,
+          m.goodsRequired,
+          m.goodsMismatch,
+          messages.inquiry.invalidGrade,
+          messages.inquiry.invalidPayesh
+        ].includes(e.message)
           ? e.message
           : m.calculation;
   } finally {
@@ -246,6 +258,9 @@ async function save() {
           ><v-textarea v-model="draft.approvalDesc" :label="m.approvalDesc" rows="2" auto-grow v-bind="server('approvalDesc')"
         /></v-col>
       </v-row>
+    </FormSection>
+    <FormSection id="credit" :title="messages.inquiry.credit">
+      <ApprovalCredit v-model:credit="draft.credit" v-model:payesh="draft.payesh" :customer-id="customer?.id" :product="product" />
     </FormSection>
     <FormSection id="terms" :title="m.terms">
       <v-row dense>

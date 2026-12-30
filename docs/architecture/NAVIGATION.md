@@ -53,6 +53,10 @@ under the appropriate parent, for example:
 
 This example is illustrative: use an existing messages key, real route and approved access requirement.
 
+The lending menu links to `/lending/approval-view` and `/lending/loan-file`. Both use the shared loan selector and the existing authentication policy. The search mode in approval registration offers both views without moving customer identifiers into URLs.
+
+Customer obligations and guarantees use separate authenticated menu entries at `/lending/customer-obligations` and `/lending/customer-guarantees`. They share the inquiry page and keep customer numbers out of the route.
+
 ## Behavior
 
 All surfaces read the same permission-filtered `NavIndex` (`useAppNavigation()`): there is no second menu
@@ -110,7 +114,7 @@ development builds.
 
 ## Release dependency
 
-The application pins UI Kit 1.15.0 from npm, which provides the navigation and Adaptive Form
+The application pins UI Kit 2.0.0 from npm, which provides the navigation and Adaptive Form
 exports used by the application. The [local UI Kit link](../development/UI_KIT_LOCAL_LINK.md) is available
 for development; CI and release builds use the version pinned in `package.json` and `bun.lock`.
 

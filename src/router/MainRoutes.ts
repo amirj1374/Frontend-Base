@@ -28,6 +28,34 @@ const MainRoutes = {
       component: () => import('@/views/lending/ApprovalRequest.vue')
     },
     {
+      path: '/lending/approval-view',
+      name: 'LendingApprovalView',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.inquiry.approval },
+      props: { kind: 'approval' },
+      component: () => import('@/views/lending/LoanInquiryPage.vue')
+    },
+    {
+      path: '/lending/loan-file',
+      name: 'LendingLoanFile',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.inquiry.loan },
+      props: { kind: 'loan' },
+      component: () => import('@/views/lending/LoanInquiryPage.vue')
+    },
+    {
+      path: '/lending/customer-obligations',
+      name: 'LendingCustomerObligations',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.customerInquiry.obligations },
+      props: { kind: 'obligations' },
+      component: () => import('@/views/lending/CustomerInquiryPage.vue')
+    },
+    {
+      path: '/lending/customer-guarantees',
+      name: 'LendingCustomerGuarantees',
+      meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.customerInquiry.guarantees },
+      props: { kind: 'guarantees' },
+      component: () => import('@/views/lending/CustomerInquiryPage.vue')
+    },
+    {
       path: '/collateral/register',
       name: 'CollateralRegister',
       meta: { requiresAuth: true, pageBreadcrumb: true, title: messages.pledge.register },

@@ -4,8 +4,8 @@ import type { UserInfoResponse } from '@/types/models/userInfo';
 import runtimeConfig from '@/config/runtime';
 
 const userApi = (axiosInstance: AxiosInstance) => ({
-  getUserInfo(): Promise<{ data: UserInfoResponse }> {
-    return axiosInstance.get('api/v1/token');
+  getUserInfo(signal?: AbortSignal): Promise<{ data: UserInfoResponse }> {
+    return axiosInstance.get('api/v1/token', { signal });
   },
   fetch(page: number, limit: number) {
     return axiosInstance.get(`api/v1/person-requests`, { params: { page, limit } });

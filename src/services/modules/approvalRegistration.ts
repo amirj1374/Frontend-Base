@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { emptyCredit, emptyPayesh, payeshPayload, resolveCredit } from './approvalCredit';
 import http from '@/services/axiosInstance';
 import { PAGE_SIZE } from '@/config/pagination';
 import { messages } from '@/messages';
@@ -30,6 +31,8 @@ export function parameterClient(product: ProductSelection, kind: 'subject' | 'in
 
 export function emptyRequest() {
   return {
+    credit: emptyCredit(),
+    payesh: emptyPayesh(),
     goods: emptyGoods(),
     requestNumber: '',
     requestDate: '',
@@ -152,6 +155,7 @@ export async function prepareApproval(d: RequestDraft, selection: Selection, sig
   const requestNumber = positive(d.requestNumber);
   const subjectId = positive(d.subject?.id);
   if (currencyCode !== 'IRR' || contractCode === factoringCode) throw Error(m.unsupported);
+  const payeshInfoDTO = payeshPayload(d.payesh);
   const facility = await showFacility(product.facilityCode);
   if (
     facility.facilityId !== facilityId ||
@@ -171,12 +175,13 @@ export async function prepareApproval(d: RequestDraft, selection: Selection, sig
     (facility.amountMax != null && approvalAmount > facility.amountMax)
   )
     throw Error(m.limit);
-  const [expiry, term] = await Promise.all([
+  const [expiry, term, sap] = await Promise.all([
     http.get(root + 'calculate-exp-date', { params: { approvalDate, validityGracePeriod }, signal }),
     http.get(root + 'calculate-loan-duration-day', {
       params: { loanDurationYear: year, loanDurationMonth: month, loanDurationDay: day, ...effective },
       signal
-    })
+    }),
+    resolveCredit(d.credit, signal)
   ]);
   const expirationDate = dateForCore(date(expiry.data?.expDate));
   const contractDueDate = dateForCore(date(term.data?.dueDate));
@@ -188,7 +193,8 @@ export async function prepareApproval(d: RequestDraft, selection: Selection, sig
     registerTemporary: false,
     ...goods,
     requestInfoDTO,
-    approvalDTO: { ...approval, expirationDate },
+    payeshInfoDTO,
+    approvalDTO: { ...approval, expirationDate, sap },
     form281DTO,
     loanStepsAndOptionDTO: {
       subjectId,

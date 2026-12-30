@@ -16,6 +16,16 @@ const rows = computed(() => {
     [messages.lending.facility, product.title],
     [messages.approval.account, p.loanStepsAndOptionDTO.accountId],
     [m.requestNumber, p.requestNumber],
+    [messages.inquiry.iranScore, p.approvalDTO.sap.iranCreditRatingScore],
+    [messages.inquiry.iranRating, p.approvalDTO.sap.iranCreditRatingRating],
+    [messages.inquiry.payesh, p.payeshInfoDTO.isPayeshEnabled ? messages.inquiry.yes : messages.inquiry.no],
+    ...(p.payeshInfoDTO.isPayeshEnabled
+      ? [
+          [messages.inquiry.payeshAccount, p.payeshInfoDTO.accountID],
+          [messages.inquiry.from, formatPersianDate(p.payeshInfoDTO.startDate)],
+          [messages.inquiry.to, formatPersianDate(p.payeshInfoDTO.endDate)]
+        ]
+      : []),
     ...(p.goodsFlag
       ? [
           [m.goodsList, p.goodsDTOList.length],

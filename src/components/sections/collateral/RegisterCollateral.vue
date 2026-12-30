@@ -11,10 +11,13 @@ import LookupField from '@/components/common/LookupField.vue';
 import FormNotice from '@/components/common/FormNotice.vue';
 import { required } from '@/forms/facility';
 import { asNumber, type Customer } from '@/services/modules/approval';
+import SpecialistFields from './SpecialistFields.vue';
+import { blankSpecialist, calculated, mortgage, specialistSummary } from '@/services/modules/collateralDetails';
 import InstrumentFields from './InstrumentFields.vue';
 import {
   blankInstrument,
   instrumentKind,
+  missingInstrument,
   sheets,
   registration,
   createPledge,
@@ -25,6 +28,7 @@ import {
   type PledgeType
 } from '@/services/modules/loanCollateral';
 import PledgeTransaction from './PledgeTransaction.vue';
+const unavailable = messages.specialist.unsupported;
 const m = messages.pledge,
   c = messages.collateral;
 const customizer = useCustomizerStore();
@@ -42,14 +46,34 @@ const headers = [
 ];
 const fields = ref(blankInstrument());
 const kind = computed(() => instrumentKind(type.value?.collateralTypeCode));
-const value = computed(() => (kind.value === 'note' ? sheets(fields.value) * (fields.value.price ?? 0) : total.value));
-watch(type, () => {
+const specialist = ref(blankSpecialist());
+const specialKind = computed(() => (kind.value === 'note' || kind.value === 'contract' ? null : kind.value));
+const autoTotal = computed(() =>
+  kind.value === 'note'
+    ? sheets(fields.value) * (fields.value.price ?? 0)
+    : specialKind.value
+      ? calculated(specialKind.value, specialist.value)
+      : undefined
+);
+const value = computed(() => autoTotal.value ?? total.value);
+const able = computed(() => mortgage(value.value ?? 0, rate.value ?? NaN));
+watch([type, owner], () => {
+  specialist.value = blankSpecialist();
   fields.value = blankInstrument();
   total.value = undefined;
   due.value = '';
   description.value = '';
 });
-const revision = computed(() => [fields.value, owner.value, type.value, total.value, due.value, description.value, rate.value]);
+const revision = computed(() => [
+  specialist.value,
+  fields.value,
+  owner.value,
+  type.value,
+  total.value,
+  due.value,
+  description.value,
+  rate.value
+]);
 watch([type, retry], async ([value], _, cleanup) => {
   rate.value = undefined;
   failed.value = false;
@@ -64,7 +88,16 @@ watch([type, retry], async ([value], _, cleanup) => {
   }
 });
 async function prepare() {
-  const payload = registration(owner.value, type.value, value.value, rate.value, description.value, due.value, fields.value);
+  const payload = registration(
+    owner.value,
+    type.value,
+    value.value,
+    rate.value,
+    description.value,
+    due.value,
+    fields.value,
+    specialist.value
+  );
   const summary = [
     owner.value!.externalRef + ' — ' + owner.value!.name,
     type.value!.collateralTypeCode + ' — ' + type.value!.description,
@@ -76,7 +109,9 @@ async function prepare() {
           m.first + ' ' + fields.value.first + ' ' + m.last + ' ' + fields.value.last,
           fields.value.demand ? m.demand : formatPersianDate(due.value)
         ]
-      : [m.contractNumber + ' ' + fields.value.number, formatPersianDate(fields.value.date), fields.value.subject]),
+      : specialKind.value
+        ? specialistSummary(specialKind.value, specialist.value)
+        : [m.contractNumber + ' ' + fields.value.number, formatPersianDate(fields.value.date), fields.value.subject]),
     description.value
   ].filter(Boolean);
   return { summary, save: () => createPledge(payload) };
@@ -97,7 +132,7 @@ async function prepare() {
             :title="c.type"
             :label="c.type"
             display-field="description"
-            :rules="[required, () => !!kind || m.unavailable]"
+            :rules="[required, () => !!kind || unavailable]"
             browse-only
         /></v-col>
         <v-col cols="12" md="4"
@@ -107,10 +142,19 @@ async function prepare() {
           ><FormNotice type="error" retryable @retry="retry++">{{ messages.approval.fetchFailed }}</FormNotice></v-col
         >
         <v-col cols="12" v-if="type && !kind"
-          ><FormNotice type="info">{{ m.unavailable }}</FormNotice></v-col
+          ><FormNotice type="info">{{ missingInstrument(type.collateralTypeCode) }}</FormNotice></v-col
         >
-        <InstrumentFields v-if="kind" v-model="fields" :kind="kind" />
-        <v-col v-if="kind === 'note'" cols="12" md="6"><v-text-field readonly :label="m.total" :model-value="money(value)" /></v-col>
+        <SpecialistFields
+          v-if="specialKind"
+          :key="[type?.id, owner?.externalRef].join('-')"
+          v-model="specialist"
+          :kind="specialKind"
+          :rate="rate"
+        />
+        <InstrumentFields v-else-if="kind === 'note' || kind === 'contract'" v-model="fields" :kind="kind" />
+        <v-col v-if="autoTotal !== undefined" cols="12" md="6"
+          ><v-text-field readonly :label="m.total" :model-value="money(value && Number.isSafeInteger(value) ? value : undefined)"
+        /></v-col>
         <v-col v-else-if="kind" cols="12" md="6"
           ><MoneyInput
             v-model="total"
@@ -125,7 +169,15 @@ async function prepare() {
             :label="m.due"
             @update:model-value="due = typeof $event === 'string' ? $event : ''"
         /></v-col>
-        <v-col cols="12"><v-textarea v-model="description" maxlength="150" rows="2" auto-grow :label="m.description" /></v-col>
+        <v-col v-if="kind" cols="12" md="6"><v-text-field readonly :label="m.able" :model-value="money(able)" /></v-col>
+        <v-col cols="12"
+          ><v-textarea
+            v-model="description"
+            :maxlength="kind === 'guarantee' ? 220 : kind === 'zone' ? 120 : 150"
+            rows="2"
+            auto-grow
+            :label="m.description"
+        /></v-col>
       </v-row>
     </FormSection>
   </PledgeTransaction>
